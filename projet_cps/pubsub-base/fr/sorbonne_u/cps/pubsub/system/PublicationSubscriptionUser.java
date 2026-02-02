@@ -1,15 +1,17 @@
 package fr.sorbonne_u.cps.pubsub.system;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.concurrent.Future;
 
+import fr.sorbonne_u.components.ComponentI;
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.PublicationSubscriptionUserI;
 
 public class PublicationSubscriptionUser implements PublicationSubscriptionUserI {
-	private ArrayList<AbstractComponent> subscribers;
+	private ArrayList<ComponentI> subscribers;
 
 	@Override
 	public boolean registered() {

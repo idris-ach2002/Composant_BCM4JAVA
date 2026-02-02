@@ -19,7 +19,9 @@ public class Eolienne extends AbstractComponent implements PositionI {
 
 	@Override
 	public boolean equals(PositionI p) {
-		if()
+		/*******  TODO  **********/
+		// placeholder To update later 
+		return true;
 	}
 	
 }

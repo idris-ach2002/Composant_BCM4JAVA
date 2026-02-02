@@ -1,10 +1,9 @@
 package fr.sorbonne_u.cps.meteo.system;
 
-import java.time.Duration;
-import java.time.Instant;
-
 import fr.sorbonne_u.cps.meteo.interfaces.MeteoAlertI;
 import fr.sorbonne_u.cps.meteo.interfaces.RegionI;
+import java.time.Duration;
+import java.time.Instant;
 
 public class MeteoAlert implements MeteoAlertI {
 	private static final long serialVersionUID = 1L;
@@ -13,6 +12,14 @@ public class MeteoAlert implements MeteoAlertI {
 	private RegionI[] regions;
 	private Instant startTime;
 	private Duration duration;
+
+	public MeteoAlert(AlertTypeI alert, LevelI level, RegionI[] regions, Instant startTime, Duration duration) {
+		this.alert = alert;
+		this.level = level;
+		this.regions = regions;
+		this.startTime = startTime;
+		this.duration = duration;
+	}
 	
 
 	@Override
