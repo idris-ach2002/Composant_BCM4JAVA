@@ -58,6 +58,19 @@ extends		Serializable
 	// Signature and default methods
 	// -------------------------------------------------------------------------
 
+	/**
+	 * return true if {@code p} is inside this region.
+	 * 
+	 * <p><strong>Contract</strong></p>
+	 * 
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param p	a position to be compared.
+	 * @return	true if {@code p} is inside this region.
+	 */
 	public boolean		in(PositionI p);
 }
 // -----------------------------------------------------------------------------

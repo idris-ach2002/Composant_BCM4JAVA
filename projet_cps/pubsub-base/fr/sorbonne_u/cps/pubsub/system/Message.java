@@ -15,7 +15,6 @@ public class Message implements MessageI{
 		this.timeStamp = timeStamp;
 	}
 	
-	private Instant timeStamp;
 	
 	public Message(Serializable payload, Hashtable<String, Serializable> properties, Instant timeStamp) {
 		this.payload = payload;
@@ -26,12 +25,12 @@ public class Message implements MessageI{
 
 	private static final long serialVersionUID = 1L;
 	
-	private Serializable payload;
+	protected Serializable payload;
+	protected Instant timeStamp;
+	protected Hashtable<String, Serializable> properties;
 	
-	private Hashtable<String, Serializable> properties;
 	
-	public class Property implements PropertyI {
-		
+	public class Property implements PropertyI {	
 		public Property(String name, Serializable value) {
 			this.name = name;
 			this.value = value;
@@ -56,7 +55,7 @@ public class Message implements MessageI{
 
 	@Override
 	public boolean propertyExists(String name) {
-		return properties.contains(name);
+		return properties.containsKey(name);
 	}
 
 	@Override
