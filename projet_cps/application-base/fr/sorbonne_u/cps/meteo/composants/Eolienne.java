@@ -19,8 +19,7 @@ public class Eolienne extends AbstractComponent implements PositionI {
 
 	@Override
 	public boolean equals(PositionI p) {
-		// TODO Auto-generated method stub
-		return false;
+		if()
 	}
 	
 }
