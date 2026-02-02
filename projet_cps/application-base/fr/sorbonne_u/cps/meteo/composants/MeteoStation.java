@@ -42,6 +42,7 @@ public class MeteoStation extends AbstractComponent {
 		mes.putProperty(y_prop, data.yComponent());
 		mes.putProperty(force_prop, data.force());
 		this.outPort.sendData(mes);
+		// à travailler sur la logique de la siuscription avant l'envoi
 	}
 
 	@Override
