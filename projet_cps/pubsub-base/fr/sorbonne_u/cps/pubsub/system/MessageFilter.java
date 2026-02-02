@@ -68,9 +68,8 @@ public class MessageFilter implements MessageFilterI {
 				return cmp > 0;
 			case GREATER_OR_EQUAL:
 				return cmp >= 0;
-			default:
-				return false;
 			}
+			return false;
 		}
 	}
 
