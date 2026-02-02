@@ -104,7 +104,7 @@ extends		Serializable
 	 * 
 	 * @author	<a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
 	 */
-	public static enum	Level
+	public static enum	Level implements LevelI
 	{
 		GREEN,
 		YELLOW,
