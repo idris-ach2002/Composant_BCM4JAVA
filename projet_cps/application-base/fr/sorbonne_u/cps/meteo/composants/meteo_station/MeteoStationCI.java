@@ -1,4 +1,4 @@
-package fr.sorbonne_u.cps.meteo.composants;
+package fr.sorbonne_u.cps.meteo.composants.meteo_station;
 
 import fr.sorbonne_u.components.interfaces.OfferedCI;
 import fr.sorbonne_u.components.interfaces.RequiredCI;

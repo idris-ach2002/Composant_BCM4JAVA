@@ -1,4 +1,4 @@
-package fr.sorbonne_u.cps.meteo.composants;
+package fr.sorbonne_u.cps.meteo.composants.meteo_station;
 
 import java.time.Instant;
 
