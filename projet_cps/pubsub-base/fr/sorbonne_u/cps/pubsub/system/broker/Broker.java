@@ -40,7 +40,7 @@ public class Broker extends AbstractComponent
         ReceivingCI receivingCI;
     }
 
-    public Broker() throws Exception
+    protected Broker() throws Exception
     {
         super(1, 1);
         this.registeredClients = new HashMap<>();
@@ -52,10 +52,6 @@ public class Broker extends AbstractComponent
         this.toggleTracing();
         this.traceMessage("Broker initialisé\n");
     }
-
-    // ========================
-    // === REGISTRATION =======
-    // ========================
 
     public synchronized boolean registered(String receptionPortURI)
     {
@@ -114,10 +110,6 @@ public class Broker extends AbstractComponent
             c.subscriptions.remove(receptionPortURI);
         }
     }
-
-    // ========================
-    // === CANAUX ============
-    // ========================
 
     public synchronized boolean channelExists(String channel)
     {
@@ -197,10 +189,6 @@ public class Broker extends AbstractComponent
         s.filter = filter;
         return true;
     }
-
-    // ========================
-    // === PUBLICATION =======
-    // ========================
 
     public synchronized void publish(
         String receptionPortURI,

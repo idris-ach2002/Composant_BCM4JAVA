@@ -72,7 +72,7 @@ public class ClientComponent extends AbstractComponent
                 RegistrationConnector.class.getCanonicalName()
             );
 
-            // 2️⃣ Enregistrement
+            // Enregistrement
             String publishingInboundURI =
                 this.registrationPort.register(
                     this.receivingPort.getPortURI(),
