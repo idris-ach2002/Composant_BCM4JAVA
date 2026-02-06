@@ -5,11 +5,16 @@ import java.util.Iterator;
 import java.util.List;
 
 import fr.sorbonne_u.components.AbstractComponent;
+import fr.sorbonne_u.components.annotations.OfferedInterfaces;
+import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
 import fr.sorbonne_u.cps.meteo.interfaces.PositionI;
 import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
 import fr.sorbonne_u.cps.meteo.system.Position;
 import fr.sorbonne_u.cps.meteo.system.WindData;
 
+@OfferedInterfaces(offered = {
+	    EolienneCI.class
+	})
 public class Eolienne extends AbstractComponent {
 	public static final String EOLIENNE_IN_URI = "eolienne-in-port-uri";
 	public static final int NB_THREADS = 1;
@@ -27,6 +32,24 @@ public class Eolienne extends AbstractComponent {
 
 		this.inPort = new EolienneInboundPort(EOLIENNE_IN_URI, this);
 		this.inPort.publishPort();
+		this.toggleTracing();
+        this.traceMessage("Eolienne initialisé\n");
+	}
+	
+	@Override
+	public synchronized void finalise() throws Exception {
+		this.doPortDisconnection(EOLIENNE_IN_URI);
+		super.finalise();
+	}
+	
+	@Override
+	public synchronized void shutdown() throws ComponentShutdownException {
+		try {
+			this.inPort.unpublishPort();
+		} catch (Exception e) {
+			throw new ComponentShutdownException(e);
+		}
+		super.shutdown();
 	}
 
 	private static class TimedWindData {

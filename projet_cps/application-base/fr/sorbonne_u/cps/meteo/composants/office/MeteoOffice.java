@@ -1,16 +1,12 @@
 package fr.sorbonne_u.cps.meteo.composants.office;
 
 import java.io.Serializable;
-import java.time.Duration;
 import java.time.Instant;
 
 import fr.sorbonne_u.components.AbstractComponent;
 import fr.sorbonne_u.components.annotations.RequiredInterfaces;
 import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
 import fr.sorbonne_u.cps.meteo.interfaces.MeteoAlertI;
-import fr.sorbonne_u.cps.meteo.interfaces.RegionI;
-import fr.sorbonne_u.cps.meteo.interfaces.MeteoAlertI.AlertTypeI;
-import fr.sorbonne_u.cps.meteo.interfaces.MeteoAlertI.LevelI;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.system.Message;
 
@@ -19,7 +15,7 @@ public class MeteoOffice extends AbstractComponent {
 public static final String METEO_OFFICE_OP_URI = "meteo-office-op-uri";
 	protected MeteoOfficeOutboundPort outPort;
 
-	public MeteoOffice(int nbThreads, int nbSchedulableThreads) throws Exception {
+	protected MeteoOffice(int nbThreads, int nbSchedulableThreads) throws Exception {
 		super(1, 0);
 		this.outPort = new MeteoOfficeOutboundPort(METEO_OFFICE_OP_URI, this);
 		this.outPort.publishPort();

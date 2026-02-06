@@ -42,7 +42,7 @@ public class Broker extends AbstractComponent
 
     protected Broker() throws Exception
     {
-        super(1, 1);
+        super(1, 0);
         this.registeredClients = new HashMap<>();
         this.channels = new HashMap<>();
 

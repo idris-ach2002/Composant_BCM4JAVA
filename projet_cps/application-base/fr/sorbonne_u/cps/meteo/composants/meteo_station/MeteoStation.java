@@ -3,10 +3,12 @@ package fr.sorbonne_u.cps.meteo.composants.meteo_station;
 import java.time.Instant;
 
 import fr.sorbonne_u.components.AbstractComponent;
+import fr.sorbonne_u.components.AbstractPort;
 import fr.sorbonne_u.components.annotations.RequiredInterfaces;
 import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
 import fr.sorbonne_u.cps.meteo.interfaces.PositionI;
 import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
+import fr.sorbonne_u.cps.meteo.system.Position;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.system.Message;
 
@@ -14,10 +16,14 @@ import fr.sorbonne_u.cps.pubsub.system.Message;
 public class MeteoStation extends AbstractComponent {
 	public static final String METEO_STATION_OP_URI = "meteo-station-op-uri";
 	protected MeteoStationOutboundPort outPort;
+	
+	public static final int NB_THREADS = 1;
 
-	public MeteoStation(int nbThreads, int nbSchedulableThreads) throws Exception {
-		super(1, 0);
-		this.outPort = new MeteoStationOutboundPort(METEO_STATION_OP_URI, this);
+	protected MeteoStation(int x, int y) throws Exception {
+		super(NB_THREADS, 0);
+		this.pos = new Position(x,y);
+		String uri = AbstractPort.generatePortURI();
+	    this.outPort = new MeteoStationOutboundPort(uri, this);
 		this.outPort.publishPort();
 		this.toggleLogging();
 		this.toggleTracing();
@@ -36,6 +42,8 @@ public class MeteoStation extends AbstractComponent {
 	@Override 
 	public synchronized void execute() throws Exception {
 		super.execute();
+		// Créer des fausses données
+		
 		// Prépare le message
 		MessageI mes = new Message(data, Instant.now());
 		mes.putProperty(x_prop, data.xComponent());
