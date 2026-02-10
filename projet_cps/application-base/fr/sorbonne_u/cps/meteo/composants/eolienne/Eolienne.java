@@ -5,66 +5,126 @@ import java.util.Iterator;
 import java.util.List;
 
 import fr.sorbonne_u.components.AbstractComponent;
+import fr.sorbonne_u.components.AbstractPort;
 import fr.sorbonne_u.components.annotations.OfferedInterfaces;
+import fr.sorbonne_u.components.annotations.RequiredInterfaces;
 import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
+import fr.sorbonne_u.components.exceptions.ComponentStartException;
 import fr.sorbonne_u.cps.meteo.interfaces.PositionI;
 import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
 import fr.sorbonne_u.cps.meteo.system.Position;
 import fr.sorbonne_u.cps.meteo.system.WindData;
+import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI;
+import fr.sorbonne_u.cps.pubsub.interfaces.ReceivingCI;
+import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI;
+import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
+import fr.sorbonne_u.cps.pubsub.system.broker.Broker;
+import fr.sorbonne_u.cps.pubsub.system.broker.RegistrationConnector;
+import fr.sorbonne_u.cps.pubsub.system.ports.RegistrationOutboundPort;
 
-@OfferedInterfaces(offered = {
-	    EolienneCI.class
-	})
+@OfferedInterfaces(offered = { ReceivingCI.class })
+@RequiredInterfaces(required = { RegistrationCI.class })
 public class Eolienne extends AbstractComponent {
-	public static final String EOLIENNE_IN_URI = "eolienne-in-port-uri";
 	public static final int NB_THREADS = 1;
+
 	protected final EolienneInboundPort inPort;
+	protected final String inPortURI;
+
+	protected final RegistrationOutboundPort regOut;
+	protected final String regOutURI;
+
 	private final Position position;
 
-	private static final double MAX_DISTANCE = 100.0; // Distance max de la pertinence des données
-	private static final long MAX_AGE_MS = 10_000; // Temps avant sup des anciennes données
+	private static final double MAX_DISTANCE = 100.0;
+	private static final long MAX_AGE_MS = 10_000;
 
 	private final List<TimedWindData> buffer = new ArrayList<>();
 
 	protected Eolienne(int x, int y) throws Exception {
 		super(NB_THREADS, 0);
+
 		this.position = new Position(x, y);
 
-		this.inPort = new EolienneInboundPort(EOLIENNE_IN_URI, this);
+		this.inPortURI = AbstractPort.generatePortURI();
+		this.inPort = new EolienneInboundPort(inPortURI, this);
 		this.inPort.publishPort();
+
+		this.regOutURI = AbstractPort.generatePortURI();
+		this.regOut = new RegistrationOutboundPort(regOutURI, this);
+		this.regOut.publishPort();
+
 		this.toggleTracing();
-        this.traceMessage("Eolienne initialisé\n");
+		this.traceMessage("Eolienne init. inPortURI=" + inPortURI + "\n");
 	}
-	
+
+	@Override
+	public synchronized void start() {
+		try {
+			super.start();
+		} catch (ComponentStartException e) {
+			e.printStackTrace();
+		}
+
+		try {
+			this.doPortConnection(
+					this.regOut.getPortURI(),
+					Broker.registrationPortURI(),
+					RegistrationConnector.class.getCanonicalName());
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		this.traceMessage("Eolienne connected to broker registration.\n");
+	}
+
+	@Override
+	public synchronized void execute() throws Exception {
+		super.execute();
+
+		// Register first
+		String brokerPubURI = this.regOut.register(this.inPortURI, RegistrationClass.FREE);
+		this.traceMessage("Eolienne registered. brokerPubURI=" + brokerPubURI + "\n");
+
+		// Subscribe to channel1 to receive MeteoOffice alerts
+		this.regOut.subscribe(this.inPortURI, "channel1", (MessageFilterI) null);
+		this.traceMessage("Eolienne subscribed to channel1 (no filter).\n");
+
+		// Subscribe to channel0 too (for MeteoStation wind data)
+		this.regOut.subscribe(this.inPortURI, "channel0", (MessageFilterI) null);
+		this.traceMessage("Eolienne subscribed to channel0 (no filter).\n");
+
+		// Wait so we can actually receive and print
+		Thread.sleep(6000);
+	}
+
 	@Override
 	public synchronized void finalise() throws Exception {
-		this.doPortDisconnection(EOLIENNE_IN_URI);
+		try { this.doPortDisconnection(this.regOut.getPortURI()); } catch (Exception ignore) {}
 		super.finalise();
 	}
-	
+
 	@Override
 	public synchronized void shutdown() throws ComponentShutdownException {
 		try {
 			this.inPort.unpublishPort();
+			this.regOut.unpublishPort();
 		} catch (Exception e) {
 			throw new ComponentShutdownException(e);
 		}
 		super.shutdown();
 	}
 
+
 	private static class TimedWindData {
 		WindDataI data;
 		long timestamp;
-
-		TimedWindData(WindDataI d, long t) {
-			this.data = d;
-			this.timestamp = t;
-		}
+		TimedWindData(WindDataI d, long t) { this.data = d; this.timestamp = t; }
 	}
 
 	protected synchronized void acceptWindData(WindDataI d) {
 		buffer.add(new TimedWindData(d, System.currentTimeMillis()));
 		cleanOldData();
+		this.traceMessage("Eolienne buffered WindData. bufferSize=" + buffer.size() + "\n");
 	}
 
 	private void cleanOldData() {
@@ -72,9 +132,7 @@ public class Eolienne extends AbstractComponent {
 		Iterator<TimedWindData> it = buffer.iterator();
 		while (it.hasNext()) {
 			TimedWindData t = it.next();
-			if (now - t.timestamp > MAX_AGE_MS) {
-				it.remove();
-			}
+			if (now - t.timestamp > MAX_AGE_MS) it.remove();
 		}
 	}
 
@@ -84,25 +142,23 @@ public class Eolienne extends AbstractComponent {
 
 		for (TimedWindData t : buffer) {
 			PositionI stationPos = t.data.getPosition();
-			if (!(stationPos instanceof Position))
-				continue;
-
+			if (!(stationPos instanceof Position)) continue;
 			Position p = (Position) stationPos;
-			
+
 			double dist = distance(p.getX(), p.getY(), position.getX(), position.getY());
-			if (dist > MAX_DISTANCE || dist == 0)
-				continue;
+			if (dist > MAX_DISTANCE || dist == 0) continue;
 
 			double weight = 1.0 / dist;
-
 			sumX += weight * t.data.xComponent();
 			sumY += weight * t.data.yComponent();
 		}
 
 		double resX = -sumX;
 		double resY = -sumY;
+		WindData result = new WindData(position, resX, resY);
 
-		return new WindData(position, resX, resY);
+		this.traceMessage("Eolienne computed wind: force=" + result.force() + "\n");
+		return result;
 	}
 
 	private double distance(int x1, int y1, int x2, int y2) {

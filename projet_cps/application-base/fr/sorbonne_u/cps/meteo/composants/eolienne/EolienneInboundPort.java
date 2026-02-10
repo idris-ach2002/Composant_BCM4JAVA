@@ -1,36 +1,46 @@
 package fr.sorbonne_u.cps.meteo.composants.eolienne;
 
-import java.io.Serializable;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.RejectedExecutionException;
+import java.rmi.RemoteException;
 
+import fr.sorbonne_u.components.ComponentI;
 import fr.sorbonne_u.components.ports.AbstractInboundPort;
 import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
+import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
+import fr.sorbonne_u.cps.pubsub.interfaces.ReceivingCI;
 
-public class EolienneInboundPort extends AbstractInboundPort implements EolienneCI {
+public class EolienneInboundPort extends AbstractInboundPort implements ReceivingCI {
 
 	private static final long serialVersionUID = 1L;
 
-	public EolienneInboundPort(Eolienne owner) throws Exception {
-		super(EolienneCI.class, owner);
-	}
-
-	public EolienneInboundPort(String uri, Eolienne owner) throws Exception {
-		super(uri, EolienneCI.class, owner);
+	public EolienneInboundPort(String uri, ComponentI owner) throws Exception {
+		super(uri, ReceivingCI.class, owner);
 	}
 
 	@Override
-	public WindDataI getData(Serializable data) throws RejectedExecutionException, AssertionError, InterruptedException, ExecutionException, Exception {
-		return this.getOwner().handleRequest(
-			o -> {
+	public void receive(String channel, MessageI message) throws RemoteException {
+		try {
+			this.getOwner().handleRequest(o -> {
 				Eolienne e = (Eolienne) o;
 
-				if (data instanceof WindDataI) {
-					e.acceptWindData((WindDataI) data);
-				}
+				e.traceMessage("EolienneInboundPort.receive(channel=" + channel + ", payload="
+						+ (message != null ? message.getPayload().getClass().getSimpleName() : "null") + ")\n");
 
-				return e.computeResultingWind();
-			}
-		);
+				if (message != null && message.getPayload() instanceof WindDataI) {
+					e.acceptWindData((WindDataI) message.getPayload());
+					e.computeResultingWind();
+				}
+				return null;
+			});
+		} catch (Exception ex) {
+			ex.printStackTrace();
+		}
+	}
+
+	@Override
+	public void receive(String channel, MessageI[] messages) throws RemoteException {
+		if (messages == null) return;
+		for (MessageI m : messages) {
+			this.receive(channel, m);
+		}
 	}
 }

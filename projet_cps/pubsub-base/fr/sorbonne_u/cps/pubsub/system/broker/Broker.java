@@ -1,215 +1,255 @@
 package fr.sorbonne_u.cps.pubsub.system.broker;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
 import fr.sorbonne_u.components.AbstractComponent;
+import fr.sorbonne_u.components.AbstractPort;
 import fr.sorbonne_u.components.annotations.OfferedInterfaces;
+import fr.sorbonne_u.components.annotations.RequiredInterfaces;
+import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
 import fr.sorbonne_u.cps.pubsub.exceptions.AlreadyRegisteredException;
 import fr.sorbonne_u.cps.pubsub.exceptions.NotSubscribedChannelException;
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownIdentifierException;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
-import fr.sorbonne_u.cps.pubsub.interfaces.PrivilegedClientCI;
 import fr.sorbonne_u.cps.pubsub.interfaces.PublishingCI;
 import fr.sorbonne_u.cps.pubsub.interfaces.ReceivingCI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
-import fr.sorbonne_u.cps.pubsub.system.clients.ClientComponent;
 
-@OfferedInterfaces(offered = {
-    RegistrationCI.class,
-    PublishingCI.class,
-    PrivilegedClientCI.class
-})
+@OfferedInterfaces(offered = { RegistrationCI.class, PublishingCI.class })
+@RequiredInterfaces(required = { ReceivingCI.class })
 public class Broker extends AbstractComponent
 {
+	public static final int NB_DEFAULT_CHANNELS = 5;
+	public static final String BROKER_REG_URI = "broker_registration_inbound_port_uri";
+	public static final String BROKER_PUB_URI = "broker_publishing_inbound_port_uri";
 
-    // clients enregistrés : receptionPortURI -> classe
-    protected final Map<String, RegistrationClass> registeredClients;
+	// Méthodes statiques pour récupérer les URIs
+	public static String registrationPortURI() { return BROKER_REG_URI; }
+	public static String publishingPortURI()  { return BROKER_PUB_URI; }
 
-    protected final Map<String, Channel> channels;
+	protected static final class ClientInfo {
+		final String clientReceivingInboundURI;
+		RegistrationClass rc;
+		final BrokerOutBoundPort toClient;
 
-    protected static class Channel {
-        Map<String, Subscription> subscriptions = new HashMap<>();
-    }
+		ClientInfo(String clientReceivingInboundURI,
+				RegistrationClass rc,
+				BrokerOutBoundPort toClient) {
+			this.clientReceivingInboundURI = clientReceivingInboundURI;
+			this.rc = rc;
+			this.toClient = toClient;
+		}
+	}
 
-    protected static class Subscription {
-        MessageFilterI filter;
-        ReceivingCI receivingCI;
-    }
+	protected static final class SubscriptionInfo {
+		final ClientInfo client;
+		MessageFilterI filter; // can be null
+		SubscriptionInfo(ClientInfo client, MessageFilterI filter) {
+			this.client = client;
+			this.filter = filter;
+		}
+	}
 
-    protected Broker() throws Exception
-    {
-        super(1, 0);
-        this.registeredClients = new HashMap<>();
-        this.channels = new HashMap<>();
+	protected static final class Channel {
+		final Map<String, SubscriptionInfo> subscriptions = new HashMap<>();
+	}
 
-        channels.put("channel0", new Channel());
-        channels.put("channel1", new Channel());
+	protected final Map<String, ClientInfo> registeredClients = new HashMap<>();
+	protected final Map<String, Channel> channels = new HashMap<>();
 
-        this.toggleTracing();
-        this.traceMessage("Broker initialisé\n");
-    }
+	protected final BrokerInBoundPort registrationIn;
+	protected final BrokerPublishingInboundPort publishingIn;
 
-    public synchronized boolean registered(String receptionPortURI)
-    {
-        return registeredClients.containsKey(receptionPortURI);
-    }
+	protected Broker() throws Exception
+	{
+		super(1, 0);
 
-    public synchronized boolean registered(
-        String receptionPortURI,
-        RegistrationClass rc
-    ) {
-        return registeredClients.containsKey(receptionPortURI)
-            && registeredClients.get(receptionPortURI) == rc;
-    }
+		for (int i = 0; i < NB_DEFAULT_CHANNELS; i++) {
+			channels.put("channel" + i, new Channel());
+		}
 
-    public synchronized String register(
-        String receptionPortURI,
-        RegistrationClass rc
-    ) throws AlreadyRegisteredException
-    {
-        if (registeredClients.containsKey(receptionPortURI)) {
-            throw new AlreadyRegisteredException(receptionPortURI);
-        }
+		this.registrationIn = new BrokerInBoundPort(BROKER_REG_URI, this);
+		this.registrationIn.publishPort();
 
-        registeredClients.put(receptionPortURI, rc);
-        this.traceMessage("Client enregistré : " + receptionPortURI + "\n");
+		this.publishingIn = new BrokerPublishingInboundPort(BROKER_PUB_URI, this);
+		this.publishingIn.publishPort();
 
-        // URI du port publishing du broker (unique à ce stade)
-        return ClientComponent.PUBLISHING_INBOUND_URI;
-    }
+		this.toggleTracing();
+		this.traceMessage("Broker started. Reg=" + BROKER_REG_URI + " Pub=" + BROKER_PUB_URI + "\n");
+	}
 
-    public synchronized String modifyServiceClass(
-        String receptionPortURI,
-        RegistrationClass rc
-    ) throws AlreadyRegisteredException
-    {
-        if (!registeredClients.containsKey(receptionPortURI)) {
-            throw new AlreadyRegisteredException(receptionPortURI);
-        }
+	// ---------------- Registration ----------------
 
-        registeredClients.put(receptionPortURI, rc);
-        return ClientComponent.PUBLISHING_INBOUND_URI;
-    }
+	public synchronized boolean registered(String receptionPortURI) {
+		return registeredClients.containsKey(receptionPortURI);
+	}
 
-    public synchronized void unregister(
-        String receptionPortURI
-    ) throws UnknownIdentifierException
-    {
-        if (!registeredClients.containsKey(receptionPortURI)) {
-            throw new UnknownIdentifierException(receptionPortURI);
-        }
+	public synchronized boolean registered(String receptionPortURI, RegistrationClass rc) {
+		return registeredClients.containsKey(receptionPortURI)
+				&& registeredClients.get(receptionPortURI).rc == rc;
+	}
 
-        registeredClients.remove(receptionPortURI);
+	public synchronized String register(String receptionPortURI, RegistrationClass rc)
+	throws AlreadyRegisteredException
+	{
+		if (registeredClients.containsKey(receptionPortURI)) {
+			throw new AlreadyRegisteredException(receptionPortURI);
+		}
 
-        // désabonnement de tous les canaux
-        for (Channel c : channels.values()) {
-            c.subscriptions.remove(receptionPortURI);
-        }
-    }
+		final String outURI = AbstractPort.generatePortURI();
+		BrokerOutBoundPort out = null;
+		try {
+			out = new BrokerOutBoundPort(outURI, this);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 
-    public synchronized boolean channelExists(String channel)
-    {
-        return channels.containsKey(channel);
-    }
+		try {
+			out.publishPort();
+			this.doPortConnection(
+					out.getPortURI(),
+					receptionPortURI,
+					ReceivingConnector.class.getCanonicalName());
+		} catch (Exception e) {
+			try { out.unpublishPort(); } catch (Exception ignore) {}
+			throw new RuntimeException(e);
+		}
 
-    public synchronized boolean subscribed(
-        String receptionPortURI,
-        String channel
-    ) throws UnknownChannelException
-    {
-        if (!channels.containsKey(channel)) {
-            throw new UnknownChannelException(channel);
-        }
-        return channels.get(channel).subscriptions
-            .containsKey(receptionPortURI);
-    }
+		registeredClients.put(receptionPortURI, new ClientInfo(receptionPortURI, rc, out));
+		this.traceMessage("Registered: " + receptionPortURI + " (" + rc + ")\n");
 
-    public synchronized void subscribe(
-        String receptionPortURI,
-        String channel,
-        MessageFilterI filter
-    ) throws UnknownChannelException
-    {
-        if (!channels.containsKey(channel)) {
-            throw new UnknownChannelException(channel);
-        }
+		return BROKER_PUB_URI;
+	}
 
-        Subscription s = new Subscription();
-        s.filter = filter;
-        s.receivingCI = null; // injecté via le connecteur
+	public synchronized String modifyServiceClass(String receptionPortURI, RegistrationClass rc)
+	throws AlreadyRegisteredException
+	{
+		ClientInfo ci = registeredClients.get(receptionPortURI);
+		if (ci == null) {
+			throw new AlreadyRegisteredException(receptionPortURI);
+		}
+		ci.rc = rc;
+		return BROKER_PUB_URI;
+	}
 
-        channels.get(channel)
-            .subscriptions
-            .put(receptionPortURI, s);
+	public synchronized void unregister(String receptionPortURI) throws UnknownIdentifierException {
+		ClientInfo ci = registeredClients.remove(receptionPortURI);
+		if (ci == null) throw new UnknownIdentifierException(receptionPortURI);
 
-        this.traceMessage(
-            receptionPortURI + " abonné à " + channel + "\n"
-        );
-    }
+		for (Channel c : channels.values()) c.subscriptions.remove(receptionPortURI);
 
-    public synchronized void unsubscribe(
-        String receptionPortURI,
-        String channel
-    ) throws UnknownChannelException, NotSubscribedChannelException
-    {
-        if (!channels.containsKey(channel)) {
-            throw new UnknownChannelException(channel);
-        }
+		try {
+			this.doPortDisconnection(ci.toClient.getPortURI());
+			ci.toClient.unpublishPort();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
 
-        if (!channels.get(channel).subscriptions
-                .containsKey(receptionPortURI)) {
-            throw new NotSubscribedChannelException(channel);
-        }
+	public synchronized boolean channelExists(String channel) {
+		return channels.containsKey(channel);
+	}
 
-        channels.get(channel).subscriptions.remove(receptionPortURI);
-    }
+	public synchronized boolean subscribed(String receptionPortURI, String channel)
+	throws UnknownChannelException
+	{
+		Channel c = channels.get(channel);
+		if (c == null) throw new UnknownChannelException(channel);
+		return c.subscriptions.containsKey(receptionPortURI);
+	}
 
-    public synchronized boolean modifyFilter(
-        String receptionPortURI,
-        String channel,
-        MessageFilterI filter
-    ) throws UnknownChannelException, NotSubscribedChannelException
-    {
-        if (!channels.containsKey(channel)) {
-            throw new UnknownChannelException(channel);
-        }
+	public synchronized void subscribe(String receptionPortURI, String channel, MessageFilterI filter)
+	throws UnknownChannelException
+	{
+		Channel c = channels.get(channel);
+		if (c == null) throw new UnknownChannelException(channel);
 
-        Subscription s = channels.get(channel)
-            .subscriptions
-            .get(receptionPortURI);
+		ClientInfo ci = registeredClients.get(receptionPortURI);
+		if (ci == null) throw new IllegalStateException("client not registered: " + receptionPortURI);
 
-        if (s == null) {
-            throw new NotSubscribedChannelException(channel);
-        }
+		c.subscriptions.put(receptionPortURI, new SubscriptionInfo(ci, filter));
+		this.traceMessage(receptionPortURI + " subscribed to " + channel + "\n");
+	}
 
-        s.filter = filter;
-        return true;
-    }
+	public synchronized void unsubscribe(String receptionPortURI, String channel)
+	throws UnknownChannelException, NotSubscribedChannelException
+	{
+		Channel c = channels.get(channel);
+		if (c == null) throw new UnknownChannelException(channel);
+		if (!c.subscriptions.containsKey(receptionPortURI)) throw new NotSubscribedChannelException(channel);
+		c.subscriptions.remove(receptionPortURI);
+	}
 
-    public synchronized void publish(
-        String receptionPortURI,
-        String channel,
-        MessageI message
-    ) throws UnknownChannelException
-    {
-        if (!channels.containsKey(channel)) {
-            throw new UnknownChannelException(channel);
-        }
+	public synchronized boolean modifyFilter(String receptionPortURI, String channel, MessageFilterI filter)
+	throws UnknownChannelException, NotSubscribedChannelException
+	{
+		Channel c = channels.get(channel);
+		if (c == null) throw new UnknownChannelException(channel);
 
-        Channel c = channels.get(channel);
+		SubscriptionInfo s = c.subscriptions.get(receptionPortURI);
+		if (s == null) throw new NotSubscribedChannelException(channel);
 
-        for (Subscription s : c.subscriptions.values()) {
-            if (s.filter.match(message)) {
-                try {
-                    s.receivingCI.receive(channel, message);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-        }
-    }
+		s.filter = filter;
+		return true;
+	}
+
+	// ---------------- Publishing (broker receives then diffuses) ----------------
+
+	public synchronized void publish(String publisherReceptionPortURI, String channel, MessageI message)
+			throws UnknownChannelException
+			{
+		
+				Channel c = channels.get(channel);
+				if (c == null) throw new UnknownChannelException(channel);
+
+				this.traceMessage("Broker received publish on " + channel
+						+ " from=" + publisherReceptionPortURI
+						+ " subs=" + c.subscriptions.size() + "\n");
+
+				for (SubscriptionInfo s : c.subscriptions.values()) {
+					try {
+						boolean ok = (s.filter == null) || s.filter.match(message);
+						if (ok) {
+							s.client.toClient.receive(channel, message);
+						}
+					} catch (Exception e) {
+						e.printStackTrace();
+					}
+				}
+			}
+
+
+	public synchronized void publish(String publisherReceptionPortURI, String channel, ArrayList<MessageI> messages)
+	throws UnknownChannelException
+	{
+		if (messages == null || messages.isEmpty()) return;
+		for (MessageI m : messages) publish(publisherReceptionPortURI, channel, m);
+	}
+
+	// ---------------- Lifecycle cleanup ----------------
+
+	@Override
+	public synchronized void finalise() throws Exception {
+		for (ClientInfo ci : this.registeredClients.values()) {
+			try { this.doPortDisconnection(ci.toClient.getPortURI()); } catch (Exception ignore) {}
+			try { ci.toClient.unpublishPort(); } catch (Exception ignore) {}
+		}
+		super.finalise();
+	}
+
+	@Override
+	public synchronized void shutdown() throws ComponentShutdownException {
+		try {
+			try { this.registrationIn.unpublishPort(); } catch (Exception ignore) {}
+			try { this.publishingIn.unpublishPort(); } catch (Exception ignore) {}
+		} catch (Exception e) {
+			throw new ComponentShutdownException(e);
+		}
+		super.shutdown();
+	}
 }
