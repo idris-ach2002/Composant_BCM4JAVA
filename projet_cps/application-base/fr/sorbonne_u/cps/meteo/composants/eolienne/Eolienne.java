@@ -10,6 +10,7 @@ import fr.sorbonne_u.components.annotations.OfferedInterfaces;
 import fr.sorbonne_u.components.annotations.RequiredInterfaces;
 import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
 import fr.sorbonne_u.components.exceptions.ComponentStartException;
+import fr.sorbonne_u.cps.meteo.interfaces.MeteoAlertI;
 import fr.sorbonne_u.cps.meteo.interfaces.PositionI;
 import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
 import fr.sorbonne_u.cps.meteo.system.Position;
@@ -18,6 +19,7 @@ import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI;
 import fr.sorbonne_u.cps.pubsub.interfaces.ReceivingCI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
+import fr.sorbonne_u.cps.pubsub.system.MessageFilter;
 import fr.sorbonne_u.cps.pubsub.system.broker.Broker;
 import fr.sorbonne_u.cps.pubsub.system.broker.RegistrationConnector;
 import fr.sorbonne_u.cps.pubsub.system.ports.RegistrationOutboundPort;
@@ -37,6 +39,8 @@ public class Eolienne extends AbstractComponent {
 
 	private static final double MAX_DISTANCE = 100.0;
 	private static final long MAX_AGE_MS = 10_000;
+	
+	private String alert_level = "level";
 
 	private final List<TimedWindData> buffer = new ArrayList<>();
 
@@ -53,8 +57,10 @@ public class Eolienne extends AbstractComponent {
 		this.regOut = new RegistrationOutboundPort(regOutURI, this);
 		this.regOut.publishPort();
 
+		this.getTracer().setRelativePosition(3, 0);
 		this.toggleTracing();
 		this.traceMessage("Eolienne init. inPortURI=" + inPortURI + "\n");
+
 	}
 
 	@Override
@@ -86,12 +92,18 @@ public class Eolienne extends AbstractComponent {
 		this.traceMessage("Eolienne registered. brokerPubURI=" + brokerPubURI + "\n");
 
 		// Subscribe to channel1 to receive MeteoOffice alerts
-		this.regOut.subscribe(this.inPortURI, "channel1", (MessageFilterI) null);
-		this.traceMessage("Eolienne subscribed to channel1 (no filter).\n");
+		MessageFilter.PropertyFilter levelFilter = new MessageFilter.PropertyFilter(
+				alert_level,
+				new MessageFilter.EqualsValueFilter(MeteoAlertI.Level.ORANGE));
 
-		// Subscribe to channel0 too (for MeteoStation wind data)
+		MessageFilter filter = new MessageFilter(
+				new MessageFilter.PropertyFilterI[] { levelFilter },
+				null,
+				null);
+
+		this.regOut.subscribe(this.inPortURI, "channel1", filter);
 		this.regOut.subscribe(this.inPortURI, "channel0", (MessageFilterI) null);
-		this.traceMessage("Eolienne subscribed to channel0 (no filter).\n");
+		this.traceMessage("Eolienne subscribed to channel1 (filter: level == ORANGE).\n");
 
 		// Wait so we can actually receive and print
 		Thread.sleep(6000);
@@ -99,7 +111,10 @@ public class Eolienne extends AbstractComponent {
 
 	@Override
 	public synchronized void finalise() throws Exception {
-		try { this.doPortDisconnection(this.regOut.getPortURI()); } catch (Exception ignore) {}
+		try {
+			this.doPortDisconnection(this.regOut.getPortURI());
+		} catch (Exception ignore) {
+		}
 		super.finalise();
 	}
 
@@ -114,11 +129,14 @@ public class Eolienne extends AbstractComponent {
 		super.shutdown();
 	}
 
-
 	private static class TimedWindData {
 		WindDataI data;
 		long timestamp;
-		TimedWindData(WindDataI d, long t) { this.data = d; this.timestamp = t; }
+
+		TimedWindData(WindDataI d, long t) {
+			this.data = d;
+			this.timestamp = t;
+		}
 	}
 
 	protected synchronized void acceptWindData(WindDataI d) {
@@ -132,7 +150,8 @@ public class Eolienne extends AbstractComponent {
 		Iterator<TimedWindData> it = buffer.iterator();
 		while (it.hasNext()) {
 			TimedWindData t = it.next();
-			if (now - t.timestamp > MAX_AGE_MS) it.remove();
+			if (now - t.timestamp > MAX_AGE_MS)
+				it.remove();
 		}
 	}
 
@@ -142,11 +161,13 @@ public class Eolienne extends AbstractComponent {
 
 		for (TimedWindData t : buffer) {
 			PositionI stationPos = t.data.getPosition();
-			if (!(stationPos instanceof Position)) continue;
+			if (!(stationPos instanceof Position))
+				continue;
 			Position p = (Position) stationPos;
 
 			double dist = distance(p.getX(), p.getY(), position.getX(), position.getY());
-			if (dist > MAX_DISTANCE || dist == 0) continue;
+			if (dist > MAX_DISTANCE || dist == 0)
+				continue;
 
 			double weight = 1.0 / dist;
 			sumX += weight * t.data.xComponent();

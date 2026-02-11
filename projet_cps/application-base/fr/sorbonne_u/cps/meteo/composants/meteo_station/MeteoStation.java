@@ -43,6 +43,14 @@ public class MeteoStation extends AbstractComponent {
 	private final Random rnd = new Random();
 
 	private static final String x_prop = "x", y_prop = "y", force_prop = "force";
+	
+	protected MeteoStation(int x, int y, int wx, int wy) throws Exception  {
+		this(x, y);
+		
+		this.getTracer().setRelativePosition(wx, wy);
+		this.toggleTracing();
+		this.traceMessage("MeteoStation init. pos=(" + x + "," + y + ") receivingInURI=" + receivingInURI + "\n");
+	}
 
 	protected MeteoStation(int x, int y) throws Exception {
 		super(NB_THREADS, 0);
@@ -60,9 +68,7 @@ public class MeteoStation extends AbstractComponent {
 		this.pubOutURI = AbstractPort.generatePortURI();
 		this.pubOut = new MeteoStationOutboundPort(pubOutURI, this);
 		this.pubOut.publishPort();
-
-		this.toggleTracing();
-		this.traceMessage("MeteoStation init. pos=(" + x + "," + y + ") receivingInURI=" + receivingInURI + "\n");
+	
 	}
 
 	@Override

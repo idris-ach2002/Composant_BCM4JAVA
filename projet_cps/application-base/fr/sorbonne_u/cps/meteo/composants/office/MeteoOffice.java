@@ -60,7 +60,8 @@ public class MeteoOffice extends AbstractComponent {
 		this.pubOutURI = AbstractPort.generatePortURI();
 		this.pubOut = new MeteoOfficeOutboundPort(pubOutURI, this);
 		this.pubOut.publishPort();
-
+		
+		this.getTracer().setRelativePosition(2, 0);
 		this.toggleTracing();
 		this.traceMessage("MeteoOffice init. receivingInURI=" + receivingInURI + "\n");
 	}
@@ -120,7 +121,23 @@ public class MeteoOffice extends AbstractComponent {
 		this.traceMessage("MeteoOffice publishing alert on channel1 level=" + alert.getLevel() + "\n");
 		this.pubOut.publish(this.receivingInURI, "channel1", mes);
 
-		Thread.sleep(800);
+		Thread.sleep(1000);
+		
+		// Message yellow qui doit être filtré
+		MeteoAlertI alertYellow = new MeteoAlert(
+				MeteoAlertI.AlterType.STORM,
+				MeteoAlertI.Level.YELLOW,
+				new RegionI[] {},
+				Instant.now(),
+				Duration.ofMinutes(30)
+		);
+
+		MessageI mesYellow = new Message(alertYellow, Instant.now());
+		mesYellow.putProperty(alert_type, (Serializable) alertYellow.getAlertType());
+		mesYellow.putProperty(alert_level, (Serializable) alertYellow.getLevel());
+
+		this.traceMessage("MeteoOffice publishing YELLOW alert (must be filtered)\n");
+		this.pubOut.publish(this.receivingInURI, "channel1", mesYellow);
 	}
 
 	@Override
