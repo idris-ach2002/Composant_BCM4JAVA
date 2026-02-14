@@ -2,6 +2,7 @@ package fr.sorbonne_u.cps.meteo.composants.meteo_station;
 
 import java.time.Instant;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import fr.sorbonne_u.components.AbstractComponent;
 import fr.sorbonne_u.components.AbstractPort;
@@ -28,6 +29,9 @@ import fr.sorbonne_u.cps.pubsub.system.ports.RegistrationOutboundPort;
 @RequiredInterfaces(required = {RegistrationCI.class, PublishingCI.class})
 public class MeteoStation extends AbstractComponent {
 	public static final int NB_THREADS = 1;
+	private static AtomicInteger compteur = new AtomicInteger(0);
+	
+	private int getNextValue() {return compteur.incrementAndGet();};
 
 	private final PositionI pos;
 
@@ -43,6 +47,15 @@ public class MeteoStation extends AbstractComponent {
 	private final Random rnd = new Random();
 
 	private static final String x_prop = "x", y_prop = "y", force_prop = "force";
+	
+	protected MeteoStation(int x, int y, int wx, int wy) throws Exception  {
+		this(x, y);
+		
+		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + getNextValue()+">") ;
+		this.getTracer().setRelativePosition(wx, wy);
+		this.toggleTracing();
+		this.traceMessage("MeteoStation init. pos=(" + x + "," + y + ") receivingInURI=" + receivingInURI + "\n");
+	}
 
 	protected MeteoStation(int x, int y) throws Exception {
 		super(NB_THREADS, 0);
@@ -60,9 +73,7 @@ public class MeteoStation extends AbstractComponent {
 		this.pubOutURI = AbstractPort.generatePortURI();
 		this.pubOut = new MeteoStationOutboundPort(pubOutURI, this);
 		this.pubOut.publishPort();
-
-		this.toggleTracing();
-		this.traceMessage("MeteoStation init. pos=(" + x + "," + y + ") receivingInURI=" + receivingInURI + "\n");
+	
 	}
 
 	@Override

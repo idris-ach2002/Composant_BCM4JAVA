@@ -3,6 +3,7 @@ package fr.sorbonne_u.cps.meteo.composants.office;
 import java.io.Serializable;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import fr.sorbonne_u.components.AbstractComponent;
 import fr.sorbonne_u.components.AbstractPort;
@@ -29,6 +30,9 @@ import fr.sorbonne_u.cps.pubsub.system.ports.RegistrationOutboundPort;
 @RequiredInterfaces(required = {RegistrationCI.class, PublishingCI.class})
 public class MeteoOffice extends AbstractComponent {
 	public static final int NB_THREADS = 1;
+	private static AtomicInteger compteur = new AtomicInteger(0);
+	
+	private int getNextValue() {return compteur.incrementAndGet();};
 
 	private final PrintingReceivingInboundPort receivingIn;
 	private final String receivingInURI;
@@ -60,7 +64,9 @@ public class MeteoOffice extends AbstractComponent {
 		this.pubOutURI = AbstractPort.generatePortURI();
 		this.pubOut = new MeteoOfficeOutboundPort(pubOutURI, this);
 		this.pubOut.publishPort();
-
+		
+		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + getNextValue()+">") ;
+		this.getTracer().setRelativePosition(2, 0);
 		this.toggleTracing();
 		this.traceMessage("MeteoOffice init. receivingInURI=" + receivingInURI + "\n");
 	}
@@ -120,7 +126,23 @@ public class MeteoOffice extends AbstractComponent {
 		this.traceMessage("MeteoOffice publishing alert on channel1 level=" + alert.getLevel() + "\n");
 		this.pubOut.publish(this.receivingInURI, "channel1", mes);
 
-		Thread.sleep(800);
+		Thread.sleep(1000);
+		
+		// Message yellow qui doit être filtré
+		MeteoAlertI alertYellow = new MeteoAlert(
+				MeteoAlertI.AlterType.STORM,
+				MeteoAlertI.Level.YELLOW,
+				new RegionI[] {},
+				Instant.now(),
+				Duration.ofMinutes(30)
+		);
+
+		MessageI mesYellow = new Message(alertYellow, Instant.now());
+		mesYellow.putProperty(alert_type, (Serializable) alertYellow.getAlertType());
+		mesYellow.putProperty(alert_level, (Serializable) alertYellow.getLevel());
+
+		this.traceMessage("MeteoOffice publishing YELLOW alert (must be filtered)\n");
+		this.pubOut.publish(this.receivingInURI, "channel1", mesYellow);
 	}
 
 	@Override

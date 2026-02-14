@@ -78,7 +78,9 @@ public class Broker extends AbstractComponent
 
 		this.publishingIn = new BrokerPublishingInboundPort(BROKER_PUB_URI, this);
 		this.publishingIn.publishPort();
-
+		
+		this.getTracer().setTitle(this.getClass().getSimpleName()) ;
+		this.getTracer().setRelativePosition(1, 0);
 		this.toggleTracing();
 		this.traceMessage("Broker started. Reg=" + BROKER_REG_URI + " Pub=" + BROKER_PUB_URI + "\n");
 	}
