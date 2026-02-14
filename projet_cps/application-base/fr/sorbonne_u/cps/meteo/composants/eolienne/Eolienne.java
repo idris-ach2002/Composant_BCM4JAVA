@@ -3,6 +3,7 @@ package fr.sorbonne_u.cps.meteo.composants.eolienne;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import fr.sorbonne_u.components.AbstractComponent;
 import fr.sorbonne_u.components.AbstractPort;
@@ -28,6 +29,9 @@ import fr.sorbonne_u.cps.pubsub.system.ports.RegistrationOutboundPort;
 @RequiredInterfaces(required = { RegistrationCI.class })
 public class Eolienne extends AbstractComponent {
 	public static final int NB_THREADS = 1;
+	private static AtomicInteger compteur = new AtomicInteger(0);
+	
+	private int getNextValue() {return compteur.incrementAndGet();};
 
 	protected final EolienneInboundPort inPort;
 	protected final String inPortURI;
@@ -56,7 +60,8 @@ public class Eolienne extends AbstractComponent {
 		this.regOutURI = AbstractPort.generatePortURI();
 		this.regOut = new RegistrationOutboundPort(regOutURI, this);
 		this.regOut.publishPort();
-
+		
+		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + getNextValue()+">") ;
 		this.getTracer().setRelativePosition(3, 0);
 		this.toggleTracing();
 		this.traceMessage("Eolienne init. inPortURI=" + inPortURI + "\n");
