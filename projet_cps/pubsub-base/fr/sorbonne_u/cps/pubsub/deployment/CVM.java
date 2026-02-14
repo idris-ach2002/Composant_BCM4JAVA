@@ -40,7 +40,7 @@ public class CVM extends fr.sorbonne_u.components.cvm.AbstractCVM {
 		for (int i = 0; i < NB_METEO_STATION; i++) {
 			uri = AbstractComponent.createComponent(
 					MeteoStation.class.getCanonicalName(),
-					new Object[] { i + 1, 0 });
+					new Object[] { i + 1, 0, 0,  i });
 			assert this.isDeployedComponent(uri);
 		}
 
