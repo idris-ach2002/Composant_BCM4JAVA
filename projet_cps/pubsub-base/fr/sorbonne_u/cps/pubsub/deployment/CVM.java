@@ -8,7 +8,7 @@ import fr.sorbonne_u.cps.pubsub.system.broker.Broker;
 
 public class CVM extends fr.sorbonne_u.components.cvm.AbstractCVM {
 
-	private static final int NB_METEO_STATION = 1;
+	private static final int NB_METEO_STATION = 2;
 
 	public CVM() throws Exception {
 		super();
