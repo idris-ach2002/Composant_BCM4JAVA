@@ -10,6 +10,7 @@ import fr.sorbonne_u.components.annotations.OfferedInterfaces;
 import fr.sorbonne_u.components.annotations.RequiredInterfaces;
 import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
 import fr.sorbonne_u.components.exceptions.ComponentStartException;
+import fr.sorbonne_u.cps.meteo.composants.common.ClientOutboundPort;
 import fr.sorbonne_u.cps.meteo.composants.common.PrintingReceivingInboundPort;
 import fr.sorbonne_u.cps.meteo.interfaces.PositionI;
 import fr.sorbonne_u.cps.meteo.system.Position;
@@ -41,7 +42,7 @@ public class MeteoStation extends AbstractComponent {
 	private final RegistrationOutboundPort regOut;
 	private final String regOutURI;
 
-	private final MeteoStationOutboundPort pubOut;
+	private final ClientOutboundPort pubOut;
 	private final String pubOutURI;
 
 	private final Random rnd = new Random();
@@ -71,7 +72,7 @@ public class MeteoStation extends AbstractComponent {
 		this.regOut.publishPort();
 
 		this.pubOutURI = AbstractPort.generatePortURI();
-		this.pubOut = new MeteoStationOutboundPort(pubOutURI, this);
+		this.pubOut = new ClientOutboundPort(pubOutURI, this);
 		this.pubOut.publishPort();
 	
 	}
