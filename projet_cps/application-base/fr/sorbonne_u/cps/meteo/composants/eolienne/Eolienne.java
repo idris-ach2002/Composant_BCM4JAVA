@@ -11,6 +11,7 @@ import fr.sorbonne_u.components.annotations.OfferedInterfaces;
 import fr.sorbonne_u.components.annotations.RequiredInterfaces;
 import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
 import fr.sorbonne_u.components.exceptions.ComponentStartException;
+import fr.sorbonne_u.cps.meteo.composants.common.ClientInboundPort;
 import fr.sorbonne_u.cps.meteo.interfaces.MeteoAlertI;
 import fr.sorbonne_u.cps.meteo.interfaces.PositionI;
 import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
@@ -33,7 +34,7 @@ public class Eolienne extends AbstractComponent {
 	
 	private int getNextValue() {return compteur.incrementAndGet();};
 
-	protected final EolienneInboundPort inPort;
+	protected final ClientInboundPort inPort;
 	protected final String inPortURI;
 
 	protected final RegistrationOutboundPort regOut;
@@ -54,7 +55,7 @@ public class Eolienne extends AbstractComponent {
 		this.position = new Position(x, y);
 
 		this.inPortURI = AbstractPort.generatePortURI();
-		this.inPort = new EolienneInboundPort(inPortURI, this);
+		this.inPort = new ClientInboundPort(inPortURI, this);
 		this.inPort.publishPort();
 
 		this.regOutURI = AbstractPort.generatePortURI();
@@ -144,7 +145,7 @@ public class Eolienne extends AbstractComponent {
 		}
 	}
 
-	protected synchronized void acceptWindData(WindDataI d) {
+	public synchronized void acceptWindData(WindDataI d) {
 		buffer.add(new TimedWindData(d, System.currentTimeMillis()));
 		cleanOldData();
 		this.traceMessage("Eolienne buffered WindData. bufferSize=" + buffer.size() + "\n");
@@ -160,7 +161,7 @@ public class Eolienne extends AbstractComponent {
 		}
 	}
 
-	protected synchronized WindDataI computeResultingWind() {
+	public synchronized WindDataI computeResultingWind() {
 		double sumX = 0.0;
 		double sumY = 0.0;
 
