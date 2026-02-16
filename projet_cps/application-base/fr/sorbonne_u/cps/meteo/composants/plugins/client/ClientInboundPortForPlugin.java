@@ -1,11 +1,10 @@
-package fr.sorbonne_u.cps.meteo.composants.plugins;
+package fr.sorbonne_u.cps.meteo.composants.plugins.client;
 
 import java.rmi.RemoteException;
 
 import fr.sorbonne_u.components.AbstractComponent;
 import fr.sorbonne_u.components.ComponentI;
 import fr.sorbonne_u.components.ports.AbstractInboundPort;
-import fr.sorbonne_u.cps.meteo.composants.plugins.client.ReceivingPlugin;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.ReceivingCI;
 

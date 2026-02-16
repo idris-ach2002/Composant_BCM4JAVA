@@ -3,7 +3,6 @@ package fr.sorbonne_u.cps.meteo.composants.plugins.client;
 import fr.sorbonne_u.components.AbstractPlugin;
 import fr.sorbonne_u.components.AbstractPort;
 import fr.sorbonne_u.components.ComponentI;
-import fr.sorbonne_u.cps.meteo.composants.plugins.ClientInboundPortForPlugin;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.ReceivingCI;
 
@@ -17,7 +16,7 @@ import fr.sorbonne_u.cps.pubsub.interfaces.ReceivingCI;
 public abstract class ReceivingPlugin extends AbstractPlugin {
 	private static final long serialVersionUID = 1L;
 
-	protected ReceivingCI inPort;      // inbound port instance
+	protected ReceivingCI inPort;      
 	protected String inPortURI;
 
 	@Override
@@ -30,7 +29,6 @@ public abstract class ReceivingPlugin extends AbstractPlugin {
 	public void initialise() throws Exception {
 		this.inPortURI = AbstractPort.generatePortURI();
 
-		// IMPORTANT: inbound port for plugin, not the old hard-wired ClientInboundPort
 		this.inPort = new ClientInboundPortForPlugin(this.inPortURI, this.getOwner(), this.getPluginURI());
 		((ClientInboundPortForPlugin) this.inPort).publishPort();
 
@@ -53,9 +51,6 @@ public abstract class ReceivingPlugin extends AbstractPlugin {
 		return this.inPortURI;
 	}
 
-	// ------------------------------------------------------------
-	// Called by ClientInboundPortForPlugin (inside owner thread)
-	// ------------------------------------------------------------
 
 	public final void handleReceive(String channel, MessageI message) throws Exception {
 		this.processOne(channel, message);
