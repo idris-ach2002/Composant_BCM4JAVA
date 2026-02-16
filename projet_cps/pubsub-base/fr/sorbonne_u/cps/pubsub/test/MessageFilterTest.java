@@ -310,7 +310,7 @@ public class MessageFilterTest {
             enclosing.new MultiValuesFilter("x") {
                 @Override
                 public boolean match(Serializable... values) {
-                    return false; // force rejet
+                    return false; 
                 }
             };
 

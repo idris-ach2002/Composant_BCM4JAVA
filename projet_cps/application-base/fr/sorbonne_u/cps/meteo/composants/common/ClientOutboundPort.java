@@ -1,4 +1,4 @@
-package fr.sorbonne_u.cps.meteo.composants.office;
+package fr.sorbonne_u.cps.meteo.composants.common;
 
 import java.rmi.RemoteException;
 import java.util.ArrayList;
@@ -9,10 +9,10 @@ import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.PublishingCI;
 
-public class MeteoOfficeOutboundPort extends AbstractOutboundPort implements PublishingCI {
+public class ClientOutboundPort extends AbstractOutboundPort implements PublishingCI {
 	private static final long serialVersionUID = 1L;
 
-	public MeteoOfficeOutboundPort(String uri, ComponentI owner) throws Exception {
+	public ClientOutboundPort(String uri, ComponentI owner) throws Exception {
 		super(uri, PublishingCI.class, owner);
 	}
 

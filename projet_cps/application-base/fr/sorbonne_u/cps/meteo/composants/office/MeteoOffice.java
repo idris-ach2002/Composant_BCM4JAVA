@@ -11,6 +11,7 @@ import fr.sorbonne_u.components.annotations.OfferedInterfaces;
 import fr.sorbonne_u.components.annotations.RequiredInterfaces;
 import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
 import fr.sorbonne_u.components.exceptions.ComponentStartException;
+import fr.sorbonne_u.cps.meteo.composants.common.ClientOutboundPort;
 import fr.sorbonne_u.cps.meteo.composants.common.PrintingReceivingInboundPort;
 import fr.sorbonne_u.cps.meteo.interfaces.MeteoAlertI;
 import fr.sorbonne_u.cps.meteo.interfaces.RegionI;
@@ -40,7 +41,7 @@ public class MeteoOffice extends AbstractComponent {
 	private final RegistrationOutboundPort regOut;
 	private final String regOutURI;
 
-	private final MeteoOfficeOutboundPort pubOut;
+	private final ClientOutboundPort pubOut;
 	private final String pubOutURI;
 
 	private static final String
@@ -62,7 +63,7 @@ public class MeteoOffice extends AbstractComponent {
 		this.regOut.publishPort();
 
 		this.pubOutURI = AbstractPort.generatePortURI();
-		this.pubOut = new MeteoOfficeOutboundPort(pubOutURI, this);
+		this.pubOut = new ClientOutboundPort(pubOutURI, this);
 		this.pubOut.publishPort();
 		
 		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + getNextValue()+">") ;
