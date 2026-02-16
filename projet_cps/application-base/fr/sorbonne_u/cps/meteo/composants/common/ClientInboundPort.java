@@ -1,21 +1,27 @@
-package fr.sorbonne_u.cps.meteo.composants.eolienne;
+package fr.sorbonne_u.cps.meteo.composants.common;
 
 import java.rmi.RemoteException;
 
 import fr.sorbonne_u.components.ComponentI;
 import fr.sorbonne_u.components.ports.AbstractInboundPort;
+import fr.sorbonne_u.cps.meteo.composants.eolienne.Eolienne;
 import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.ReceivingCI;
 
-public class EolienneInboundPort extends AbstractInboundPort implements ReceivingCI {
+public class ClientInboundPort extends AbstractInboundPort implements ReceivingCI {
 
 	private static final long serialVersionUID = 1L;
 
-	public EolienneInboundPort(String uri, ComponentI owner) throws Exception {
+	public ClientInboundPort(String uri, ComponentI owner) throws Exception {
 		super(uri, ReceivingCI.class, owner);
 	}
-
+	
+	/**
+	 * Cette méthode permet d'exploiter les données reçues du broker
+	 * ici un traitement spécéfique en fonction du type de client est nécessaire
+	 * en ce moment on a que L'éolienne 
+	 */
 	@Override
 	public void receive(String channel, MessageI message) throws RemoteException {
 		try {
