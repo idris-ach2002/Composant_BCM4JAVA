@@ -93,6 +93,10 @@ public class RegistrationPlugin extends	AbstractPlugin{// ----------------------
 		return this.regOut;
 	}
 	
+	public String getRegistrationURI() throws Exception {
+		return regOut.getPortURI();
+	}
+	
 	/**
 	 * 
 	 * @param inPortURI
