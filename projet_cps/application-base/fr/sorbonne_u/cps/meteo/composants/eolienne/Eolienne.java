@@ -9,9 +9,9 @@ import fr.sorbonne_u.components.AbstractComponent;
 import fr.sorbonne_u.components.AbstractPort;
 import fr.sorbonne_u.components.annotations.OfferedInterfaces;
 import fr.sorbonne_u.components.annotations.RequiredInterfaces;
-import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
-import fr.sorbonne_u.components.exceptions.ComponentStartException;
-import fr.sorbonne_u.cps.meteo.composants.common.ClientInboundPort;
+import fr.sorbonne_u.cps.meteo.composants.plugins.RegistrationPlugin;
+import fr.sorbonne_u.cps.meteo.composants.plugins.client.EolienneReceivingPlugin;
+import fr.sorbonne_u.cps.meteo.composants.plugins.client.ReceivingPlugin;
 import fr.sorbonne_u.cps.meteo.interfaces.MeteoAlertI;
 import fr.sorbonne_u.cps.meteo.interfaces.PositionI;
 import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
@@ -22,9 +22,6 @@ import fr.sorbonne_u.cps.pubsub.interfaces.ReceivingCI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
 import fr.sorbonne_u.cps.pubsub.system.MessageFilter;
-import fr.sorbonne_u.cps.pubsub.system.broker.Broker;
-import fr.sorbonne_u.cps.pubsub.system.broker.RegistrationConnector;
-import fr.sorbonne_u.cps.pubsub.system.ports.RegistrationOutboundPort;
 
 @OfferedInterfaces(offered = { ReceivingCI.class })
 @RequiredInterfaces(required = { RegistrationCI.class })
@@ -33,13 +30,13 @@ public class Eolienne extends AbstractComponent {
 	private static AtomicInteger compteur = new AtomicInteger(0);
 	
 	private int getNextValue() {return compteur.incrementAndGet();};
-
-	protected final ClientInboundPort inPort;
-	protected final String inPortURI;
-
-	protected final RegistrationOutboundPort regOut;
-	protected final String regOutURI;
-
+	
+	/* On ajoute la logique des plugins côté Regestration + Receiving*/
+	private ReceivingPlugin plgRecv;
+	private RegistrationPlugin plgReg;
+	private String plgRecvUri;
+	private String plgRegUri;
+	
 	private final Position position;
 
 	private static final double MAX_DISTANCE = 100.0;
@@ -53,48 +50,52 @@ public class Eolienne extends AbstractComponent {
 		super(NB_THREADS, 0);
 
 		this.position = new Position(x, y);
-
-		this.inPortURI = AbstractPort.generatePortURI();
-		this.inPort = new ClientInboundPort(inPortURI, this);
-		this.inPort.publishPort();
-
-		this.regOutURI = AbstractPort.generatePortURI();
-		this.regOut = new RegistrationOutboundPort(regOutURI, this);
-		this.regOut.publishPort();
+		/*
+		 * 
+		  Instanciation et installation des plugins
+		 *
+		*/
 		
+		//
+		// *******     Registration          *********
+		//
+		
+		plgReg = new RegistrationPlugin();
+		// à changer version plugin ici on s'appui sur celui du port
+		plgRegUri = AbstractPort.generatePortURI();
+		plgReg.setPluginURI(plgRegUri);
+		this.installPlugin(plgReg);
+		assert	this.isInstalled(plgRegUri);
+		assert	this.getPlugin(plgRegUri) == plgReg;
+		
+		
+		//
+		// *******     Receiving          *********
+		//
+
+		plgRecv = new EolienneReceivingPlugin();
+		// à changer version plugin ici on s'appui sur celui du port
+		plgRecvUri = AbstractPort.generatePortURI();
+		plgRecv.setPluginURI(plgRegUri);
+		this.installPlugin(plgRecv);
+		assert	this.isInstalled(plgRegUri);
+		assert	this.getPlugin(plgRecvUri) == plgRecv;
+
+
+		// Configuration de la fenêtre
 		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + getNextValue()+">") ;
 		this.getTracer().setRelativePosition(3, 0);
 		this.toggleTracing();
-		this.traceMessage("Eolienne init. inPortURI=" + inPortURI + "\n");
-
+		this.traceMessage("Eolienne init. inPortURI=" + this.plgRecv.getInboundPortURI() + "\n");
 	}
 
-	@Override
-	public synchronized void start() {
-		try {
-			super.start();
-		} catch (ComponentStartException e) {
-			e.printStackTrace();
-		}
-
-		try {
-			this.doPortConnection(
-					this.regOut.getPortURI(),
-					Broker.registrationPortURI(),
-					RegistrationConnector.class.getCanonicalName());
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-
-		this.traceMessage("Eolienne connected to broker registration.\n");
-	}
 
 	@Override
 	public synchronized void execute() throws Exception {
 		super.execute();
 
 		// Register first
-		String brokerPubURI = this.regOut.register(this.inPortURI, RegistrationClass.FREE);
+		String brokerPubURI = this.plgReg.register(this.plgRecv.getInboundPortURI(), RegistrationClass.FREE);
 		this.traceMessage("Eolienne registered. brokerPubURI=" + brokerPubURI + "\n");
 
 		// Subscribe to channel1 to receive MeteoOffice alerts
@@ -107,33 +108,21 @@ public class Eolienne extends AbstractComponent {
 				null,
 				null);
 
-		this.regOut.subscribe(this.inPortURI, "channel1", filter);
-		this.regOut.subscribe(this.inPortURI, "channel0", (MessageFilterI) null);
+		this.plgReg.subscribe(this.plgRecv.getInboundPortURI(), "channel1", filter);
+		this.plgReg.subscribe(this.plgRecv.getInboundPortURI(), "channel0", (MessageFilterI) null);
 		this.traceMessage("Eolienne subscribed to channel1 (filter: level == ORANGE).\n");
 
 		// Wait so we can actually receive and print
 		Thread.sleep(6000);
 	}
+	
+	
+	/*
+	 *  **************************************************************************************
+	 * Data process pipeline
+	 *  **************************************************************************************
+	 */
 
-	@Override
-	public synchronized void finalise() throws Exception {
-		try {
-			this.doPortDisconnection(this.regOut.getPortURI());
-		} catch (Exception ignore) {
-		}
-		super.finalise();
-	}
-
-	@Override
-	public synchronized void shutdown() throws ComponentShutdownException {
-		try {
-			this.inPort.unpublishPort();
-			this.regOut.unpublishPort();
-		} catch (Exception e) {
-			throw new ComponentShutdownException(e);
-		}
-		super.shutdown();
-	}
 
 	private static class TimedWindData {
 		WindDataI data;

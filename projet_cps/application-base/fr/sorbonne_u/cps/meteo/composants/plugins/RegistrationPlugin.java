@@ -3,8 +3,9 @@ package fr.sorbonne_u.cps.meteo.composants.plugins;
 import fr.sorbonne_u.components.AbstractPlugin;
 import fr.sorbonne_u.components.AbstractPort;
 import fr.sorbonne_u.components.ComponentI;
+import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI;
-import fr.sorbonne_u.cps.pubsub.system.MessageFilter;
+import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
 import fr.sorbonne_u.cps.pubsub.system.broker.Broker;
 import fr.sorbonne_u.cps.pubsub.system.broker.RegistrationConnector;
 import fr.sorbonne_u.cps.pubsub.system.ports.RegistrationOutboundPort;
@@ -102,8 +103,20 @@ public class RegistrationPlugin extends	AbstractPlugin{// ----------------------
 	 * 
 	 * Cette méthode permet de se s'abonner à un canal pour recevoir les données depuis ce dernier
 	 */
-	public void subscribe(String inPortURI, String channel, MessageFilter filter) throws Exception {
+	public void subscribe(String inPortURI, String channel, MessageFilterI filter) throws Exception {
 		regOut.subscribe(inPortURI, channel, filter);
+	}
+	
+	/**
+	 * 
+	 * @param inPort
+	 * @param cl
+	 * @return
+	 * @throws Exception
+	 * Cette méthode permet de se s'enregistrer auprès du broker
+	 */
+	public String register(String inPort, RegistrationClass cl) throws Exception{
+		return this.regOut.register(inPort, cl);
 	}
 
 }
