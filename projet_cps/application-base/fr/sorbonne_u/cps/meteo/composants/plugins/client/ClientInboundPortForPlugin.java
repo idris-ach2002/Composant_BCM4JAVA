@@ -9,10 +9,9 @@ import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.ReceivingCI;
 
 /**
- * Inbound port ReceivingCI that forwards calls to a ReceivingPlugin
- * installed on the owner component (pluginURI).
- *
- * Pattern identical to MapInboundPortForPlugin in MapWithPlugin.
+ * Inbound port offering {@link ReceivingCI} that forwards calls to a
+ * {@link ReceivingPlugin} using the BCM "inbound port for plug-in" pattern
+ * (see MapWithPlugin).
  */
 public class ClientInboundPortForPlugin extends AbstractInboundPort implements ReceivingCI {
 	private static final long serialVersionUID = 1L;
@@ -34,12 +33,10 @@ public class ClientInboundPortForPlugin extends AbstractInboundPort implements R
 				new AbstractComponent.AbstractService<Void>(this.getPluginURI()) {
 					@Override
 					public Void call() throws Exception {
-						((ReceivingPlugin) this.getServiceProviderReference())
-							.handleReceive(channel, message);
+						((ReceivingPlugin) this.getServiceProviderReference()).receive(channel, message);
 						return null;
 					}
-				}
-			);
+				});
 		} catch (Exception e) {
 			throw new RemoteException(e.getMessage(), e);
 		}
@@ -52,12 +49,10 @@ public class ClientInboundPortForPlugin extends AbstractInboundPort implements R
 				new AbstractComponent.AbstractService<Void>(this.getPluginURI()) {
 					@Override
 					public Void call() throws Exception {
-						((ReceivingPlugin) this.getServiceProviderReference())
-							.handleReceive(channel, messages);
+						((ReceivingPlugin) this.getServiceProviderReference()).receive(channel, messages);
 						return null;
 					}
-				}
-			);
+				});
 		} catch (Exception e) {
 			throw new RemoteException(e.getMessage(), e);
 		}
