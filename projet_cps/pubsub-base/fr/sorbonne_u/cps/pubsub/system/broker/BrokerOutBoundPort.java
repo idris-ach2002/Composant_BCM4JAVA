@@ -19,7 +19,7 @@ public class BrokerOutBoundPort extends AbstractOutboundPort implements Receivin
 		try {
 			((ReceivingCI) this.getConnector()).receive(channel, message);
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw new RemoteException(e.getMessage(), e);
 		}
 	}
 
@@ -28,7 +28,7 @@ public class BrokerOutBoundPort extends AbstractOutboundPort implements Receivin
 		try {
 			((ReceivingCI) this.getConnector()).receive(channel, messages);
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw new RemoteException(e.getMessage(), e);
 		}
 	}
 }
