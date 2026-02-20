@@ -3,111 +3,167 @@ package fr.sorbonne_u.cps.meteo.composants.plugins;
 import fr.sorbonne_u.components.AbstractPlugin;
 import fr.sorbonne_u.components.AbstractPort;
 import fr.sorbonne_u.components.ComponentI;
+import fr.sorbonne_u.cps.pubsub.exceptions.AlreadyRegisteredException;
+import fr.sorbonne_u.cps.pubsub.exceptions.UnknownClientException;
+import fr.sorbonne_u.cps.pubsub.exceptions.UnknownIdentifierException;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI;
-import fr.sorbonne_u.cps.pubsub.system.MessageFilter;
+import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
+import fr.sorbonne_u.cps.pubsub.plugins.interfaces.ClientRegistrationI;
 import fr.sorbonne_u.cps.pubsub.system.broker.Broker;
 import fr.sorbonne_u.cps.pubsub.system.broker.RegistrationConnector;
 import fr.sorbonne_u.cps.pubsub.system.ports.RegistrationOutboundPort;
 
-public class RegistrationPlugin extends	AbstractPlugin{// -------------------------------------------------------------------------
-	// Plug-in variables and constants
-	// -------------------------------------------------------------------------
+/**
+ * Client-side plug-in that encapsulates the connection to the broker
+ * registration inbound port (RegistrationCI).
+ */
+public class RegistrationPlugin extends AbstractPlugin implements ClientRegistrationI {
+	private static final long serialVersionUID = 1L;
 
-	private static final long		serialVersionUID = 1L;
-	/** the outbound port used to connect then client to the broker to publish data.		*/
-
+	// Outbound port towards broker registration.
 	protected RegistrationOutboundPort regOut;
 	protected String regOutURI;
 
+	// Client identity on the pub/sub system.
+	protected String receptionPortURI; // URI of the client's ReceivingCI inbound port.
+	protected RegistrationClass currentClass;
+	protected boolean isRegistered;
+	protected String brokerPublishingInboundURI; // returned by broker on register/modify
+
+	// -------------------------------------------------------------------------
+	// Configuration helpers (component -> plug-in)
+	// -------------------------------------------------------------------------
+
+	/** Set the ReceivingCI inbound port URI that will identify this client. */
+	public void setReceptionPortURI(String receptionPortURI) {
+		this.receptionPortURI = receptionPortURI;
+	}
+
+	public String getReceptionPortURI() {
+		return this.receptionPortURI;
+	}
+
+	/** URI of broker PublishingCI inbound port returned by {@link #register}. */
+	public String getBrokerPublishingInboundURI() {
+		return this.brokerPublishingInboundURI;
+	}
+
+	/** Expose the RegistrationCI reference (outbound port) to other plug-ins. */
+	public RegistrationCI getRegistrationServicesReference() {
+		return this.regOut;
+	}
 
 	// -------------------------------------------------------------------------
 	// Life cycle
 	// -------------------------------------------------------------------------
 
-	/** La bonne partie pour créer , initialiser et publier les ports
-	 */
 	@Override
-	public void			installOn(ComponentI owner)
-	throws Exception
-	{
+	public void installOn(ComponentI owner) throws Exception {
 		super.installOn(owner);
-		// Add interfaces and create ports
 		this.addRequiredInterface(RegistrationCI.class);
-		
+
 		this.regOutURI = AbstractPort.generatePortURI();
-		this.regOut = new RegistrationOutboundPort(regOutURI, owner);
+		this.regOut = new RegistrationOutboundPort(this.regOutURI, owner);
 		this.regOut.publishPort();
 	}
 
-	/**
-		Permet d'initialiser le contenu de plugin et de connecter ses ports
-	 */
 	@Override
-	public void			initialise() throws Exception
-	{
+	public void initialise() throws Exception {
+		// Connect to broker registration inbound port.
 		this.getOwner().doPortConnection(
-					this.regOut.getPortURI(),
-					Broker.registrationPortURI(),
-					RegistrationConnector.class.getCanonicalName());
+				this.regOut.getPortURI(),
+				Broker.registrationPortURI(),
+				RegistrationConnector.class.getCanonicalName());
 		super.initialise();
 	}
 
-	/**
-	 * Permet de déconnecter le port d'enregistrement
-	 */
 	@Override
-	public void			finalise() throws Exception
-	{
-		this.getOwner().doPortDisconnection(this.regOut.getPortURI());
+	public void finalise() throws Exception {
+		try {
+			this.getOwner().doPortDisconnection(this.regOut.getPortURI());
+		} catch (Exception ignore) {}
+		super.finalise();
 	}
 
-	/**
-	 * permet de dépublier et détruire les ports en questions en plus 
-	 * enlever les contrats des interfaces requises et offertes
-	 */
 	@Override
-	public void			uninstall() throws Exception
-	{
-		this.regOut.unpublishPort();
-		this.regOut.destroyPort();
-		this.removeRequiredInterface(RegistrationCI.class);
+	public void uninstall() throws Exception {
+		try {
+			this.regOut.unpublishPort();
+			this.regOut.destroyPort();
+		} finally {
+			this.removeRequiredInterface(RegistrationCI.class);
+		}
+		super.uninstall();
 	}
 
 	// -------------------------------------------------------------------------
-	// Plug-in services implementation
+	// ClientRegistrationI
 	// -------------------------------------------------------------------------
 
-	/**
-	 * return a reference of the given type allowing the client to call the
-	 * services of the registration part.
-	 * 
-	 * <p><strong>Description</strong></p>
-	 * 
-	 * This method returns the reference to the outbound port, but hiding this
-	 * representation to the client.
+	@Override
+	public boolean registered() {
+		return this.isRegistered;
+	}
 
-	 * @return	a reference that can be used by the client to call the services of the server component.
-	 */
-	public RegistrationCI	getRegistrationServicesReference()
+	@Override
+	public boolean registered(RegistrationClass rc) throws UnknownClientException {
+		if (!this.isRegistered) {
+			throw new UnknownClientException("client not registered yet");
+		}
+		return this.currentClass == rc;
+	}
+
+	@Override
+	public void register(RegistrationClass rc) throws AlreadyRegisteredException {
+		if (this.receptionPortURI == null || this.receptionPortURI.isEmpty()) {
+			throw new IllegalStateException("Reception port URI must be set before register().");
+		}
+		try {
+			this.brokerPublishingInboundURI = this.regOut.register(this.receptionPortURI, rc);
+			this.currentClass = rc;
+			this.isRegistered = true;
+		} catch (AlreadyRegisteredException e) {
+			throw e;
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	@Override
+	public void modifyServiceClass(RegistrationClass rc)
+	throws UnknownClientException, AlreadyRegisteredException
 	{
-		return this.regOut;
-	}
-	
-	public String getRegistrationURI() throws Exception {
-		return regOut.getPortURI();
-	}
-	
-	/**
-	 * 
-	 * @param inPortURI
-	 * @param channel
-	 * @param filter
-	 * @throws Exception
-	 * 
-	 * Cette méthode permet de se s'abonner à un canal pour recevoir les données depuis ce dernier
-	 */
-	public void subscribe(String inPortURI, String channel, MessageFilter filter) throws Exception {
-		regOut.subscribe(inPortURI, channel, filter);
+		if (!this.isRegistered) {
+			throw new UnknownClientException("client not registered yet");
+		}
+		try {
+			this.brokerPublishingInboundURI =
+					this.regOut.modifyServiceClass(this.receptionPortURI, rc);
+			this.currentClass = rc;
+		} catch (AlreadyRegisteredException e) {
+			throw e;
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}
 	}
 
+	@Override
+	public void unregister() throws UnknownClientException {
+		if (!this.isRegistered) {
+			throw new UnknownClientException("client not registered yet");
+		}
+		try {
+			this.regOut.unregister(this.receptionPortURI);
+			this.isRegistered = false;
+			this.currentClass = null;
+			this.brokerPublishingInboundURI = null;
+		} catch (UnknownIdentifierException e) {
+			// Broker does not know this client anymore.
+			this.isRegistered = false;
+			this.currentClass = null;
+			this.brokerPublishingInboundURI = null;
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
 }
