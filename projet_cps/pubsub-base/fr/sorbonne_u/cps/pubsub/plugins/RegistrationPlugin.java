@@ -1,4 +1,4 @@
-package fr.sorbonne_u.cps.meteo.composants.plugins;
+package fr.sorbonne_u.cps.pubsub.plugins;
 
 import fr.sorbonne_u.components.AbstractPlugin;
 import fr.sorbonne_u.components.AbstractPort;

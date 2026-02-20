@@ -1,11 +1,10 @@
-package fr.sorbonne_u.cps.meteo.composants.plugins;
+package fr.sorbonne_u.cps.pubsub.plugins;
 
 import java.util.ArrayList;
 
 import fr.sorbonne_u.components.AbstractPlugin;
 import fr.sorbonne_u.components.AbstractPort;
 import fr.sorbonne_u.components.ComponentI;
-import fr.sorbonne_u.cps.meteo.composants.common.ClientOutboundPort;
 import fr.sorbonne_u.cps.pubsub.exceptions.UnauthorisedClientException;
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownClientException;
@@ -14,6 +13,7 @@ import fr.sorbonne_u.cps.pubsub.interfaces.PublishingCI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI;
 import fr.sorbonne_u.cps.pubsub.plugins.interfaces.ClientPublicationI;
 import fr.sorbonne_u.cps.pubsub.system.broker.PublishingConnector;
+import fr.sorbonne_u.cps.pubsub.system.ports.ClientOutboundPort;
 
 /**
  * Client-side plug-in encapsulating the outbound PublishingCI port towards the broker.
