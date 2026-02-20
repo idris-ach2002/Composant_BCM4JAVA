@@ -12,21 +12,21 @@ import fr.sorbonne_u.cps.pubsub.interfaces.PublishingCI;
 public class PublishingConnector extends AbstractConnector implements PublishingCI {
 	@Override
 	public void publish(String receptionPortURI, String channel, MessageI message)
-			throws UnknownChannelException {
+			throws UnknownChannelException, RemoteException {
 		try {
 			((PublishingCI) this.offering).publish(receptionPortURI, channel, message);
 		} catch (UnknownChannelException | RemoteException e) {
-			e.printStackTrace();
+			throw e;
 		}
 	}
 
 	@Override
 	public void publish(String receptionPortURI, String channel, ArrayList<MessageI> messages)
-			throws UnknownChannelException {
+			throws UnknownChannelException, RemoteException {
 		try {
 			((PublishingCI) this.offering).publish(receptionPortURI, channel, messages);
 		} catch (UnknownChannelException | RemoteException e) {
-			e.printStackTrace();
+			throw e;
 		}
 	}
 }
