@@ -7,14 +7,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import fr.sorbonne_u.components.AbstractComponent;
 import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
-import fr.sorbonne_u.cps.meteo.composants.plugins.PublishingPlugin;
-import fr.sorbonne_u.cps.meteo.composants.plugins.RegistrationPlugin;
-import fr.sorbonne_u.cps.meteo.composants.plugins.client.ReceivingPlugin;
 import fr.sorbonne_u.cps.meteo.interfaces.MeteoAlertI;
 import fr.sorbonne_u.cps.meteo.interfaces.RegionI;
 import fr.sorbonne_u.cps.meteo.system.MeteoAlert;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
+import fr.sorbonne_u.cps.pubsub.plugins.PublishingPlugin;
+import fr.sorbonne_u.cps.pubsub.plugins.RegistrationPlugin;
+import fr.sorbonne_u.cps.pubsub.plugins.client.ReceivingPlugin;
 import fr.sorbonne_u.cps.pubsub.system.Message;
 
 public class MeteoOffice extends AbstractComponent {

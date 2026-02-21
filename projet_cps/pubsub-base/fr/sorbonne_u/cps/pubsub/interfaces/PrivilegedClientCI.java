@@ -34,6 +34,7 @@ package fr.sorbonne_u.cps.pubsub.interfaces;
 // knowledge of the CeCILL-C license and that you accept its terms.
 
 import fr.sorbonne_u.cps.pubsub.exceptions.AlreadyExistingChannelException;
+import fr.sorbonne_u.cps.pubsub.exceptions.ChannelQuotaExceededException;
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownIdentifierException;
 
