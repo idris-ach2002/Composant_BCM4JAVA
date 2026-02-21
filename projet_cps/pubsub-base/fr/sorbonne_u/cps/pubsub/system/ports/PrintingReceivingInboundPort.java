@@ -1,4 +1,4 @@
-package fr.sorbonne_u.cps.meteo.composants.common;
+package fr.sorbonne_u.cps.pubsub.system.ports;
 
 import java.rmi.RemoteException;
 

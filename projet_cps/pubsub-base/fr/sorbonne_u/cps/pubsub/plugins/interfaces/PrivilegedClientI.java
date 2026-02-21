@@ -2,9 +2,9 @@ package fr.sorbonne_u.cps.pubsub.plugins.interfaces;
 
 import fr.sorbonne_u.components.PluginI;
 import fr.sorbonne_u.cps.pubsub.exceptions.AlreadyExistingChannelException;
+import fr.sorbonne_u.cps.pubsub.exceptions.ChannelQuotaExceededException;
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownClientException;
-import fr.sorbonne_u.cps.pubsub.interfaces.ChannelQuotaExceededException;
 
 // -----------------------------------------------------------------------------
 /**
@@ -42,3 +42,4 @@ public interface PrivilegedClientI extends PluginI
 	throws UnknownClientException,
 		   UnknownChannelException;
 }
+
