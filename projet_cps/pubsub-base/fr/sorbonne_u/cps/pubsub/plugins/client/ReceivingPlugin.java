@@ -66,7 +66,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 			new ConcurrentHashMap<>();
 
 	// Visibility bug fix: used by service thread (handleRequest) + execute thread
-	protected volatile MessageHandlerI messageHandler;
+	protected MessageHandlerI messageHandler;
 
 	// ---- Plug-in life cycle
 

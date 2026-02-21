@@ -26,8 +26,8 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 
 	protected String brokerPublishingInboundURI;
 	protected String receptionPortURI;
-	protected transient RegistrationCI registration;
-	protected volatile boolean connected;
+	protected RegistrationCI registration;
+	protected boolean connected;
 
 	// -------------------------------------------------------------------------
 	// Configuration helpers (must be set before installPlugin)
