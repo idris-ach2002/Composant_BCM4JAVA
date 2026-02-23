@@ -6,12 +6,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import fr.sorbonne_u.components.AbstractComponent;
 import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
+import fr.sorbonne_u.components.utils.tests.TestScenario;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
-import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
 import fr.sorbonne_u.cps.pubsub.plugins.PrivilegedClientPlugin;
 import fr.sorbonne_u.cps.pubsub.plugins.RegistrationPlugin;
 import fr.sorbonne_u.cps.pubsub.plugins.client.ReceivingPlugin;
 import fr.sorbonne_u.cps.pubsub.system.Message;
+import fr.sorbonne_u.exceptions.PreconditionException;
+import fr.sorbonne_u.utils.aclocks.ClocksServer;
 
 /**
  * A PREMIUM privileged client used to test:
@@ -20,27 +22,86 @@ import fr.sorbonne_u.cps.pubsub.system.Message;
  */
 public class Manager extends AbstractComponent {
 	public static final int NB_THREADS = 1;
+	public static final int NB_SCHEDULABLE_THREADS = 1;
+	/*
+		 On cas de plusieurs manager pour éviter d'avoir les mêmes uri
+		 des plugin(s) on ajoute à la fin un ID
+	*/
 	private static final AtomicInteger COUNTER = new AtomicInteger(0);
 	protected final int id = COUNTER.incrementAndGet();
+	
+	/*
+		 On cas de plusieurs manager on ajoute un numéro de création
+		 pour le passer au nom de la fenêtre 
+	*/
+	private static final AtomicInteger compteur = new AtomicInteger(0);
 
-	protected static final String REG_PLUGIN_URI = "premium-registration-plugin";
-	protected static final String REC_PLUGIN_URI = "premium-receiving-plugin";
-	protected static final String PRIV_PLUGIN_URI = "premium-privileged-plugin";
+	protected static final String REG_PLUGIN_URI = "manager-registration-plugin";
+	protected static final String REC_PLUGIN_URI = "manager-receiving-plugin";
+	protected static final String PRIV_PLUGIN_URI = "manager-privileged-plugin";
 
-	public static final String CH_PREMIUM = "premium-admin";
+	public static final String CH_MANAGER = "standard-admin";
 
 	protected RegistrationPlugin regPlugin;
 	protected ReceivingPlugin recPlugin;
 	protected PrivilegedClientPlugin privPlugin;
+	protected TestScenario testScenario;
 
 	protected Manager(int wx, int wy) throws Exception {
-		super(NB_THREADS, 0);
+		super(NB_THREADS, NB_SCHEDULABLE_THREADS);
 		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + id + ">");
 		this.getTracer().setRelativePosition(wx, wy);
 		this.toggleTracing();
 	}
+	
+	protected Manager(String reflectionInboundPortURI, TestScenario testScenario, int wx, int wy) throws Exception{
+		super(reflectionInboundPortURI, NB_THREADS, NB_SCHEDULABLE_THREADS);
+
+		// Preconditions checking
+		assert	testScenario != null && testScenario.entityAppearsIn(
+												getReflectionInboundPortURI()) :
+				new PreconditionException(
+						"testScenario != null && testScenario.entityAppearsIn("
+						+ "getReflectionInboundPortURI())");
+
+		this.testScenario = testScenario;
+
+		// activate the tracing facility for this component
+		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + getNextValue() + ">");
+		this.getTracer().setRelativePosition(wx, wy);
+		this.toggleTracing();
+	}
+	
+	private int getNextValue() {
+		return compteur.incrementAndGet();
+	}
+	
+	protected RegistrationPlugin getRegistrationPluginReference() {
+		return this.regPlugin;
+	}
+	
+	protected ReceivingPlugin getReceivingPluginReference() {
+		return this.recPlugin;
+	}
+	
+	protected PrivilegedClientPlugin getPrivilegedPluginReference() {
+		return this.privPlugin;
+	}
 
 	@Override
+	public synchronized void execute() throws Exception {
+		// initialise the clock with the given URI, retrieving it from the
+		// clock server; this must be done by the component before running the 
+		// test scenario
+		this.initialiseClock(
+				ClocksServer.STANDARD_INBOUNDPORT_URI,
+				this.testScenario.getClockURI());
+		// make the component execute its actions in the test scenario, a
+		// capability that is defined in AbstractComponent
+		this.executeTestScenario(this.testScenario);
+	}
+
+	/*@Override
 	public synchronized void execute() throws Exception {
 		super.execute();
 
@@ -85,8 +146,8 @@ public class Manager extends AbstractComponent {
 
 		// Create its own premium channel.
 		try {
-			this.privPlugin.createChannel(CH_PREMIUM);
-			this.traceMessage("[PREMIUM] created " + CH_PREMIUM + "\n");
+			this.privPlugin.createChannel(CH_MANAGER);
+			this.traceMessage("[PREMIUM] created " + CH_MANAGER + "\n");
 		} catch (Exception e) {
 			this.traceMessage("[PREMIUM] createChannel failed: " + e + "\n");
 		}
@@ -109,16 +170,16 @@ public class Manager extends AbstractComponent {
 		}
 
 		Thread.sleep(2500);
-	}
+	}*/
 
 	protected void publishStatus(String text, boolean ok) throws Exception {
 		Hashtable<String, java.io.Serializable> props = new Hashtable<>();
 		props.put("kind", "status");
 		props.put("ok", Boolean.valueOf(ok));
 		MessageI msg = new Message(text, props, Instant.now());
-		this.traceMessage("[PREMIUM] publish on " + CH_PREMIUM + " ok=" + ok + " text=" + text + "\n");
+		this.traceMessage("[PREMIUM] publish on " + CH_MANAGER + " ok=" + ok + " text=" + text + "\n");
 		this.privPlugin.getPrivilegedClientServicesReference().publish(
-				this.recPlugin.getReceptionPortURI(), CH_PREMIUM, msg);
+				this.recPlugin.getReceptionPortURI(), CH_MANAGER, msg);
 	}
 
 	@Override
