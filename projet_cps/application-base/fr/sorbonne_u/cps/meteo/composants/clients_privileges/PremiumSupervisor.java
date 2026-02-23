@@ -75,7 +75,7 @@ public class PremiumSupervisor extends AbstractComponent {
 
 		// Try to destroy a channel created by someone else: should be rejected.
 		try {
-			this.traceMessage("[PREMIUM] attempting to destroy чужой channel " + PrivilegedChannelManager.CH_WIND + "\n");
+			this.traceMessage("[PREMIUM] attempting to destroy channel " + PrivilegedChannelManager.CH_WIND + "\n");
 			this.privPlugin.destroyChannel(PrivilegedChannelManager.CH_WIND);
 			this.traceMessage("[PREMIUM] unexpected: destroy succeeded?!\n");
 		} catch (Exception e) {
