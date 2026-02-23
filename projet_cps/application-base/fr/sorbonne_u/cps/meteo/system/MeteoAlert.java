@@ -1,9 +1,10 @@
 package fr.sorbonne_u.cps.meteo.system;
 
-import fr.sorbonne_u.cps.meteo.interfaces.MeteoAlertI;
-import fr.sorbonne_u.cps.meteo.interfaces.RegionI;
 import java.time.Duration;
 import java.time.Instant;
+
+import fr.sorbonne_u.cps.meteo.interfaces.MeteoAlertI;
+import fr.sorbonne_u.cps.meteo.interfaces.RegionI;
 
 public class MeteoAlert implements MeteoAlertI {
 	private static final long serialVersionUID = 1L;

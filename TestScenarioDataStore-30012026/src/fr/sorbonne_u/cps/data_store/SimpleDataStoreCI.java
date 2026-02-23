@@ -1,5 +1,8 @@
 package fr.sorbonne_u.cps.data_store;
 
+
+import java.io.Serializable;
+
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -35,7 +38,6 @@ package fr.sorbonne_u.cps.data_store;
 
 import fr.sorbonne_u.components.interfaces.OfferedCI;
 import fr.sorbonne_u.components.interfaces.RequiredCI;
-import java.io.Serializable;
 
 // -----------------------------------------------------------------------------
 /**

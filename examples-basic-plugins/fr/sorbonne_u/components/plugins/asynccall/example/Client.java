@@ -1,5 +1,7 @@
 package fr.sorbonne_u.components.plugins.asynccall.example;
 
+import java.io.Serializable;
+
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -36,8 +38,6 @@ import fr.sorbonne_u.components.AbstractComponent;
 import fr.sorbonne_u.components.exceptions.ComponentStartException;
 import fr.sorbonne_u.components.plugins.asynccall.AsyncCallClientSidePlugin;
 import fr.sorbonne_u.components.plugins.asynccall.RemoteCompletableFuture;
-
-import java.io.Serializable;
 
 // -----------------------------------------------------------------------------
 /**

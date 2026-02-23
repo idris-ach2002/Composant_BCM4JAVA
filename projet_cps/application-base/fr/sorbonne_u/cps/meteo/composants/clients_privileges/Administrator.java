@@ -22,7 +22,7 @@ import fr.sorbonne_u.cps.pubsub.system.Message;
  * A STANDARD privileged client that creates/destroys channels and publishes
  * a few messages to illustrate the "privileged clients" feature.
  */
-public class PrivilegedChannelManager extends AbstractComponent {
+public class Administrator extends AbstractComponent {
 	public static final int NB_THREADS = 1;
 	private static final AtomicInteger COUNTER = new AtomicInteger(0);
 
@@ -40,7 +40,7 @@ public class PrivilegedChannelManager extends AbstractComponent {
 	public static final String CH_ALERTS = "prio-alerts";
 	public static final String CH_WIND = "wind-fast";
 
-	protected PrivilegedChannelManager(int wx, int wy) throws Exception {
+	protected Administrator(int wx, int wy) throws Exception {
 		super(NB_THREADS, 0);
 		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + id + ">");
 		this.getTracer().setRelativePosition(wx, wy);
@@ -168,7 +168,7 @@ public class PrivilegedChannelManager extends AbstractComponent {
 		this.traceMessage("[MANAGER] publish on " + CH_ALERTS + " priority=" + high + " text=" + text + "\n");
 		this.privPlugin.getPrivilegedClientServicesReference().publish(
 				this.recPlugin.getReceptionPortURI(), CH_ALERTS, msg);
-	}
+	} 
 
 	protected void publishWind(String text, int speed) throws Exception {
 		Hashtable<String, java.io.Serializable> props = new Hashtable<>();

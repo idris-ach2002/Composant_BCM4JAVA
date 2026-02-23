@@ -1,5 +1,7 @@
 package fr.sorbonne_u.components.ports;
 
+import fr.sorbonne_u.components.AbstractPort;
+
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -34,7 +36,6 @@ package fr.sorbonne_u.components.ports;
 // knowledge of the CeCILL-C license and that you accept its terms.
 
 import fr.sorbonne_u.components.ComponentI;
-import fr.sorbonne_u.components.AbstractPort;
 import fr.sorbonne_u.components.connectors.AbstractDataTwoWayConnector;
 import fr.sorbonne_u.components.interfaces.DataTwoWayCI;
 

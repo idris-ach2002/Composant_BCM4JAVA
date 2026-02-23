@@ -1,5 +1,7 @@
 package fr.sorbonne_u.components.cvm;
 
+import java.util.HashSet;
+
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -36,7 +38,7 @@ package fr.sorbonne_u.components.cvm;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
-import java.util.HashSet;
+
 import fr.sorbonne_u.components.AbstractComponent;
 import fr.sorbonne_u.components.ComponentI;
 import fr.sorbonne_u.components.helpers.CVMDebugModes;

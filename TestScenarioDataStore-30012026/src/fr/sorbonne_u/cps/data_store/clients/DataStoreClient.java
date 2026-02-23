@@ -1,5 +1,7 @@
 package fr.sorbonne_u.cps.data_store.clients;
 
+import java.io.Serializable;
+
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -45,7 +47,6 @@ import fr.sorbonne_u.cps.data_store.SimpleDataStoreConnector;
 import fr.sorbonne_u.cps.data_store.SimpleDataStoreOutboundPort;
 import fr.sorbonne_u.exceptions.PreconditionException;
 import fr.sorbonne_u.utils.aclocks.ClocksServer;
-import java.io.Serializable;
 
 // -----------------------------------------------------------------------------
 /**

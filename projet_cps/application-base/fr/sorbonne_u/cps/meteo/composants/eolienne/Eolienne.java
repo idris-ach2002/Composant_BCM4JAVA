@@ -5,13 +5,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import fr.sorbonne_u.components.AbstractComponent;
 import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
-import fr.sorbonne_u.cps.meteo.interfaces.MeteoAlertI;
+import fr.sorbonne_u.components.utils.tests.TestScenario;
 import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
-import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI;
-import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
 import fr.sorbonne_u.cps.pubsub.plugins.RegistrationPlugin;
 import fr.sorbonne_u.cps.pubsub.plugins.client.ReceivingPlugin;
-import fr.sorbonne_u.cps.pubsub.system.MessageFilter;
+import fr.sorbonne_u.exceptions.PreconditionException;
+import fr.sorbonne_u.utils.aclocks.ClocksServer;
 
 /**
  * Eolienne subscribes to channels and receives messages from the broker.
@@ -20,6 +19,8 @@ import fr.sorbonne_u.cps.pubsub.system.MessageFilter;
  */
 public class Eolienne extends AbstractComponent {
 	public static final int NB_THREADS = 1;
+	public static final int	NB_SCHEDULABLE_THREADS = 1;
+
 	private static final AtomicInteger compteur = new AtomicInteger(0);
 
 	protected static final String REG_PLUGIN_URI = "eolienne-registration-plugin";
@@ -36,11 +37,30 @@ public class Eolienne extends AbstractComponent {
 	protected double avgX = 0.0;
 	protected double avgY = 0.0;
 	protected double avgForce = 0.0;
+	protected TestScenario testScenario;
 
 	protected Eolienne() throws Exception {
-		super(NB_THREADS, 0);
+		super(NB_THREADS, NB_SCHEDULABLE_THREADS);
 		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + getNextValue() + ">");
 		this.getTracer().setRelativePosition(3, 0);
+		this.toggleTracing();
+	}
+	
+	protected Eolienne(String reflectionInboundPortURI, TestScenario testScenario, int wx, int wy) throws Exception{
+		super(reflectionInboundPortURI, NB_THREADS, NB_SCHEDULABLE_THREADS);
+
+		// Preconditions checking
+		assert	testScenario != null && testScenario.entityAppearsIn(
+												getReflectionInboundPortURI()) :
+				new PreconditionException(
+						"testScenario != null && testScenario.entityAppearsIn("
+						+ "getReflectionInboundPortURI())");
+
+		this.testScenario = testScenario;
+
+		// activate the tracing facility for this component
+		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + getNextValue() + ">");
+		this.getTracer().setRelativePosition(wx, wy);
 		this.toggleTracing();
 	}
 
@@ -89,8 +109,29 @@ public class Eolienne extends AbstractComponent {
 	// ---------------------------------------------------------------------
 	// Life cycle
 	// ---------------------------------------------------------------------
-
+	
 	@Override
+	public synchronized void execute() throws Exception {
+		// initialise the clock with the given URI, retrieving it from the
+		// clock server; this must be done by the component before running the 
+		// test scenario
+		this.initialiseClock(
+				ClocksServer.STANDARD_INBOUNDPORT_URI,
+				this.testScenario.getClockURI());
+		// make the component execute its actions in the test scenario, a
+		// capability that is defined in AbstractComponent
+		this.executeTestScenario(this.testScenario);
+	}
+	
+	protected RegistrationPlugin getRegistrationPluginReference() {
+		return this.regPlugin;
+	}
+	
+	protected ReceivingPlugin getReceivingPluginReference() {
+		return this.receivingPlugin;
+	}
+
+	/*@Override
 	public synchronized void execute() throws Exception {
 		super.execute();
 
@@ -163,7 +204,7 @@ public class Eolienne extends AbstractComponent {
 
 		// Keep alive long enough to receive.
 		Thread.sleep(6000);
-	}
+	}*/
 
 	@Override
 	public synchronized void finalise() throws Exception {

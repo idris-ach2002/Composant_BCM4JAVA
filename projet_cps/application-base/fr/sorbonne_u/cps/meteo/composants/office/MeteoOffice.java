@@ -1,24 +1,20 @@
 package fr.sorbonne_u.cps.meteo.composants.office;
 
-import java.time.Duration;
-import java.time.Instant;
-import java.util.Hashtable;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import fr.sorbonne_u.components.AbstractComponent;
 import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
-import fr.sorbonne_u.cps.meteo.interfaces.MeteoAlertI;
-import fr.sorbonne_u.cps.meteo.interfaces.RegionI;
-import fr.sorbonne_u.cps.meteo.system.MeteoAlert;
-import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
-import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
+import fr.sorbonne_u.components.utils.tests.TestScenario;
 import fr.sorbonne_u.cps.pubsub.plugins.PublishingPlugin;
 import fr.sorbonne_u.cps.pubsub.plugins.RegistrationPlugin;
 import fr.sorbonne_u.cps.pubsub.plugins.client.ReceivingPlugin;
-import fr.sorbonne_u.cps.pubsub.system.Message;
+import fr.sorbonne_u.exceptions.PreconditionException;
+import fr.sorbonne_u.utils.aclocks.ClocksServer;
 
 public class MeteoOffice extends AbstractComponent {
 	public static final int NB_THREADS = 1;
+	public static final int	NB_SCHEDULABLE_THREADS = 1;
+
 	private static final AtomicInteger compteur = new AtomicInteger(0);
 
 	protected static final String REG_PLUGIN_URI = "meteo-office-registration-plugin";
@@ -30,17 +26,61 @@ public class MeteoOffice extends AbstractComponent {
 	protected RegistrationPlugin regPlugin;
 	protected ReceivingPlugin receivingPlugin;
 	protected PublishingPlugin pubPlugin;
+	protected TestScenario testScenario;
 	
 
 
 	protected MeteoOffice() throws Exception {
-		super(NB_THREADS, 0);
+		super(NB_THREADS, NB_SCHEDULABLE_THREADS);
 		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + getNextValue() + ">" );
 		this.getTracer().setRelativePosition(2, 0);
 		this.toggleTracing();
 	}
+	
+	protected MeteoOffice(String reflectionInboundPortURI, TestScenario testScenario, int wx, int wy) throws Exception{
+		super(reflectionInboundPortURI, NB_THREADS, NB_SCHEDULABLE_THREADS);
+
+		// Preconditions checking
+		assert	testScenario != null && testScenario.entityAppearsIn(
+												getReflectionInboundPortURI()) :
+				new PreconditionException(
+						"testScenario != null && testScenario.entityAppearsIn("
+						+ "getReflectionInboundPortURI())");
+
+		this.testScenario = testScenario;
+
+		// activate the tracing facility for this component
+		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + getNextValue() + ">");
+		this.getTracer().setRelativePosition(wx, wy);
+		this.toggleTracing();
+	}
+	
+	protected RegistrationPlugin getRegistrationPluginReference() {
+		return this.regPlugin;
+	}
+	
+	protected ReceivingPlugin getReceivingPluginReference() {
+		return this.receivingPlugin;
+	}
+	
+	protected PublishingPlugin getPublishingPluginReference() {
+		return this.pubPlugin;
+	}
 
 	@Override
+	public synchronized void execute() throws Exception {
+		// initialise the clock with the given URI, retrieving it from the
+		// clock server; this must be done by the component before running the 
+		// test scenario
+		this.initialiseClock(
+				ClocksServer.STANDARD_INBOUNDPORT_URI,
+				this.testScenario.getClockURI());
+		// make the component execute its actions in the test scenario, a
+		// capability that is defined in AbstractComponent
+		this.executeTestScenario(this.testScenario);
+	}
+	
+	/*@Override
 	public synchronized void execute() throws Exception {
 		super.execute();
 
@@ -96,7 +136,7 @@ public class MeteoOffice extends AbstractComponent {
 		this.pubPlugin.publish("channel1", msg);
 
 		Thread.sleep(1500);
-	}
+	}*/
 
 	@Override
 	public synchronized void finalise() throws Exception {

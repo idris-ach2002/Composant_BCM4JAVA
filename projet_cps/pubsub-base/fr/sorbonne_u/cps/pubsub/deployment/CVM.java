@@ -1,9 +1,8 @@
 package fr.sorbonne_u.cps.pubsub.deployment;
 
 import fr.sorbonne_u.components.AbstractComponent;
-import fr.sorbonne_u.cps.meteo.composants.clients_privileges.FreeObserver;
-import fr.sorbonne_u.cps.meteo.composants.clients_privileges.PremiumSupervisor;
-import fr.sorbonne_u.cps.meteo.composants.clients_privileges.PrivilegedChannelManager;
+import fr.sorbonne_u.cps.meteo.composants.clients_privileges.Administrator;
+import fr.sorbonne_u.cps.meteo.composants.clients_privileges.Manager;
 import fr.sorbonne_u.cps.meteo.composants.eolienne.Eolienne;
 import fr.sorbonne_u.cps.meteo.composants.meteo_station.MeteoStation;
 import fr.sorbonne_u.cps.meteo.composants.office.MeteoOffice;
@@ -49,22 +48,22 @@ public class CVM extends fr.sorbonne_u.components.cvm.AbstractCVM {
 		// Scenario: privileged clients + observer
 		// -----------------------------------------------------------------
 		String uri = AbstractComponent.createComponent(
-				PrivilegedChannelManager.class.getCanonicalName(),
+				Administrator.class.getCanonicalName(),
 				new Object[] {1, 1});
 		assert this.isDeployedComponent(uri);
 		System.out.println("PrivilegedChannelManager passed");
 
 		uri = AbstractComponent.createComponent(
-				PremiumSupervisor.class.getCanonicalName(),
+				Manager.class.getCanonicalName(),
 				new Object[] {2, 1});
 		assert this.isDeployedComponent(uri);
 		System.out.println("PremiumSupervisor passed");
 
-		uri = AbstractComponent.createComponent(
+		/*uri = AbstractComponent.createComponent(
 				FreeObserver.class.getCanonicalName(),
 				new Object[] {3, 1});
 		assert this.isDeployedComponent(uri);
-		System.out.println("FreeObserver passed");
+		System.out.println("FreeObserver passed");*/
 
 		// -----------------------------------------------------------------
 		// Existing meteo scenario

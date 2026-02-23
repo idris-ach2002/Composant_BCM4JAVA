@@ -3,6 +3,7 @@ package fr.sorbonne_u.cps.meteo.composants.clients_privileges;
 import java.time.Instant;
 import java.util.Hashtable;
 import java.util.concurrent.atomic.AtomicInteger;
+
 import fr.sorbonne_u.components.AbstractComponent;
 import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
@@ -17,7 +18,7 @@ import fr.sorbonne_u.cps.pubsub.system.Message;
  * - attempting to destroy a channel created by another client
  * - downgrading from PREMIUM to FREE (loss of admin rights)
  */
-public class PremiumSupervisor extends AbstractComponent {
+public class Manager extends AbstractComponent {
 	public static final int NB_THREADS = 1;
 	private static final AtomicInteger COUNTER = new AtomicInteger(0);
 	protected final int id = COUNTER.incrementAndGet();
@@ -32,7 +33,7 @@ public class PremiumSupervisor extends AbstractComponent {
 	protected ReceivingPlugin recPlugin;
 	protected PrivilegedClientPlugin privPlugin;
 
-	protected PremiumSupervisor(int wx, int wy) throws Exception {
+	protected Manager(int wx, int wy) throws Exception {
 		super(NB_THREADS, 0);
 		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + id + ">");
 		this.getTracer().setRelativePosition(wx, wy);
@@ -75,8 +76,8 @@ public class PremiumSupervisor extends AbstractComponent {
 
 		// Try to destroy a channel created by someone else: should be rejected.
 		try {
-			this.traceMessage("[PREMIUM] attempting to destroy channel " + PrivilegedChannelManager.CH_WIND + "\n");
-			this.privPlugin.destroyChannel(PrivilegedChannelManager.CH_WIND);
+			this.traceMessage("[PREMIUM] attempting to destroy channel " + Administrator.CH_WIND + "\n");
+			this.privPlugin.destroyChannel(Administrator.CH_WIND);
 			this.traceMessage("[PREMIUM] unexpected: destroy succeeded?!\n");
 		} catch (Exception e) {
 			this.traceMessage("[PREMIUM] destroy rejected as expected: " + e.getMessage() + "\n");

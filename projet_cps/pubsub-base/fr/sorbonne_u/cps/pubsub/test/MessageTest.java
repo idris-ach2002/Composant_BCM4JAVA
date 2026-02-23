@@ -1,6 +1,9 @@
 package fr.sorbonne_u.cps.pubsub.test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
 import java.util.Hashtable;
@@ -8,8 +11,8 @@ import java.util.Hashtable;
 import org.junit.jupiter.api.Test;
 
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownPropertyException;
-import fr.sorbonne_u.cps.pubsub.system.Message;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
+import fr.sorbonne_u.cps.pubsub.system.Message;
 
 public class MessageTest {
 

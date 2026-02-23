@@ -34,6 +34,7 @@ package fr.sorbonne_u.cps.data_store;
 // knowledge of the CeCILL-C license and that you accept its terms.
 
 import java.io.Serializable;
+
 import fr.sorbonne_u.components.ComponentI;
 import fr.sorbonne_u.components.ports.AbstractOutboundPort;
 

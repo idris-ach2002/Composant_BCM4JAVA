@@ -35,6 +35,7 @@ package fr.sorbonne_u.cps.pubsub.interfaces;
 
 import java.io.Serializable;
 import java.time.Instant;
+
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownPropertyException;
 
 // -----------------------------------------------------------------------------

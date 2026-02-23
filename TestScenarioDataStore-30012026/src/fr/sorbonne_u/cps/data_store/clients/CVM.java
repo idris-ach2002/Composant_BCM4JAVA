@@ -1,5 +1,11 @@
 package fr.sorbonne_u.cps.data_store.clients;
 
+import java.io.Serializable;
+import java.time.Instant;
+import java.util.concurrent.TimeUnit;
+
+import fr.sorbonne_u.components.AbstractComponent;
+
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -40,10 +46,6 @@ import fr.sorbonne_u.components.utils.tests.TestStepI;
 import fr.sorbonne_u.cps.data_store.SimpleDataStore;
 import fr.sorbonne_u.exceptions.VerboseException;
 import fr.sorbonne_u.utils.aclocks.ClocksServer;
-import java.io.Serializable;
-import java.time.Instant;
-import java.util.concurrent.TimeUnit;
-import fr.sorbonne_u.components.AbstractComponent;
 
 // -----------------------------------------------------------------------------
 /**

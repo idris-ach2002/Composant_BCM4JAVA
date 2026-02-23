@@ -35,6 +35,7 @@ package fr.sorbonne_u.cps.pubsub.interfaces;
 
 import java.time.Duration;
 import java.util.concurrent.Future;
+
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
 
 // -----------------------------------------------------------------------------
