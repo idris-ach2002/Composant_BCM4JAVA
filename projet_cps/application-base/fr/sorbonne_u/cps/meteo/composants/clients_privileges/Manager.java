@@ -1,185 +1,137 @@
 package fr.sorbonne_u.cps.meteo.composants.clients_privileges;
 
-import java.time.Instant;
-import java.util.Hashtable;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import fr.sorbonne_u.components.AbstractComponent;
 import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
 import fr.sorbonne_u.components.utils.tests.TestScenario;
-import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
+import fr.sorbonne_u.cps.pubsub.exceptions.AlreadyExistingChannelException;
+import fr.sorbonne_u.cps.pubsub.exceptions.ChannelQuotaExceededException;
+import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
+import fr.sorbonne_u.cps.pubsub.exceptions.UnknownClientException;
+import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
 import fr.sorbonne_u.cps.pubsub.plugins.PrivilegedClientPlugin;
 import fr.sorbonne_u.cps.pubsub.plugins.RegistrationPlugin;
 import fr.sorbonne_u.cps.pubsub.plugins.client.ReceivingPlugin;
-import fr.sorbonne_u.cps.pubsub.system.Message;
-import fr.sorbonne_u.exceptions.PreconditionException;
 import fr.sorbonne_u.utils.aclocks.ClocksServer;
 
 /**
- * A PREMIUM privileged client used to test:
- * - attempting to destroy a channel created by another client
- * - downgrading from PREMIUM to FREE (loss of admin rights)
+ * Manager STANDARD : couverture clients privilégiés + test quota.
+ * Compatible tests temporisés (TestScenario).
  */
 public class Manager extends AbstractComponent {
 	public static final int NB_THREADS = 1;
 	public static final int NB_SCHEDULABLE_THREADS = 1;
-	/*
-		 On cas de plusieurs manager pour éviter d'avoir les mêmes uri
-		 des plugin(s) on ajoute à la fin un ID
-	*/
+
 	private static final AtomicInteger COUNTER = new AtomicInteger(0);
 	protected final int id = COUNTER.incrementAndGet();
-	
-	/*
-		 On cas de plusieurs manager on ajoute un numéro de création
-		 pour le passer au nom de la fenêtre 
-	*/
-	private static final AtomicInteger compteur = new AtomicInteger(0);
 
-	protected static final String REG_PLUGIN_URI = "manager-registration-plugin";
-	protected static final String REC_PLUGIN_URI = "manager-receiving-plugin";
-	protected static final String PRIV_PLUGIN_URI = "manager-privileged-plugin";
+	protected final TestScenario testScenario;
 
-	public static final String CH_MANAGER = "standard-admin";
+	protected static final String REG_PLUGIN_URI = "std-manager-registration-plugin";
+	protected static final String REC_PLUGIN_URI = "std-manager-receiving-plugin";
+	protected static final String PRIV_PLUGIN_URI = "std-manager-privileged-plugin";
 
 	protected RegistrationPlugin regPlugin;
-	protected ReceivingPlugin recPlugin;
+	protected ReceivingPlugin receivingPlugin;
 	protected PrivilegedClientPlugin privPlugin;
-	protected TestScenario testScenario;
 
-	protected Manager(int wx, int wy) throws Exception {
-		super(NB_THREADS, NB_SCHEDULABLE_THREADS);
-		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + id + ">");
-		this.getTracer().setRelativePosition(wx, wy);
-		this.toggleTracing();
-	}
-	
-	protected Manager(String reflectionInboundPortURI, TestScenario testScenario, int wx, int wy) throws Exception{
+	protected Manager(String reflectionInboundPortURI, TestScenario testScenario, int wx, int wy) throws Exception {
 		super(reflectionInboundPortURI, NB_THREADS, NB_SCHEDULABLE_THREADS);
-
-		// Preconditions checking
-		assert	testScenario != null && testScenario.entityAppearsIn(
-												getReflectionInboundPortURI()) :
-				new PreconditionException(
-						"testScenario != null && testScenario.entityAppearsIn("
-						+ "getReflectionInboundPortURI())");
-
 		this.testScenario = testScenario;
 
-		// activate the tracing facility for this component
-		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + getNextValue() + ">");
+		this.getTracer().setTitle("StandardManager(STANDARD)<" + id + "> " + reflectionInboundPortURI);
 		this.getTracer().setRelativePosition(wx, wy);
 		this.toggleTracing();
-	}
-	
-	private int getNextValue() {
-		return compteur.incrementAndGet();
-	}
-	
-	protected RegistrationPlugin getRegistrationPluginReference() {
-		return this.regPlugin;
-	}
-	
-	protected ReceivingPlugin getReceivingPluginReference() {
-		return this.recPlugin;
-	}
-	
-	protected PrivilegedClientPlugin getPrivilegedPluginReference() {
-		return this.privPlugin;
 	}
 
 	@Override
 	public synchronized void execute() throws Exception {
-		// initialise the clock with the given URI, retrieving it from the
-		// clock server; this must be done by the component before running the 
-		// test scenario
-		this.initialiseClock(
-				ClocksServer.STANDARD_INBOUNDPORT_URI,
-				this.testScenario.getClockURI());
-		// make the component execute its actions in the test scenario, a
-		// capability that is defined in AbstractComponent
-		this.executeTestScenario(this.testScenario);
-	}
-
-	/*@Override
-	public synchronized void execute() throws Exception {
 		super.execute();
 
+		// Plug-ins de base prêts avant le scénario
 		this.regPlugin = new RegistrationPlugin();
 		this.regPlugin.setPluginURI(REG_PLUGIN_URI + "-" + id);
 		this.installPlugin(this.regPlugin);
 
-		this.recPlugin = new ReceivingPlugin();
-		this.recPlugin.setPluginURI(REC_PLUGIN_URI + "-" + id);
-		this.installPlugin(this.recPlugin);
+		this.receivingPlugin = new ReceivingPlugin();
+		this.receivingPlugin.setPluginURI(REC_PLUGIN_URI + "-" + id);
+		this.installPlugin(this.receivingPlugin);
 
-		this.regPlugin.setReceptionPortURI(this.recPlugin.getReceptionPortURI());
-		this.recPlugin.setRegistrationServicesReference(this.regPlugin.getRegistrationServicesReference());
+		this.regPlugin.setReceptionPortURI(this.receivingPlugin.getReceptionPortURI());
+		this.receivingPlugin.setRegistrationServicesReference(this.regPlugin.getRegistrationServicesReference());
 
-		this.recPlugin.setMessageHandler((ch, msg) -> {
+		this.receivingPlugin.setMessageHandler((channel, msg) -> {
 			Object p = (msg == null ? null : msg.getPayload());
-			this.traceMessage("[PREMIUM] received on " + ch + " payload=" + String.valueOf(p) + "\n");
+			this.traceMessage("[MANAGER] received on " + channel + " payload=" + String.valueOf(p) + "\n");
 		});
 
-		this.regPlugin.register(RegistrationClass.PREMIUM);
-		String brokerPrivURI = this.regPlugin.getBrokerPublishingInboundURI();
-		this.traceMessage("[PREMIUM] registered PREMIUM, brokerPrivURI=" + brokerPrivURI + "\n");
-
-		this.privPlugin = new PrivilegedClientPlugin();
-		this.privPlugin.setPluginURI(PRIV_PLUGIN_URI + "-" + id);
-		this.privPlugin.setBrokerPrivilegedInboundURI(brokerPrivURI);
-		this.privPlugin.setReceptionPortURI(this.recPlugin.getReceptionPortURI());
-		this.privPlugin.setRegistrationServicesReference(this.regPlugin.getRegistrationServicesReference());
-		this.installPlugin(this.privPlugin);
-
-		// Wait for the STANDARD manager to create its channels.
-		Thread.sleep(800);
-
-		// Try to destroy a channel created by someone else: should be rejected.
-		try {
-			this.traceMessage("[PREMIUM] attempting to destroy channel " + Administrator.CH_WIND + "\n");
-			this.privPlugin.destroyChannel(Administrator.CH_WIND);
-			this.traceMessage("[PREMIUM] unexpected: destroy succeeded?!\n");
-		} catch (Exception e) {
-			this.traceMessage("[PREMIUM] destroy rejected as expected: " + e.getMessage() + "\n");
+		if (this.testScenario != null) {
+			this.initialiseClock(ClocksServer.STANDARD_INBOUNDPORT_URI, this.testScenario.getClockURI());
+			this.executeTestScenario(this.testScenario);
 		}
+	}
 
-		// Create its own premium channel.
+	// ---------------------------------------------------------------------
+	// Test actions
+	// ---------------------------------------------------------------------
+
+	public void doRegisterStandard() {
 		try {
-			this.privPlugin.createChannel(CH_MANAGER);
-			this.traceMessage("[PREMIUM] created " + CH_MANAGER + "\n");
+			this.regPlugin.register(RegistrationClass.STANDARD);
+			this.traceMessage("[MANAGER] registered STANDARD, brokerPrivURI=" + this.regPlugin.getBrokerPublishingInboundURI() + "\n");
 		} catch (Exception e) {
-			this.traceMessage("[PREMIUM] createChannel failed: " + e + "\n");
+			this.traceMessage("[MANAGER] register STANDARD failed: " + e + "\n");
 		}
+	}
 
-		Thread.sleep(1200);
-
-		publishStatus("premium status: ok", true);
-		publishStatus("premium status: meh", false);
-
-		Thread.sleep(800);
-
-		// Downgrade to FREE then try creating again (must fail).
+	public void doInstallPrivilegedPlugin() {
 		try {
-			this.regPlugin.modifyServiceClass(RegistrationClass.FREE);
-			this.traceMessage("[PREMIUM] downgraded to FREE (should lose admin rights)\n");
-			this.privPlugin.createChannel("should-fail-after-downgrade");
-			this.traceMessage("[PREMIUM] unexpected: create succeeded after downgrade?!\n");
+			String brokerPrivURI = this.regPlugin.getBrokerPublishingInboundURI();
+			this.privPlugin = new PrivilegedClientPlugin();
+			this.privPlugin.setPluginURI(PRIV_PLUGIN_URI + "-" + id);
+			this.privPlugin.setBrokerPrivilegedInboundURI(brokerPrivURI);
+			this.privPlugin.setReceptionPortURI(this.receivingPlugin.getReceptionPortURI());
+			this.privPlugin.setRegistrationServicesReference(this.regPlugin.getRegistrationServicesReference());
+			this.installPlugin(this.privPlugin);
+			this.traceMessage("[MANAGER] PrivilegedClientPlugin installed.\n");
 		} catch (Exception e) {
-			this.traceMessage("[PREMIUM] create rejected after downgrade as expected: " + e.getMessage() + "\n");
+			this.traceMessage("[MANAGER] install privileged plugin failed: " + e + "\n");
 		}
+	}
 
-		Thread.sleep(2500);
-	}*/
+	public void doCreateUntilQuota(String prefix, int attempts) {
+		for (int i = 1; i <= attempts; i++) {
+			String ch = prefix + i;
+			try {
+				this.privPlugin.createChannel(ch);
+				this.traceMessage("[MANAGER] created " + ch + "\n");
+			} catch (ChannelQuotaExceededException e) {
+				this.traceMessage("[MANAGER] quota reached as expected when creating " + ch + ": " + e.getMessage() + "\n");
+				return;
+			} catch (AlreadyExistingChannelException e) {
+				this.traceMessage("[MANAGER] already exists: " + ch + "\n");
+			} catch (UnknownClientException e) {
+				this.traceMessage("[MANAGER] unknown client (not registered?) " + e.getMessage() + "\n");
+				return;
+			} catch (Exception e) {
+				this.traceMessage("[MANAGER] createChannel failed: " + e + "\n");
+				return;
+			}
+		}
+	}
 
-	protected void publishStatus(String text, boolean ok) throws Exception {
-		Hashtable<String, java.io.Serializable> props = new Hashtable<>();
-		props.put("kind", "status");
-		props.put("ok", Boolean.valueOf(ok));
-		MessageI msg = new Message(text, props, Instant.now());
-		this.traceMessage("[PREMIUM] publish on " + CH_MANAGER + " ok=" + ok + " text=" + text + "\n");
-		this.privPlugin.getPrivilegedClientServicesReference().publish(
-				this.recPlugin.getReceptionPortURI(), CH_MANAGER, msg);
+	public void doDestroyChannel(String channel) {
+		try {
+			this.privPlugin.destroyChannel(channel);
+			this.traceMessage("[MANAGER] destroyed " + channel + "\n");
+		} catch (UnknownChannelException e) {
+			this.traceMessage("[MANAGER] destroy unknown channel: " + channel + "\n");
+		} catch (UnknownClientException e) {
+			this.traceMessage("[MANAGER] destroy unknown client: " + e.getMessage() + "\n");
+		} catch (Exception e) {
+			this.traceMessage("[MANAGER] destroy failed: " + e + "\n");
+		}
 	}
 
 	@Override
