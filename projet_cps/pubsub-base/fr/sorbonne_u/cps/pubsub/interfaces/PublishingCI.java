@@ -1,5 +1,8 @@
 package fr.sorbonne_u.cps.pubsub.interfaces;
 
+import java.rmi.RemoteException;
+import java.util.ArrayList;
+
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -36,8 +39,6 @@ package fr.sorbonne_u.cps.pubsub.interfaces;
 import fr.sorbonne_u.components.interfaces.OfferedCI;
 import fr.sorbonne_u.components.interfaces.RequiredCI;
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
-import java.rmi.RemoteException;
-import java.util.ArrayList;
 
 // -----------------------------------------------------------------------------
 /**

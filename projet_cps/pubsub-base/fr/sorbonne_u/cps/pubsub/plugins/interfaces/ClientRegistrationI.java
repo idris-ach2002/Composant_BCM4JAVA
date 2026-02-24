@@ -1,5 +1,9 @@
 package fr.sorbonne_u.cps.pubsub.plugins.interfaces;
 
+import fr.sorbonne_u.components.PluginI;
+import fr.sorbonne_u.cps.pubsub.exceptions.AlreadyRegisteredException;
+import fr.sorbonne_u.cps.pubsub.exceptions.UnknownClientException;
+
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -34,9 +38,6 @@ package fr.sorbonne_u.cps.pubsub.plugins.interfaces;
 // knowledge of the CeCILL-C license and that you accept its terms.
 
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
-import fr.sorbonne_u.components.PluginI;
-import fr.sorbonne_u.cps.pubsub.exceptions.AlreadyRegisteredException;
-import fr.sorbonne_u.cps.pubsub.exceptions.UnknownClientException;
 
 // -----------------------------------------------------------------------------
 /**

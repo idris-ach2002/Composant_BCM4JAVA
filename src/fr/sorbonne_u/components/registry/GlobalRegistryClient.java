@@ -38,6 +38,7 @@ import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.net.InetAddress;
 import java.net.Socket;
+
 import fr.sorbonne_u.components.registry.protocol.LookupRequest;
 import fr.sorbonne_u.components.registry.protocol.PutRequest;
 import fr.sorbonne_u.components.registry.protocol.RemoveRequest;

@@ -1,5 +1,7 @@
 package fr.sorbonne_u.components.endpoints;
 
+import java.util.ArrayList;
+
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -39,12 +41,11 @@ import java.util.Map.Entry;
 
 import fr.sorbonne_u.components.exceptions.BCMRuntimeException;
 import fr.sorbonne_u.components.exceptions.ConnectionException;
-import fr.sorbonne_u.exceptions.ImplementationInvariantException;
 import fr.sorbonne_u.exceptions.AssertionChecking;
+import fr.sorbonne_u.exceptions.ImplementationInvariantException;
 import fr.sorbonne_u.exceptions.InvariantException;
 import fr.sorbonne_u.exceptions.PostconditionException;
 import fr.sorbonne_u.exceptions.PreconditionException;
-import java.util.ArrayList;
 
 /**
  * The class <code>CompositeEndPoint</code> implements generic composite of

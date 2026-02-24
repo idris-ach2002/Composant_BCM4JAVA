@@ -1,5 +1,11 @@
 package fr.sorbonne_u.components.endpoints;
 
+import java.util.ArrayList;
+
+import fr.sorbonne_u.components.AbstractComponent;
+import fr.sorbonne_u.components.exceptions.BCMException;
+import fr.sorbonne_u.components.exceptions.ConnectionException;
+
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -38,10 +44,6 @@ import fr.sorbonne_u.exceptions.ImplementationInvariantException;
 import fr.sorbonne_u.exceptions.InvariantException;
 import fr.sorbonne_u.exceptions.PostconditionException;
 import fr.sorbonne_u.exceptions.PreconditionException;
-import java.util.ArrayList;
-import fr.sorbonne_u.components.AbstractComponent;
-import fr.sorbonne_u.components.exceptions.BCMException;
-import fr.sorbonne_u.components.exceptions.ConnectionException;
 
 /**
  * The class <code>BCMCompositeEndPoint</code> implements a specialisation of

@@ -33,9 +33,10 @@ package fr.sorbonne_u.components.plugins.asynccall;
 // knowledge of the CeCILL-C license and that you accept its terms.
 
 import java.io.Serializable;
+
 import fr.sorbonne_u.components.AbstractComponent;
-import fr.sorbonne_u.exceptions.PreconditionException;
 import fr.sorbonne_u.components.exceptions.BCMException;
+import fr.sorbonne_u.exceptions.PreconditionException;
 
 // -----------------------------------------------------------------------------
 /**

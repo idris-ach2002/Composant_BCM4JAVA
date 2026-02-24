@@ -1,16 +1,20 @@
 package fr.sorbonne_u.cps.pubsub.test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.Serializable;
 import java.time.Instant;
 
 import org.junit.jupiter.api.Test;
 
-import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI.*;
+import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI.PropertiesFilterI;
+import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI.PropertyFilterI;
+import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI.TimeFilterI;
+import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI.ValueFilterI;
 import fr.sorbonne_u.cps.pubsub.system.Message;
 import fr.sorbonne_u.cps.pubsub.system.MessageFilter;
-import fr.sorbonne_u.cps.pubsub.system.MessageFilter.MultiValuesFilter;
 
 public class MessageFilterTest {
 

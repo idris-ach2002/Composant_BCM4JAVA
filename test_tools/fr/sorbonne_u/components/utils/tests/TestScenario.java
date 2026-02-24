@@ -1,5 +1,15 @@
 package fr.sorbonne_u.components.utils.tests;
 
+import java.io.Serializable;
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+import fr.sorbonne_u.components.AbstractComponent;
+import fr.sorbonne_u.components.exceptions.BCMException;
+
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -34,18 +44,10 @@ package fr.sorbonne_u.components.utils.tests;
 // knowledge of the CeCILL-C license and that you accept its terms.
 
 import fr.sorbonne_u.exceptions.AssertionChecking;
+import fr.sorbonne_u.exceptions.ImplementationInvariantException;
 import fr.sorbonne_u.exceptions.InvariantException;
 import fr.sorbonne_u.exceptions.PreconditionException;
 import fr.sorbonne_u.utils.aclocks.AcceleratedClock;
-import fr.sorbonne_u.exceptions.ImplementationInvariantException;
-import fr.sorbonne_u.components.AbstractComponent;
-import fr.sorbonne_u.components.exceptions.BCMException;
-import java.io.Serializable;
-import java.time.Instant;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
 
 // -----------------------------------------------------------------------------
 /**

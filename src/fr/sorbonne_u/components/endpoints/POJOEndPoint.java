@@ -1,5 +1,10 @@
 package fr.sorbonne_u.components.endpoints;
 
+import java.util.HashMap;
+import java.util.Map;
+
+import fr.sorbonne_u.components.exceptions.ConnectionException;
+
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -38,9 +43,6 @@ import fr.sorbonne_u.exceptions.InvariantException;
 import fr.sorbonne_u.exceptions.PostconditionException;
 import fr.sorbonne_u.exceptions.PreconditionException;
 import fr.sorbonne_u.utils.URIGenerator;
-import java.util.HashMap;
-import java.util.Map;
-import fr.sorbonne_u.components.exceptions.ConnectionException;
 
 /**
  * The class <code>POJOEndPoint</code> defines a plain old Java object (POJO)

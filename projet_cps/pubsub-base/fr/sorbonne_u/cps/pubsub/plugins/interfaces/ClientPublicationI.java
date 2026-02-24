@@ -1,5 +1,10 @@
 package fr.sorbonne_u.cps.pubsub.plugins.interfaces;
 
+import java.util.ArrayList;
+
+import fr.sorbonne_u.components.PluginI;
+import fr.sorbonne_u.cps.pubsub.exceptions.UnauthorisedClientException;
+
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -35,9 +40,6 @@ package fr.sorbonne_u.cps.pubsub.plugins.interfaces;
 
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownClientException;
-import java.util.ArrayList;
-import fr.sorbonne_u.components.PluginI;
-import fr.sorbonne_u.cps.pubsub.exceptions.UnauthorisedClientException;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 
 // -----------------------------------------------------------------------------
