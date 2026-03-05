@@ -22,11 +22,11 @@ public class CVMTimed extends AbstractCVM {
 
 	public static final String CLOCK_URI = "meteo-test-clock";
 	public static final String START_INSTANT = "2026-02-24T09:00:00.00Z";
-	public static final String END_INSTANT = "2026-02-24T09:02:30.00Z";
+	public static final String END_INSTANT = "2026-02-24T11:00:00.00Z";
 
 	public static final long DELAY_TO_START = 1200L;
 	public static final long END_SLEEP_DURATION = 5000L;
-	public static final double ACCELERATION_FACTOR = 10.0;
+	public static final double ACCELERATION_FACTOR = 300.0;
 
 	public static final long EXECUTION_DURATION = (long) (DELAY_TO_START + 1000L
 			+ ((Instant.parse(END_INSTANT).toEpochMilli() - Instant.parse(START_INSTANT).toEpochMilli())
@@ -132,35 +132,43 @@ public class CVMTimed extends AbstractCVM {
 		Instant start = Instant.parse(START_INSTANT);
 		Instant end = Instant.parse(END_INSTANT);
 
-		Instant tAdminReg = start.plusSeconds(5);
-		Instant tAdminPlug = start.plusSeconds(7);
-		Instant tAdminCreate = start.plusSeconds(10);
+		// Admin
+		Instant tAdminReg = start.plusSeconds(5 * 60); // +5 min
+		Instant tAdminPlug = start.plusSeconds(10 * 60); // +10 min
+		Instant tAdminCreate = start.plusSeconds(15 * 60); // +15 min
 
-		Instant tManagerReg = start.plusSeconds(8);
-		Instant tManagerPlug = start.plusSeconds(9);
-		Instant tManagerQuota = start.plusSeconds(12);
-		Instant tManagerDestroy = start.plusSeconds(15);
+		// Manager
+		Instant tManagerReg = start.plusSeconds(20 * 60); // +20 min
+		Instant tManagerPlug = start.plusSeconds(25 * 60); // +25 min
+		Instant tManagerQuota = start.plusSeconds(30 * 60); // +30 min
+		Instant tManagerDestroy = start.plusSeconds(35 * 60); // +35 min
 
-		Instant tEolReg = start.plusSeconds(18);
-		Instant tEolSub = start.plusSeconds(19);
+		// Eoliennes
+		Instant tEolReg = start.plusSeconds(40 * 60); // +40 min
+		Instant tEolSub = start.plusSeconds(45 * 60); // +45 min
 
-		Instant tStationsReg = start.plusSeconds(24);
-		Instant tStationsPlug = start.plusSeconds(25);
+		// Stations météo
+		Instant tStationsReg = start.plusSeconds(50 * 60); // +50 min
+		Instant tStationsPlug = start.plusSeconds(55 * 60); // +55 min
 
-		Instant tOfficeReg = start.plusSeconds(26);
-		Instant tOfficePlug = start.plusSeconds(27);
+		// Offices météo
+		Instant tOfficeReg = start.plusSeconds(60 * 60); // +60 min
+		Instant tOfficePlug = start.plusSeconds(65 * 60); // +65 min
 
-		Instant tWind1 = start.plusSeconds(30);
-		Instant tWind2 = start.plusSeconds(38);
-		Instant tWind3 = start.plusSeconds(46);
-		Instant tWindAfterRed = start.plusSeconds(75);
+		// Vents
+		Instant tWind1 = start.plusSeconds(70 * 60);
+		Instant tWind2 = start.plusSeconds(75 * 60);
+		Instant tWind3 = start.plusSeconds(80 * 60);
+		Instant tWindAfterRed = start.plusSeconds(90 * 60);
 
-		Instant tOrange = start.plusSeconds(50);
-		Instant tRed = start.plusSeconds(60);
+		// Alertes
+		Instant tOrange = start.plusSeconds(85 * 60);
+		Instant tRed = start.plusSeconds(90 * 60);
 
-		Instant tAdminDestroyManagerChannel = start.plusSeconds(80);
-		Instant tAdminDestroyCoast = start.plusSeconds(85);
-		Instant tCoastPublishAfterDestroy = start.plusSeconds(90);
+		// Destruction de canaux
+		Instant tAdminDestroyManagerChannel = start.plusSeconds(95 * 60);
+		Instant tAdminDestroyCoast = start.plusSeconds(100 * 60);
+		Instant tCoastPublishAfterDestroy = start.plusSeconds(105 * 60);
 
 		return new TestScenario(CLOCK_URI, start, end, new TestStepI[] {
 
