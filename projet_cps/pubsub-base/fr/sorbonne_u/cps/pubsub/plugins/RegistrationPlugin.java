@@ -70,9 +70,7 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	@Override
 	public void initialise() throws Exception {
 		// Connect to broker registration inbound port.
-		this.getOwner().doPortConnection(
-				this.regOut.getPortURI(),
-				Broker.registrationPortURI(),
+		this.getOwner().doPortConnection(this.regOut.getPortURI(), Broker.registrationPortURI(),
 				RegistrationConnector.class.getCanonicalName());
 		super.initialise();
 	}
@@ -80,22 +78,32 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	@Override
 	public void finalise() throws Exception {
 		try {
-			this.getOwner().doPortDisconnection(this.regOut.getPortURI());
-		} catch (Exception ignore) {}
+			// Déconnecter uniquement si le port existe et est connecté
+			if (this.regOut != null && this.regOut.connected()) {
+				this.getOwner().doPortDisconnection(this.regOut.getPortURI());
+			}
+		} catch (Exception ignore) {
+		}
 		super.finalise();
 	}
 
 	@Override
 	public void uninstall() throws Exception {
 		try {
-			this.regOut.unpublishPort();
-			this.regOut.destroyPort();
+			// S'assurer que le port est déconnecté avant de le dépublier
+			if (this.regOut != null && this.regOut.connected()) {
+				this.getOwner().doPortDisconnection(this.regOut.getPortURI());
+			}
+
+			if (this.regOut != null) {
+				this.regOut.unpublishPort();
+				this.regOut.destroyPort();
+			}
 		} finally {
 			this.removeRequiredInterface(RegistrationCI.class);
 		}
 		super.uninstall();
 	}
-
 	// -------------------------------------------------------------------------
 	// ClientRegistrationI
 	// -------------------------------------------------------------------------
@@ -130,15 +138,12 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	}
 
 	@Override
-	public void modifyServiceClass(RegistrationClass rc)
-	throws UnknownClientException, AlreadyRegisteredException
-	{
+	public void modifyServiceClass(RegistrationClass rc) throws UnknownClientException, AlreadyRegisteredException {
 		if (!this.isRegistered) {
 			throw new UnknownClientException("client not registered yet");
 		}
 		try {
-			this.brokerPublishingInboundURI =
-					this.regOut.modifyServiceClass(this.receptionPortURI, rc);
+			this.brokerPublishingInboundURI = this.regOut.modifyServiceClass(this.receptionPortURI, rc);
 			this.currentClass = rc;
 		} catch (AlreadyRegisteredException e) {
 			throw e;

@@ -1,7 +1,5 @@
 package fr.sorbonne_u.exceptions;
 
-import java.util.function.Supplier;
-
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -36,6 +34,7 @@ import java.util.function.Supplier;
 // knowledge of the CeCILL-C license and that you accept its terms.
 
 import fr.sorbonne_u.components.AbstractComponent;
+import java.util.function.Supplier;
 
 // -----------------------------------------------------------------------------
 /**

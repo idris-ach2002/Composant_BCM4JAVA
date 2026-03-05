@@ -16,7 +16,8 @@ import fr.sorbonne_u.cps.pubsub.system.broker.PublishingConnector;
 import fr.sorbonne_u.cps.pubsub.system.ports.ClientOutboundPort;
 
 /**
- * Client-side plug-in encapsulating the outbound PublishingCI port towards the broker.
+ * Client-side plug-in encapsulating the outbound PublishingCI port towards the
+ * broker.
  */
 public class PublishingPlugin extends AbstractPlugin implements ClientPublicationI {
 	private static final long serialVersionUID = 1L;
@@ -67,11 +68,9 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 	public void initialise() throws Exception {
 		if (this.brokerPublishingInboundURI == null || this.brokerPublishingInboundURI.isEmpty()) {
 			throw new IllegalStateException(
-				"brokerPublishingInboundURI must be set before installing PublicationPlugin");
+					"brokerPublishingInboundURI must be set before installing PublicationPlugin");
 		}
-		this.getOwner().doPortConnection(
-				this.pubOut.getPortURI(),
-				this.brokerPublishingInboundURI,
+		this.getOwner().doPortConnection(this.pubOut.getPortURI(), this.brokerPublishingInboundURI,
 				PublishingConnector.class.getCanonicalName());
 		this.connected = true;
 		super.initialise();
@@ -80,18 +79,27 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 	@Override
 	public void finalise() throws Exception {
 		try {
-			if (this.connected) {
+			// Vérifie que le port existe et est connecté avant déconnexion
+			if (this.pubOut != null && this.pubOut.connected()) {
 				this.getOwner().doPortDisconnection(this.pubOut.getPortURI());
 			}
-		} catch (Exception ignore) {}
+		} catch (Exception ignore) {
+		}
 		super.finalise();
 	}
 
 	@Override
 	public void uninstall() throws Exception {
 		try {
-			this.pubOut.unpublishPort();
-			this.pubOut.destroyPort();
+			// Déconnecte le port s'il est encore connecté avant de le dépublier
+			if (this.pubOut != null && this.pubOut.connected()) {
+				this.getOwner().doPortDisconnection(this.pubOut.getPortURI());
+			}
+
+			if (this.pubOut != null) {
+				this.pubOut.unpublishPort();
+				this.pubOut.destroyPort();
+			}
 		} finally {
 			this.removeRequiredInterface(PublishingCI.class);
 		}
@@ -151,8 +159,7 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 
 	@Override
 	public void publish(String channel, MessageI message)
-	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException
-	{
+			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
 		ensureRegistered();
 		ensureChannelExists(channel);
 		try {
@@ -166,8 +173,7 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 
 	@Override
 	public void publish(String channel, ArrayList<MessageI> messages)
-	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException
-	{
+			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
 		ensureRegistered();
 		ensureChannelExists(channel);
 		try {

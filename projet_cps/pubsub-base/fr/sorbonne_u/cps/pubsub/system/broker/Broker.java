@@ -35,9 +35,17 @@ public class Broker extends AbstractComponent {
 	public static final int STANDARD_CHANNEL_QUOTA = 5;
 	public static final int PREMIUM_CHANNEL_QUOTA = 10;
 
-	public static String publishingPortURI() { return BROKER_PUB_URI; }
-	public static String registrationPortURI() { return BROKER_REG_URI; }
-	public static String privilegedPortURI() { return BROKER_PRIV_URI; }
+	public static String publishingPortURI() {
+		return BROKER_PUB_URI;
+	}
+
+	public static String registrationPortURI() {
+		return BROKER_REG_URI;
+	}
+
+	public static String privilegedPortURI() {
+		return BROKER_PRIV_URI;
+	}
 
 	protected static final class ClientInfo {
 		final String clientReceivingInboundURI;
@@ -95,16 +103,13 @@ public class Broker extends AbstractComponent {
 
 		this.privilegedIn = new BrokerPrivilegedInboundPort(BROKER_PRIV_URI, this);
 		this.privilegedIn.publishPort();
-		
+
 		this.getTracer().setTitle(this.getClass().getSimpleName());
 		this.getTracer().setRelativePosition(1, 0);
 
 		this.toggleTracing();
 		this.traceMessage(
-				"Broker started. Reg=" + BROKER_REG_URI
-				+ " Pub=" + BROKER_PUB_URI
-				+ " Priv=" + BROKER_PRIV_URI
-				+ "\n");
+				"Broker started. Reg=" + BROKER_REG_URI + " Pub=" + BROKER_PUB_URI + " Priv=" + BROKER_PRIV_URI + "\n");
 	}
 
 	// ---------------- Registration ----------------
@@ -135,10 +140,12 @@ public class Broker extends AbstractComponent {
 
 		try {
 			out.publishPort();
-			this.doPortConnection(out.getPortURI(), receptionPortURI,
-					ReceivingConnector.class.getCanonicalName());
+			this.doPortConnection(out.getPortURI(), receptionPortURI, ReceivingConnector.class.getCanonicalName());
 		} catch (Exception e) {
-			try { out.unpublishPort(); } catch (Exception ignore) {}
+			try {
+				out.unpublishPort();
+			} catch (Exception ignore) {
+			}
 			throw new RuntimeException(e);
 		}
 
@@ -165,9 +172,11 @@ public class Broker extends AbstractComponent {
 
 	public synchronized void unregister(String receptionPortURI) throws UnknownIdentifierException {
 		ClientInfo ci = registeredClients.remove(receptionPortURI);
-		if (ci == null) throw new UnknownIdentifierException(receptionPortURI);
+		if (ci == null)
+			throw new UnknownIdentifierException(receptionPortURI);
 
-		for (Channel c : channels.values()) c.subscriptions.remove(receptionPortURI);
+		for (Channel c : channels.values())
+			c.subscriptions.remove(receptionPortURI);
 
 		// If a registered client leaves, it also loses its created channels.
 		for (String ch : new ArrayList<>(channels.keySet())) {
@@ -190,7 +199,8 @@ public class Broker extends AbstractComponent {
 	// ---------------- Administration (privileged clients) ----------------
 
 	protected int quotaFor(RegistrationClass rc) {
-		if (rc == null) return 0;
+		if (rc == null)
+			return 0;
 		switch (rc) {
 		case STANDARD:
 			return STANDARD_CHANNEL_QUOTA;
@@ -201,21 +211,20 @@ public class Broker extends AbstractComponent {
 		}
 	}
 
-	public synchronized boolean channelQuotaReached(String receptionPortURI)
-	throws UnknownIdentifierException
-	{
+	public synchronized boolean channelQuotaReached(String receptionPortURI) throws UnknownIdentifierException {
 		ClientInfo ci = registeredClients.get(receptionPortURI);
-		if (ci == null) throw new UnknownIdentifierException(receptionPortURI);
+		if (ci == null)
+			throw new UnknownIdentifierException(receptionPortURI);
 		int quota = quotaFor(ci.rc);
 		int current = createdChannelCounts.getOrDefault(receptionPortURI, 0);
 		return quota > 0 && current >= quota;
 	}
 
 	public synchronized void createChannel(String receptionPortURI, String channel)
-	throws UnknownIdentifierException, AlreadyExistingChannelException, ChannelQuotaExceededException
-	{
+			throws UnknownIdentifierException, AlreadyExistingChannelException, ChannelQuotaExceededException {
 		ClientInfo ci = registeredClients.get(receptionPortURI);
-		if (ci == null) throw new UnknownIdentifierException(receptionPortURI);
+		if (ci == null)
+			throw new UnknownIdentifierException(receptionPortURI);
 		if (ci.rc == RegistrationClass.FREE) {
 			throw new UnknownIdentifierException("FREE clients cannot create channels: " + receptionPortURI);
 		}
@@ -236,12 +245,13 @@ public class Broker extends AbstractComponent {
 	}
 
 	public synchronized void destroyChannel(String receptionPortURI, String channel)
-	throws UnknownIdentifierException, UnknownChannelException
-	{
+			throws UnknownIdentifierException, UnknownChannelException {
 		ClientInfo ci = registeredClients.get(receptionPortURI);
-		if (ci == null) throw new UnknownIdentifierException(receptionPortURI);
+		if (ci == null)
+			throw new UnknownIdentifierException(receptionPortURI);
 		Channel c = channels.get(channel);
-		if (c == null) throw new UnknownChannelException(channel);
+		if (c == null)
+			throw new UnknownChannelException(channel);
 		if (c.creatorReceptionPortURI == null) {
 			// default channels are managed by the system
 			throw new UnknownIdentifierException("cannot destroy default channel: " + channel);
@@ -257,8 +267,7 @@ public class Broker extends AbstractComponent {
 	}
 
 	public synchronized void destroyChannelNow(String receptionPortURI, String channel)
-	throws UnknownIdentifierException, UnknownChannelException
-	{
+			throws UnknownIdentifierException, UnknownChannelException {
 		// No queueing yet => same semantics in this sequential version.
 		destroyChannel(receptionPortURI, channel);
 	}
@@ -273,20 +282,22 @@ public class Broker extends AbstractComponent {
 			throws UnknownChannelException {
 
 		Channel c = channels.get(channel);
-		if (c == null) throw new UnknownChannelException(channel);
+		if (c == null)
+			throw new UnknownChannelException(channel);
 
 		ClientInfo ci = registeredClients.get(receptionPortURI);
-		if (ci == null) throw new IllegalStateException("client not registered: " + receptionPortURI);
+		if (ci == null)
+			throw new IllegalStateException("client not registered: " + receptionPortURI);
 
 		c.subscriptions.put(receptionPortURI, new SubscriptionInfo(ci, filter));
 		this.traceMessage(receptionPortURI + " subscribed to " + channel + "\n");
 	}
 
-	public synchronized boolean subscribed(String receptionPortURI, String channel)
-			throws UnknownChannelException {
+	public synchronized boolean subscribed(String receptionPortURI, String channel) throws UnknownChannelException {
 
 		Channel c = channels.get(channel);
-		if (c == null) throw new UnknownChannelException(channel);
+		if (c == null)
+			throw new UnknownChannelException(channel);
 		return c.subscriptions.containsKey(receptionPortURI);
 	}
 
@@ -294,8 +305,10 @@ public class Broker extends AbstractComponent {
 			throws UnknownChannelException, NotSubscribedChannelException {
 
 		Channel c = channels.get(channel);
-		if (c == null) throw new UnknownChannelException(channel);
-		if (!c.subscriptions.containsKey(receptionPortURI)) throw new NotSubscribedChannelException(channel);
+		if (c == null)
+			throw new UnknownChannelException(channel);
+		if (!c.subscriptions.containsKey(receptionPortURI))
+			throw new NotSubscribedChannelException(channel);
 
 		c.subscriptions.remove(receptionPortURI);
 	}
@@ -304,10 +317,12 @@ public class Broker extends AbstractComponent {
 			throws UnknownChannelException, NotSubscribedChannelException {
 
 		Channel c = channels.get(channel);
-		if (c == null) throw new UnknownChannelException(channel);
+		if (c == null)
+			throw new UnknownChannelException(channel);
 
 		SubscriptionInfo s = c.subscriptions.get(receptionPortURI);
-		if (s == null) throw new NotSubscribedChannelException(channel);
+		if (s == null)
+			throw new NotSubscribedChannelException(channel);
 
 		MessageFilterI old = s.filter;
 		s.filter = filter;
@@ -320,11 +335,11 @@ public class Broker extends AbstractComponent {
 			throws UnknownChannelException {
 
 		Channel c = channels.get(channel);
-		if (c == null) throw new UnknownChannelException(channel);
+		if (c == null)
+			throw new UnknownChannelException(channel);
 
-		this.traceMessage("Broker received publish on " + channel
-				+ " from=" + publisherReceptionPortURI
-				+ " subs=" + c.subscriptions.size() + "\n");
+		this.traceMessage("Broker received publish on " + channel + " from=" + publisherReceptionPortURI + " subs="
+				+ c.subscriptions.size() + "\n");
 
 		for (SubscriptionInfo s : c.subscriptions.values()) {
 			try {
@@ -342,19 +357,58 @@ public class Broker extends AbstractComponent {
 	public synchronized void publish(String publisherReceptionPortURI, String channel, ArrayList<MessageI> messages)
 			throws UnknownChannelException {
 
-		if (messages == null || messages.isEmpty()) return;
-		for (MessageI m : messages) publish(publisherReceptionPortURI, channel, m);
+		if (messages == null || messages.isEmpty())
+			return;
+		for (MessageI m : messages)
+			publish(publisherReceptionPortURI, channel, m);
 	}
 
 	@Override
 	public synchronized void shutdown() throws fr.sorbonne_u.components.exceptions.ComponentShutdownException {
 		try {
-			if (this.registrationIn.isPublished()) this.registrationIn.unpublishPort();
-			if (this.publishingIn.isPublished()) this.publishingIn.unpublishPort();
-			if (this.privilegedIn.isPublished()) this.privilegedIn.unpublishPort();
+			// Déconnecte et dépublie les ports avec vérification de l'état
+			if (this.registrationIn != null && this.registrationIn.isPublished()) {
+				try {
+					this.registrationIn.unpublishPort();
+				} catch (Exception ignore) {
+				}
+			}
+			if (this.publishingIn != null && this.publishingIn.isPublished()) {
+				try {
+					this.publishingIn.unpublishPort();
+				} catch (Exception ignore) {
+				}
+			}
+			if (this.privilegedIn != null && this.privilegedIn.isPublished()) {
+				try {
+					this.privilegedIn.unpublishPort();
+				} catch (Exception ignore) {
+				}
+			}
+
+			// Déconnecte et détruit tous les ports sortants des clients
+			for (ClientInfo ci : registeredClients.values()) {
+				if (ci.toClient != null) {
+					try {
+						if (ci.toClient.connected()) {
+							this.doPortDisconnection(ci.toClient.getPortURI());
+						}
+						if (ci.toClient.isPublished()) {
+							ci.toClient.unpublishPort();
+						}
+						ci.toClient.destroyPort();
+					} catch (Exception ignore) {
+					}
+				}
+			}
+
+			registeredClients.clear();
+			channels.clear();
+			createdChannelCounts.clear();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
+
 		super.shutdown();
 	}
 }

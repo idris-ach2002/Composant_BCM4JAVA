@@ -35,15 +35,14 @@ package fr.sorbonne_u.components.utils.tests;
 
 import java.time.Instant;
 import java.util.concurrent.TimeUnit;
-
 import fr.sorbonne_u.components.AbstractComponent;
 import fr.sorbonne_u.components.ComponentI.ComponentTask;
 import fr.sorbonne_u.components.ComponentI.FComponentTask;
 import fr.sorbonne_u.components.exceptions.BCMException;
-import fr.sorbonne_u.exceptions.ImplementationInvariantException;
-import fr.sorbonne_u.exceptions.InvariantException;
 import fr.sorbonne_u.exceptions.PreconditionException;
 import fr.sorbonne_u.utils.aclocks.AcceleratedClock;
+import fr.sorbonne_u.exceptions.ImplementationInvariantException;
+import fr.sorbonne_u.exceptions.InvariantException;
 
 // -----------------------------------------------------------------------------
 /**

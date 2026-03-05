@@ -1,8 +1,5 @@
 package fr.sorbonne_u.components.plugins.dipc;
 
-import fr.sorbonne_u.components.interfaces.OfferedCI;
-import fr.sorbonne_u.components.interfaces.RequiredCI;
-
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -43,6 +40,8 @@ import fr.sorbonne_u.components.plugins.dipc.ports.PushControlOutboundPort;
 import fr.sorbonne_u.components.plugins.helpers.AbstractClientSidePlugin;
 import fr.sorbonne_u.components.ports.AbstractOutboundPort;
 import fr.sorbonne_u.components.ports.OutboundPortI;
+import fr.sorbonne_u.components.interfaces.OfferedCI;
+import fr.sorbonne_u.components.interfaces.RequiredCI;
 
 // -----------------------------------------------------------------------------
 /**

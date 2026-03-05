@@ -33,7 +33,6 @@ package fr.sorbonne_u.components.plugins.asynccall.connections;
 // knowledge of the CeCILL-C license and that you accept its terms.
 
 import java.io.Serializable;
-
 import fr.sorbonne_u.components.ComponentI;
 import fr.sorbonne_u.components.cvm.AbstractCVM;
 import fr.sorbonne_u.components.helpers.CVMDebugModes;

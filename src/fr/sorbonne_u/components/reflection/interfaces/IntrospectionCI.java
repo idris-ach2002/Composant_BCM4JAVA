@@ -1,7 +1,5 @@
 package fr.sorbonne_u.components.reflection.interfaces;
 
-import java.lang.annotation.Annotation;
-
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -37,11 +35,12 @@ import java.lang.annotation.Annotation;
 
 import fr.sorbonne_u.components.ComponentStateI;
 import fr.sorbonne_u.components.PluginI;
-import fr.sorbonne_u.components.interfaces.ComponentInterface;
 import fr.sorbonne_u.components.interfaces.OfferedCI;
 import fr.sorbonne_u.components.interfaces.RequiredCI;
 import fr.sorbonne_u.components.reflection.utils.ConstructorSignature;
 import fr.sorbonne_u.components.reflection.utils.ServiceSignature;
+import java.lang.annotation.Annotation;
+import fr.sorbonne_u.components.interfaces.ComponentInterface;
 
 // -----------------------------------------------------------------------------
 /**

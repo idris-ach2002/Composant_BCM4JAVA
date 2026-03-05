@@ -127,13 +127,20 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 
 	@Override
 	public void uninstall() throws Exception {
-		try {
-			this.privOut.unpublishPort();
-			this.privOut.destroyPort();
-		} finally {
-			this.removeRequiredInterface(PrivilegedClientCI.class);
-		}
-		super.uninstall();
+	    try {
+	        // Déconnecter le port s'il est encore connecté
+	        if (this.privOut != null && this.privOut.connected()) {
+	            this.getOwner().doPortDisconnection(this.privOut.getPortURI());
+	        }
+
+	        if (this.privOut != null) {
+	            this.privOut.unpublishPort();
+	            this.privOut.destroyPort();
+	        }
+	    } finally {
+	        this.removeRequiredInterface(PrivilegedClientCI.class);
+	    }
+	    super.uninstall();
 	}
 
 	// -------------------------------------------------------------------------

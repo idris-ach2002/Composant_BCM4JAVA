@@ -37,30 +37,46 @@ import java.net.UnknownHostException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.concurrent.TimeUnit;
-
 import fr.sorbonne_u.exceptions.PostconditionException;
 import fr.sorbonne_u.exceptions.PreconditionException;
 
 // -----------------------------------------------------------------------------
 /**
- * The class <code>AcceleratedClock</code> implements a relative clock working
- * on an accelerated time based on the class {@code Instant} in parallel with
- * a Unix epoch time underlying system clock; its main purpose is to ease the
- * implementation of time-triggered test scenarios, especially for
- * cyber-physical but also for timed test scenarios in general.
+ * The class <code>AcceleratedClock</code> implements a kind of synchronised
+ * multi-clock having two time references: (1) a relative clock working on an
+ * accelerated time based on the standard Java class {@code Instant} in parallel
+ * with (2) the Unix epoch time underlying system clock which are kept in
+ * synchrony (modulo an acceleration factor) after some combined start time in
+ * the two time references serving as the first synchronisation point between
+ * them; its main purpose is to ease the implementation of time-triggered test
+ * scenarios, especially for timed test scenarios in parallel and distributed
+ * systems.
  *
  * <p><strong>Description</strong></p>
  * 
  * <p>
- * The purpose of this class is to provide a clock that keeps track of the
- * time in two different time lines. One time line is given by instants,
- * represented as {@code java.time.Instant}, that is used to express scenarios,
- * especially in test scenarios. The second time line is the Unix epoch time
- * provided by the hardware clock. The goal is that this clock can be shared
- * among several processes to synchronise their actions on the same accelerated
- * time in a time-triggered approach. Moreover, an acceleration factor can be
- * given so that the instant time is keep synchronised with the Unix epoch time
- * modulo the acceleration factor from some start time:
+ * The purpose of this class is to provide a kind of multi-clock that keeps
+ * track of the time in two different time lines that are maintained in
+ * synchrony after a given start time aligned in the two time references. One
+ * time line is given by instants, represented as {@code java.time.Instant},
+ * that can be used to express the time at which actions must be executed,
+ * especially in test scenarios. Contrary to its use in Java, instants in this
+ * time reference are virtual; they are not meant to refer to the actual time
+ * (hence, {@code Instant::now} is meaningless, except to define the start time
+ * of the clock but another instant can be used as a start time. Hence, a test
+ * scenario can use any instant-based period to anchor its actions, only the
+ * relations between instants matters. However, the full power of the classes
+ * {@code Instant} and {@code Duration} can be used to compare instants and
+ * compute delays between instants, for example.
+ * </p>
+ * <p>
+ * The second time line is the Unix epoch time based on the hardware clock and
+ * a standard start time (midnight UTC on 1 January 1970). This time reference
+ * is used to make the multi-clock progress at the rythm of the real time. It
+ * is accessible in Java through standard methods (mainly
+ * {@code System::currentTimeMillis}). It is also the time reference used for
+ * scheduling tasks in Java, tasks that can execute actions in test scenarios.
+ * The relationship between the two time lines can be pictured as follows:
  * </p>
  * <pre>
  *                         start instant              accelerated instant i
@@ -70,12 +86,27 @@ import fr.sorbonne_u.exceptions.PreconditionException;
  *                                \      acceleration      /
  *                                 \        factor        /
  *                                  \         |          /
- * Unix epoch time      -------------|------------------|-------------------
+ * Unix epoch time      -------------|------------------|--------------------
  *                             start time         Unix epoch time of i
  * </pre>
  * <p>
- * With this class, one can plan scenarios in human readable {@code Instant} but
- * can compute delays and time in Unix epoch time corresponding to the instants
+ * The multi-clock uses an acceleration factor (default is 1) between the two
+ * time references, hence the time in the {@code Instant} reference can advance
+ * faster or slower than the time in the Unix epoch time reference (<i>e.g.</i>,
+ * with acceleration factor 60, one second advance in the Unix epoch will mirror
+ * in a one minute advance in the {@code Instant} time reference). This feature
+ * is particularly convenient when "long" scenario in the instant time reference
+ * needs to be run faster or slower. The multi-clock keeps the two time
+ * references synchronised (modulo the acceleration factor) in the sense that,
+ * after the synchornised start time, methods allows to get the instant
+ * corresponding to a Unix epoch time value and <i>vice versa</i>, as well as
+ * a delay between two instants can be converted into a delay in Unix epoch time
+ * to schedule a future task for example.
+ * </p>
+ * <p>
+ * With this class, one can plan scenarios in a more human readable
+ * {@code Instant} time line but can compute delays and time in Unix epoch time
+ * corresponding to the instants
  * in order to schedule tasks on Java thread pools so that they execute in an
  * accelerated real time line.
  * </p>
@@ -94,34 +125,36 @@ import fr.sorbonne_u.exceptions.PreconditionException;
  * </p>
  * <ul>
  * <li>{@code currentInstant} takes the current Unix epoch system time given
- *   by {@code System.currentTimeMillis()} and converts it in an instant based
- *   on the start instant and taking into account the acceleration factor.</li>
- * <li>{@code instantOfEpochInNanos} performs the same computation but with a
- *   given a Unix epoch system time in nanoseconds passed as parameter rather
+ *   by {@code System.currentTimeMillis()}, anchors it on the Unix epoch time
+ *   time line (relative to the start instant) and then converts it in an
+ *   instant relatively to the start instant and taking into account the
+ *   acceleration factor.</li>
+ * <li>{@code instantOfEpochTimeInNanos} performs the same computation but with
+ *   a given a Unix epoch system time in nanoseconds passed as parameter rather
  *   than the current system time.</li>
  * </ul>
  * <p>
  * To compute real time delays from instants, there are:
  * </p>
  * <ul>
- * <li>{@code unixEpochTimeInNanosFromInstant} takes an accelerated instant
- *   and return the corresponding Unix epoch time in nanoseconds given the
- *   Unix epoch start time.</li>
- * <li>{@code nanoDelayUntilAcceleratedInstant} takes an accelerated instant
- *   return the delay in nanoseconds from the current system time to the moment
- *   in Unix epoch real time at which some computation must be scheduled on a
- *   thread to execute as if it happens at the provided instant in accelerated
- *   time. For example, assume a clock accelerated 10 times is started at an
- *   instant {@code I} and a Unix epoch system time T. Then, assume that the
- *   program wants to schedule some computation to be executed 10 minutes after
- *   {@code I} in accelerated time. In this situation, the call
- *   {@code nanoDelayUntilAcceleratedInstant(I.plusSeconds(600))} returns
- *   the delay d in real time (and in nanoseconds) to be used immediately in
- *   order to schedule the computation so that it will execute at
- *   {@code I.plusSeconds(600)} in accelerated time.</li>
- * <li>{@code nanoDelayToAcceleratedInstantFromEpochTime} performs the same
- *   computation but to give a delay from a given system epoch time in
- *   milliseconds rather than from the current system time.</li>
+ * <li>{@code unixEpochTimeInNanosFromInstant} takes an instant and return the
+ *   corresponding Unix epoch time in nanoseconds given the Unix epoch start
+ *   time and the acceleration factor.</li>
+ * <li>{@code nanoDelayUntilInstant} takes an instant return the delay in
+ *   nanoseconds from the current system time to the moment in Unix epoch real
+ *   time at which some computation must be scheduled on a thread to execute as
+ *   if it happens at the provided instant. For example, assume a clock
+ *   accelerated 10 times is started at an instant {@code I} and a Unix epoch
+ *   system time T. Then, assume that the program wants to schedule some
+ *   computation to be executed 10 minutes after {@code I} in accelerated time.
+ *   In this situation, the call
+ *   {@code nanoDelayUntilInstant(I.plusSeconds(600))} returns the delay d in
+ *   real time (and in nanoseconds) to be used immediately to schedule the
+ *   computation so that it will execute at {@code I.plusSeconds(600)} in
+ *   accelerated instant time reference.</li>
+ * <li>{@code nanoDelayToInstantFromEpochTime} performs the same computation but
+ *   to get a delay from a given system epoch time in milliseconds rather than
+ *   from the current system time.</li>
  * </ul>
  * <p>
  * The computations of the delays are correct only after the start time has been
@@ -148,16 +181,16 @@ import fr.sorbonne_u.exceptions.PreconditionException;
  * 
  * <p>
  * On standard (non real time) Unix systems, hardware clocks are in practice
- * precise to the milliseconds and even to the tens of milliseconds. Therefore,
- * care must be taken not to plan scenarios where the delays between scheduled
- * actions are less than these values. And indeed, this is even more important
- * when large acceleration factors are used as the acceleration factor equally
- * applies to the precision (for example, on my Mac, the precision is usually
- * around a few milliseconds; with an acceleration factor of 10, the useful
- * precision (shortest accurate delays between scheduled actions before
- * acceleration) is more a few tens of milliseconds, and with an acceleration
- * factor 100, the precision is no more than a few hundreds of milliseconds,
- * hence a few tenth of a second.
+ * precise to the milliseconds at best and more likely to the tens of
+ * milliseconds. Therefore, care must be taken not to plan scenarios where the
+ * delays between scheduled actions are less than these values. And indeed, this
+ * is even more important when large acceleration factors are used as the
+ * acceleration factor equally applies to the precision (for example, on my Mac,
+ * the precision is usually around a few milliseconds; with an acceleration
+ * factor of 10, the useful precision (shortest accurate delays between instants
+ * scheduled actions before acceleration) is more a few tens of milliseconds,
+ * and with an acceleration factor 100, the precision is no more than a few
+ * hundreds of milliseconds, hence a few seconds.
  * </p>
  * <p>
  * The {@code Instant} class offers quite flexible ways to compute instants from
@@ -171,12 +204,12 @@ import fr.sorbonne_u.exceptions.PreconditionException;
  *                                      System.currentTimeMillis() + 5000L),
  *                          Instant.parse("2022-11-07T06:00:00.000Z"),
  *                          1.0);
- *          ac.waitUntilStart();
- *          Instant observed = ac.currentInstant();
- *          Instant nextAction = observed.plusSeconds(5);
- *          long delay = ac.nanoDelayUntilInstant(nextAction);
- *          Thread.sleep(TimeUnit.NANOSECONDS.toMillis(delay));
- *          // perform some action
+ * ac.waitUntilStart();
+ * Instant observed = ac.currentInstant();
+ * Instant nextAction = observed.plusSeconds(5);
+ * long delay = ac.nanoDelayUntilInstant(nextAction);
+ * Thread.sleep(TimeUnit.NANOSECONDS.toMillis(delay));
+ * // perform some action
  * </pre>
  * <p>
  * This kind of scenarios tends to drift as the imprecision of the hardware
@@ -196,8 +229,18 @@ import fr.sorbonne_u.exceptions.PreconditionException;
  *   instants that are created from a string like
  *   {@code Instant.parse("2022-11-07T06:00:00.000Z")}. With absolute instants,
  *   the computation of delays tends to absorb the drift along the scenario
- *   execution, hence leaving less imprecision over whole executions.
+ *   execution, hence showing less imprecision over whole executions.
  * </ol>
+ * <p>
+ * Though assertions in the code express that the drift should not impact the
+ * instants to the extend that a later instant can lead to a Unix time in the
+ * past at any time, the actual computation test the values and correct negative
+ * delays to 0 when necessary, emitting warnings when it occurs. If the negative
+ * delays remain small in absolute value, the correction to 0 should not have
+ * significant impacts on test scenarios outcomes. If the negative delays become
+ * large in absolute value, then it is preferable to lower the acceleration
+ * factor.
+ * </p>
  * 
  * <p><strong>Implementation Invariants</strong></p>
  * 
@@ -212,9 +255,6 @@ import fr.sorbonne_u.exceptions.PreconditionException;
  * <p><strong>Invariants</strong></p>
  * 
  * <pre>
- * invariant	{@code getAccelerationFactor() > 0.0}
- * invariant	{@code getStartEpochNanos() > 0}
- * invariant	{@code getStartInstant() != null}
  * invariant	{@code getEndInstant() != null && getEndInstant().isAfter(getStartInstant())}
  * </pre>
  * 
@@ -766,11 +806,18 @@ implements	Serializable
 	 */
 	public long			waitingDelayUntilStartInMillis()
 	{
+		// use a local variable to avoid two calls to System.currentTimeMillis()
+		// hence avoiding a change in the condition between the precondition
+		// check and the actual computation but incurring a loss of precision
 		long current = System.currentTimeMillis();
 		assert	startTimeNotReached(current) :
 				new PreconditionException("startTimeNotReached(current)");
 
-		return TimeUnit.NANOSECONDS.toMillis(
+		// as toMillis from nanoseconds to milliseconds is likely to truncate
+		// add one miliseconds to the result to make sure that the waiting time
+		// will be large enough to make sure that the start time is clearly
+		// reached
+		return 1 + TimeUnit.NANOSECONDS.toMillis(
 							this.unixEpochStartTimeInNanos
 									- TimeUnit.MILLISECONDS.toNanos(current));
 	}
@@ -791,14 +838,22 @@ implements	Serializable
 	 */
 	public long			waitingDelayUntilEndInMillis()
 	{
+		// use a local variable to avoid two calls to System.currentTimeMillis()
+		// hence avoiding a change in the condition between the precondition
+		// check and the actual computation but incurring a loss of precision
 		long current = System.currentTimeMillis();
 		assert	getEndInstant() != null :
 				new PreconditionException("getEndInstant() != null");
 		assert	endTimeNotReached(current) :
 				new PreconditionException("endTimeNotReached()");
 
-		return TimeUnit.NANOSECONDS.toMillis(this.unixEpochEndTimeInNanos)
-																	- current;
+		// as toMillis from nanoseconds to milliseconds is likely to truncate
+		// add one milliseconds to the result to make sure that the waiting time
+		// will be large enough to make sure that the start time is clearly
+		// reached
+		return 1 + TimeUnit.NANOSECONDS.toMillis(
+							this.unixEpochEndTimeInNanos
+									- TimeUnit.MILLISECONDS.toNanos(current));
 	}
 
 	/**
@@ -816,19 +871,26 @@ implements	Serializable
 	 */
 	public void			waitUntilStart() throws InterruptedException
 	{
+		// use a local variable to avoid two calls to System.currentTimeMillis()
+		// hence avoiding a change in the condition between the precondition
+		// check and the actual computation but incurring a loss of precision
 		long current = System.currentTimeMillis();
 		assert	startTimeNotReached(current) :
 				new PreconditionException("startTimeNotReached()");
 
-		long delay = TimeUnit.NANOSECONDS.toMillis(
+		// as toMillis from nanoseconds to milliseconds is likely to truncate
+		// add one miliseconds to the result to make sure that the waiting time
+		// will be large enough to make sure that the start time is clearly
+		// reached
+		long delay = 1 + TimeUnit.NANOSECONDS.toMillis(
 							this.unixEpochStartTimeInNanos
 									- TimeUnit.MILLISECONDS.toNanos(current));
-		if (delay > 0) {
+		if (delay >= 0) {
 			Thread.sleep(delay);
 		} else {
 			System.err.println(
 					"Warning: AcceleratedClock#waitUntilStart " +
-					" negative delay until start, no waiting.");
+					" negative delay " + delay + " until start, no waiting.");
 		}
 	}
 
@@ -850,19 +912,26 @@ implements	Serializable
 	{
 		assert	getEndInstant() != null :
 				new PreconditionException("getEndInstant() != null");
+		// use a local variable to avoid two calls to System.currentTimeMillis()
+		// hence avoiding a change in the condition between the precondition
+		// check and the actual computation but incurring a loss of precision
 		long current = System.currentTimeMillis();
 		assert	endTimeNotReached(current) :
 				new PreconditionException("endTimeNotReached()");
 
-		long endTimeInMillis =
-				TimeUnit.NANOSECONDS.toMillis(this.unixEpochEndTimeInNanos);
-		if (current <= endTimeInMillis) {
-			long delay = endTimeInMillis - current;
+		// as toMillis from nanoseconds to milliseconds is likely to truncate
+		// add one miliseconds to the result to make sure that the waiting time
+		// will be large enough to make sure that the start time is clearly
+		// reached
+		long delay = 1 + TimeUnit.NANOSECONDS.toMillis(
+							this.unixEpochEndTimeInNanos
+									- TimeUnit.MILLISECONDS.toNanos(current));
+		if (delay >= 0) {
 			Thread.sleep(delay);
 		} else {
 			System.err.println(
 					"AcceleratedClock#waitUntilStart " +
-					" negative delay until end, no waiting.");
+					" negative delay " + delay + " until end, no waiting.");
 		}
 	}
 
@@ -882,6 +951,9 @@ implements	Serializable
 	 */
 	public Instant		currentInstant()
 	{
+		// use a local variable to avoid two calls to System.currentTimeMillis()
+		// hence avoiding a change in the condition between the precondition
+		// check and the actual computation but incurring a loss of precision
 		long current = System.currentTimeMillis();
 		assert	!startTimeNotReached(current) :
 				new PreconditionException("!startTimeNotReached(current)");
@@ -890,8 +962,18 @@ implements	Serializable
 		long elapsedInNanos = currentInNanos - this.getStartEpochNanos();
 		long acceleratedElapsedInNanos =
 				(long) (elapsedInNanos * this.getAccelerationFactor());
-		Duration d = Duration.ofNanos(acceleratedElapsedInNanos);
-		Instant ret = this.getStartInstant().plus(d);
+
+		if (System.getProperty("os.name").startsWith("Windows")
+				&& acceleratedElapsedInNanos < TimeUnit.SECONDS.toNanos(1)) {
+			System.err.println(
+					"[AcceleratedInstant::instantOfEpochTimeInNanos] Warning: "
+					+ "on Windows, the Java class Instant may be precise only "
+					+ " to the seconds, but the delay "
+					+ acceleratedElapsedInNanos + " is under one second.");
+		}
+
+		Instant ret =
+				this.getStartInstant().plusNanos(acceleratedElapsedInNanos);
 
 		if (VERBOSE) {
 			System.out.println(
@@ -934,8 +1016,18 @@ implements	Serializable
 		long elapsedInNanos = epochTimeInNanos - this.getStartEpochNanos();
 		long acceleratedElapsedInNanos =
 				(long) (elapsedInNanos * this.accelerationFactor);
-		Duration d = Duration.ofNanos(acceleratedElapsedInNanos);
-		Instant ret = this.getStartInstant().plus(d);
+
+		if (System.getProperty("os.name").startsWith("Windows")
+				&& acceleratedElapsedInNanos < TimeUnit.SECONDS.toNanos(1)) {
+			System.err.println(
+					"[AcceleratedInstant::instantOfEpochTimeInNanos] Warning: "
+					+ "on Windows, the Java class Instant may be precise only "
+					+ " to the seconds, but the delay "
+					+ acceleratedElapsedInNanos + " is under one second.");
+		}
+
+		Instant ret =
+				this.getStartInstant().plusNanos(acceleratedElapsedInNanos);
 
 		assert	ret != null : new PostconditionException("return != null");
 		assert	ret.equals(getStartInstant()) || ret.isAfter(getStartInstant()) :
@@ -953,7 +1045,7 @@ implements	Serializable
 	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code i.isAfter(getStartInstant())}
+	 * pre	{@code i.equals(getStartInstant()) || i.isAfter(getStartInstant())}
 	 * post	{@code return >= getStartEpochNanos()}
 	 * </pre>
 	 *
@@ -962,15 +1054,25 @@ implements	Serializable
 	 */
 	public long			unixEpochTimeInNanosFromInstant(Instant i)
 	{
-		assert	i.isAfter(getStartInstant()) :
-				new PreconditionException("i.isAfter(getStartInstant())");
+		assert	i.equals(getStartInstant()) || i.isAfter(getStartInstant()) :
+				new PreconditionException(
+						"i.equals(getStartInstant()) || "
+						+ "i.isAfter(getStartInstant())");
+
+		Duration d = Duration.between(this.getStartInstant(), i);
+
+		if (System.getProperty("os.name").startsWith("Windows") && d.isZero()) {
+			System.err.println(
+					"[AcceleratedInstant::unixEpochTimeInNanosFromInstant] "
+					+ "Warning: on Windows, the Java class Instant may be "
+					+ "precise only to the seconds, but the duration "
+					+ d + " is zero and this may result from an actual"
+					+ " duration under the second.");
+		}
 
 		long acceleratedElapsedInNanos =
-				TimeUnit.MILLISECONDS.toNanos(
-					i.toEpochMilli() - this.getStartInstant().toEpochMilli());
-		long elapsedInNanos =
-				(long) (acceleratedElapsedInNanos/this.accelerationFactor);
-		long ret = this.unixEpochStartTimeInNanos + elapsedInNanos;
+				(long) (d.toNanos()/this.accelerationFactor);
+		long ret = this.getStartEpochNanos() + acceleratedElapsedInNanos;
 		
 		assert	ret >= this.getStartEpochNanos() :
 				new PostconditionException("return >= getStartEpochNanos()");
@@ -980,75 +1082,73 @@ implements	Serializable
 
 	/**
 	 * compute real time delay from now to the real time at which to schedule
-	 * immediately the execution given an accelerated {@code Instant} at which
-	 * the execution must occur. For example, if C is the current time
-	 * (from {@code System.currentTimeMillis()}) and I the accelerated
-	 * {@code Instant}, I is first converted into a real Unix epoch time R using
-	 * the stored start {@code Instant} and the Unix epoch time start time,
+	 * immediately the execution given an {@code Instant} at which the execution
+	 * must occur. For example, if C is the current time (from
+	 * {@code System.currentTimeMillis()}) and I the {@code Instant}, I is first
+	 * converted into a real Unix epoch time R using the stored start
+	 * {@code Instant}, the Unix epoch time start time and the accelarion factor,
 	 * which give the result as R - C.
 	 * 
 	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code acceleratedInstant != null && acceleratedInstant.isAfter(currentInstant())}
+	 * pre	{@code i != null}
+	 * pre	{@code i.equals(currentInstant) || i.isAfter(currentInstant)}
 	 * post	{@code return >= 0}
 	 * </pre>
 	 *
 	 * <p>
-	 * Note that the precondition is converted from assertion to warning to let
-	 * the execution continue even though a negative delay would occur, which is
-	 * corrected to 0.
+	 * Note that the second precondition is converted from assertion to warning
+	 * to let the execution continue even though a negative delay would occur,
+	 * which is corrected to 0.
 	 * </p>
 	 * 
 	 * @param i	accelerated {@code Instant} at which to the execution must occur.
-	 * @return						real time delay from now to the real time at which to schedule immediately the execution.
+	 * @return	real time delay from now to the real time at which to schedule immediately the execution.
 	 */
 	public long			nanoDelayUntilInstant(Instant i)
 	{
+		assert	i != null : new PreconditionException("i != null");
 		Instant currentInstant = currentInstant();
-		if (!(i != null && i.isAfter(currentInstant))) {
+		if (i.isBefore(currentInstant)) {
 			System.err.println(
 					"Warning: AcceleratedClock::nanoDelayUntilInstant:"
-					+ " instant " + i + " is null or *not* after "
-					+ currentInstant() + "!");
+					+ " instant " + i + " is *not* equal or after "
+					+ currentInstant + "!");
 		}
 
-		long acceleratedElapsedInNanos =
-				TimeUnit.MILLISECONDS.toNanos(
-					i.toEpochMilli() - this.getStartInstant().toEpochMilli());
+		long fromStartToInstantInNanos =
+				Duration.between(this.getStartInstant(), i).toNanos();
+		long fromStartToCurrentInNanos =
+				(long) ((TimeUnit.MILLISECONDS.toNanos(
+											System.currentTimeMillis())
+									- this.getStartEpochNanos())
+							* this.accelerationFactor);
+		long delayInNanos =
+				fromStartToInstantInNanos - fromStartToCurrentInNanos;
+		long unixEpochDelayInNanos =
+				(long) (delayInNanos/this.accelerationFactor);
 
-		long unixEpochElapsedInNanos =
-				(long) (acceleratedElapsedInNanos/this.accelerationFactor);
-		long forseenInNanos =
-				this.unixEpochStartTimeInNanos + unixEpochElapsedInNanos;
-		long currentInNanos =
-				TimeUnit.MILLISECONDS.toNanos(System.currentTimeMillis());
-		long delayInNanos = forseenInNanos - currentInNanos;
-
-		if (delayInNanos < 0) {
-			delayInNanos = 0;
+		if (unixEpochDelayInNanos < 0) {
 			System.err.println(
-					"Warning: AcceleratedClock::nanoDelayUntilInstant "
-					+ "negative delay until instant, corrected to 0.");
+					"Warning: AcceleratedClock::nanoDelayUntilInstant: "
+					+ "negative delay " + unixEpochDelayInNanos + " "
+					+ TimeUnit.NANOSECONDS + "  until instant " + i + " from "
+					+ currentInstant + ", corrected to 0.");
+			unixEpochDelayInNanos = 0;
 		}
 
 		if (VERBOSE) {
 			System.out.println(
-					"AcceleratedClock#nanoDelayUntilAcceleratedInstant "
-					+ i + " at " + currentInNanos + " returns " + delayInNanos);
-			System.out.println(
-					"AcceleratedClock#nanoDelayUntilAcceleratedInstant 1 "
-					+ acceleratedElapsedInNanos + " ++ " 
-					+ unixEpochElapsedInNanos);
-			System.out.println(
-					"AcceleratedClock#nanoDelayUntilAcceleratedInstant 2 "
-					+ this.unixEpochStartTimeInNanos + " ++ "
-								+ currentInNanos + " -- " + forseenInNanos);
+					"AcceleratedClock::nanoDelayUntilAcceleratedInstant "
+					+ i + " at " + currentInstant + " returns "
+					+ unixEpochDelayInNanos);
 		}
 
-		assert	delayInNanos >= 0 : new PostconditionException("return >= 0");
+		assert	unixEpochDelayInNanos >= 0 :
+				new PostconditionException("return >= 0");
 
-		return delayInNanos;
+		return unixEpochDelayInNanos;
 	}
 
 	/**
@@ -1064,56 +1164,71 @@ implements	Serializable
 	 * 
 	 * <pre>
 	 * pre	{@code TimeUnit.MILLISECONDS.toNanos(baseEpochTimeInMillis) >= getStartEpochNanos()}
-	 * pre	{@code acceleratedInstant != null && acceleratedInstant.isAfter(instantOfEpochInNanos(TimeUnit.MILLISECONDS.toNanos(baseEpochTimeInMillis))}
+	 * pre	{@code i != null}
+	 * pre	{@code i.equals(instantOfEpochInNanos(TimeUnit.MILLISECONDS.toNanos(baseEpochTimeInMillis))) || i.isAfter(instantOfEpochInNanos(TimeUnit.MILLISECONDS.toNanos(baseEpochTimeInMillis)))}
 	 * post	{@code return > 0}
 	 * </pre>
 	 *
-	 * @param baseEpochTimeInMillis	base time from which the delay is computed as Unix epoch time in milliseconds.
-	 * @param acceleratedInstant	accelerated {@code Instant} at which to the execution must occur.
+	 * @param baseEpochTimeInMillis	base time from which the delay is computed, as Unix epoch time in milliseconds.
+	 * @param i						accelerated {@code Instant} at which to the execution must occur.
 	 * @return						real time delay from now to the real time at which to schedule immediately the execution.
 	 */
-	public long			nanoDelayToAcceleratedInstantFromEpochTime(
+	public long			nanoDelayToInstantFromEpochTime(
 		long baseEpochTimeInMillis,
-		Instant acceleratedInstant
+		Instant i
 		)
 	{
 		long baseEpochTimeInNanos =
-				TimeUnit.MILLISECONDS.toNanos(baseEpochTimeInMillis);
-
-		assert	TimeUnit.MILLISECONDS.toNanos(baseEpochTimeInMillis) >=
-														getStartEpochNanos() :
+						TimeUnit.MILLISECONDS.toNanos(baseEpochTimeInMillis);
+		assert	baseEpochTimeInNanos >= getStartEpochNanos() :
 				new PreconditionException(
 					"TimeUnit.MILLISECONDS.toNanos(baseEpochTimeInMillis)"
 					+ " >= getStartEpochNanos()");
-		assert	acceleratedInstant != null &&
-					acceleratedInstant.isAfter(
-							instantOfEpochTimeInNanos(baseEpochTimeInNanos)) :
-				new PreconditionException(
-							"acceleratedInstant != null && "
-							+ "acceleratedInstant.isAfter("
-							+ "instantOfEpochInNanos("
-							+ "TimeUnit.MILLISECONDS.toNanos("
-							+ "baseEpochTimeInMillis)))");
+		assert	i != null : new PreconditionException("i != null");
+		Instant currentInstant = instantOfEpochTimeInNanos(baseEpochTimeInNanos);
+		if (i.isBefore(currentInstant)) {
+			System.err.println(
+				"Warning: AcceleratedClock::nanoDelayToInstantFromEpochTime "
+				+ "instant " + i + " is before the current instant "
+				+ currentInstant + ".");
+		}
 
-		long elapsedInNanos =
-				TimeUnit.MILLISECONDS.toNanos(
-						acceleratedInstant.toEpochMilli()
-									- this.getStartInstant().toEpochMilli());
-		long unixEpochElapsedInNanos =
-				(long) (elapsedInNanos/this.accelerationFactor);
-		long forseenInNanos =
-				this.getStartEpochNanos() + unixEpochElapsedInNanos;
-		long delayInNanos = forseenInNanos - baseEpochTimeInNanos;
+		long fromStartToInstantInNanos =
+				Duration.between(getStartInstant(), i).toNanos();
+
+		if (System.getProperty("os.name").startsWith("Windows")
+										&& fromStartToInstantInNanos <= 0) {
+			System.err.println(
+					"[AcceleratedInstant::unixEpochTimeInNanosFromInstant] "
+					+ "Warning: on Windows, the Java class Instant may be "
+					+ "precise only to the seconds, but the duration "
+					+ fromStartToInstantInNanos + " is zero and this may "
+					+ "result from an actual duration under the second.");
+		}
+
+		long unixEpochFromStartInNanos =
+				((long) (fromStartToInstantInNanos/this.accelerationFactor))
+													+ this.getStartEpochNanos();
+		long delayInNanos = unixEpochFromStartInNanos - baseEpochTimeInNanos;
+
+		if (delayInNanos < 0) {
+			System.err.println(
+					"Warning: AcceleratedClock::nanoDelayToInstantFromEpochTime: "
+					+ "negative delay " + delayInNanos + " "
+					+ TimeUnit.NANOSECONDS + "  until instant " + i + " from "
+					+ baseEpochTimeInMillis + ", corrected to 0.");
+			delayInNanos = 0;
+		}
 
 		if (VERBOSE) {
 			System.out.println(
 				"AcceleratedClock#nanoDelayToAcceleratedInstantFromEpochTime "
 				+ this.unixEpochStartTimeInNanos + " ++ "
 				+ TimeUnit.MILLISECONDS.toNanos(baseEpochTimeInMillis)
-				+ " -- " + forseenInNanos);
+				+ " -- " + delayInNanos);
 		}
 
-		assert	delayInNanos > 0 : new PostconditionException("return > 0");
+		assert	delayInNanos >= 0 : new PostconditionException("return >= 0");
 
 		return delayInNanos;
 	}
@@ -1136,6 +1251,44 @@ implements	Serializable
 	 */
 	public static void	main(String[] args)
 	{
+		// small test of the Instant and Duration accuracy
+//		long inMillis = System.currentTimeMillis();
+//		Instant ii_1 = Instant.ofEpochMilli(inMillis);
+//		Instant ii_1_bis = ii_1;
+//		Instant ii_1_ter = Instant.ofEpochMilli(inMillis);
+//		long deltaInNanos = 257L;
+//		Instant ii_2 = ii_1.plusNanos(2000000 + deltaInNanos);
+//		long afterInMillis = ii_2.toEpochMilli();
+//		long delta = ii_2.getNano();
+//		Duration dd_1 = Duration.between(ii_1, ii_2);
+//		Duration dd_1_1 = dd_1;
+//		Duration dd_1_2 = Duration.between(ii_1, ii_2);
+//		Duration dd_1_3 = Duration.between(ii_1, ii_2).plusNanos(deltaInNanos);
+//		Duration dd_1_4 = Duration.between(ii_1, ii_2).plusNanos(2000000 + deltaInNanos);
+//		System.out.println("This should be true (obvious): " + ii_1.equals(ii_1_bis));
+//		System.out.println("This should be true (deep equal): " + ii_1.equals(ii_1_ter));
+//		System.out.println("This should be false (precise to the nanoseconds): " + ii_1.equals(ii_2));
+//		System.out.println("This should be true (obvious): " + dd_1.equals(dd_1_1));
+//		System.out.println("This should be true (deep equal): " + dd_1.equals(dd_1_2));
+//		System.out.println("This should be false (precise to the nanoseconds): " + dd_1.equals(dd_1_3));
+//		System.out.println("The two next long values should differs by 2 milliseconds:");
+//		System.out.println(inMillis);
+//		System.out.println(afterInMillis);
+//		System.out.println("This is the nano part of " + (inMillis*1000000 + 2000000 + deltaInNanos) + ": " + delta);
+//		System.out.println("This is equal to " + (2000000 + deltaInNanos) + ": " + dd_1.toNanos());
+//		System.out.println("This is also equal to " + (2000000 + deltaInNanos) + ": " + dd_1_4.minus(dd_1).getNano());
+//
+//		long baseInNanos = 5456L;
+//		Instant ii_10 = ii_1.plusNanos(baseInNanos);
+//		Instant ii_11 = ii_10.plusNanos(deltaInNanos);
+//		Duration dd_10 = Duration.between(ii_10, ii_11);
+//		System.out.println(ii_10.toEpochMilli());
+//		System.out.println(ii_11.toEpochMilli());
+//		System.out.println(dd_10.toNanos());
+//		Instant ii_12 = ii_10.plusNanos(2000000 + deltaInNanos);
+//		Duration dd_11 = Duration.between(ii_10, ii_12);
+//		System.out.println(dd_11.toNanos());
+
 		try {
 			long startTimeInMillis;
 			Instant start = Instant.parse("2022-11-07T06:00:00.000Z");
@@ -1279,7 +1432,10 @@ implements	Serializable
 			// printing is done at the end to avoid perturbing the timing too
 			// much, yet small discrepancies are expected
 			System.out.println(logs.toString());
-			System.out.println("Waiting until the end.");
+			delayToEndInMillis = clock.waitingDelayUntilEndInMillis();
+			System.out.println(
+					"Waiting until the end in " + delayToEndInMillis + " "
+					+ TimeUnit.MILLISECONDS);
 			clock.waitUntilEnd();
 			System.out.println("The end of second at " + System.currentTimeMillis() + ".");
 
@@ -1344,7 +1500,10 @@ implements	Serializable
 			// printing is done at the end to avoid perturbing the timing too
 			// much, yet small discrepancies are expected
 			System.out.println(logs.toString());
-			System.out.println("Waiting until the end.");
+			delayToEndInMillis = clock.waitingDelayUntilEndInMillis();
+			System.out.println(
+					"Waiting until the end in " + delayToEndInMillis + " "
+					+ TimeUnit.MILLISECONDS);
 			clock.waitUntilEnd();
 			System.out.println("The end of third at " + System.currentTimeMillis() + ".");
 
@@ -1409,7 +1568,10 @@ implements	Serializable
 				// printing is done at the end to avoid perturbing the timing too
 				// much, yet small discrepancies are expected
 				System.out.println(logs.toString());
-				System.out.println("Waiting until the end.");
+				delayToEndInMillis = clock.waitingDelayUntilEndInMillis();
+				System.out.println(
+						"Waiting until the end in " + delayToEndInMillis + " "
+						+ TimeUnit.MILLISECONDS);
 				clock.waitUntilEnd();
 				System.out.println("The end of fourth at "
 											+ System.currentTimeMillis() + ".");
@@ -1417,7 +1579,6 @@ implements	Serializable
 				System.out.println("Exception raised " + e);
 				System.out.println(logs);
 			}
-
 		} catch (InterruptedException e) {
 			throw new RuntimeException(e) ;
 		}

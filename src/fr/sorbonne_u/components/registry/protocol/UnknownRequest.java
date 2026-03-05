@@ -34,7 +34,6 @@ package fr.sorbonne_u.components.registry.protocol;
 
 import java.io.PrintStream;
 import java.util.concurrent.ConcurrentHashMap;
-
 import fr.sorbonne_u.components.cvm.AbstractCVM;
 import fr.sorbonne_u.components.helpers.CVMDebugModes;
 import fr.sorbonne_u.components.helpers.Logger;
