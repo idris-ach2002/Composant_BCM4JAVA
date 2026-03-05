@@ -2,13 +2,16 @@ package fr.sorbonne_u.cps.meteo.composants.eolienne;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import fr.sorbonne_u.components.AbstractComponent;
 import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
 import fr.sorbonne_u.components.utils.tests.TestScenario;
 import fr.sorbonne_u.cps.meteo.interfaces.MeteoAlertI;
+import fr.sorbonne_u.cps.meteo.interfaces.PositionI;
 import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
+import fr.sorbonne_u.cps.meteo.system.Position;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI.MultiValuesFilterI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
@@ -21,7 +24,7 @@ import fr.sorbonne_u.utils.aclocks.ClocksServer;
 
 /**
  * Eolienne : subscribe avec filtres variés + traitement (orientation + shutdown sur RED).
- * Compatible tests temporisés (TestScenario) sans créer de classe "Timed*".
+ * Compatible tests temporisés (TestScenario).
  */
 public class Eolienne extends AbstractComponent {
 	public static final int NB_THREADS = 1;
@@ -31,6 +34,8 @@ public class Eolienne extends AbstractComponent {
 
 	protected static final String REG_PLUGIN_URI = "eolienne-registration-plugin";
 	protected static final String REC_PLUGIN_URI = "eolienne-receiving-plugin";
+	
+	protected final Random rng = new Random();
 
 	private int getNextValue() { return compteur.incrementAndGet(); }
 
@@ -39,6 +44,7 @@ public class Eolienne extends AbstractComponent {
 	protected final String region;
 	protected final String windChannel;
 	protected final String alertChannel;
+	protected final PositionI eoliennePosition;
 	protected final int filterProfile; // 0..3 (diversité)
 
 	protected RegistrationPlugin regPlugin;
@@ -62,6 +68,7 @@ public class Eolienne extends AbstractComponent {
 		this.windChannel = "channel0";
 		this.alertChannel = "channel1";
 		this.filterProfile = 0;
+		this.eoliennePosition = new Position(rng.nextInt(1000), rng.nextInt(1000));
 
 		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + eolId + ">");
 		this.getTracer().setRelativePosition(3, 0);
@@ -87,6 +94,7 @@ public class Eolienne extends AbstractComponent {
 		this.windChannel = windChannel;
 		this.alertChannel = alertChannel;
 		this.filterProfile = filterProfile;
+		this.eoliennePosition = new Position(rng.nextInt(1000), rng.nextInt(1000));
 
 		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + eolId + "> " + reflectionInboundPortURI);
 		this.getTracer().setRelativePosition(wx, wy);
@@ -290,7 +298,7 @@ public class Eolienne extends AbstractComponent {
 		}
 	}
 
-	// Multi-filtre sérieux (Serializable) : windSpeed + gust
+	// Multi-filtre : windSpeed + gust
 	public static class WindExtremeMultiFilter implements MultiValuesFilterI {
 		private static final long serialVersionUID = 1L;
 		private final double minSpeed;
