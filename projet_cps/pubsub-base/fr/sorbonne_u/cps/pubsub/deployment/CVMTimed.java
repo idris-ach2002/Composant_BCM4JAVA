@@ -24,8 +24,9 @@ public class CVMTimed extends AbstractCVM {
 	public static final String START_INSTANT = "2026-02-24T09:00:00.00Z";
 	public static final String END_INSTANT = "2026-02-24T11:00:00.00Z";
 
-	public static final long DELAY_TO_START = 1200L;
-	public static final long END_SLEEP_DURATION = 5000L;
+	public static final long DELAY_TO_START = 5000L;  // attente pour donner au composant le temps nécessaires pour créer les ports
+	public static final long END_SLEEP_DURATION = 10000L; // avant de terminer on attend 10S
+	
 	public static final double ACCELERATION_FACTOR = 300.0;
 
 	public static final long EXECUTION_DURATION = (long) (DELAY_TO_START + 1000L
@@ -120,7 +121,7 @@ public class CVMTimed extends AbstractCVM {
 			VerboseException.PRINT_STACK_TRACE = false;
 
 			CVMTimed cvm = new CVMTimed();
-			cvm.startStandardLifeCycle(EXECUTION_DURATION);
+			cvm.startStandardLifeCycle(48000); //EXECUTION_DURATION
 			Thread.sleep(END_SLEEP_DURATION);
 			System.exit(0);
 		} catch (Throwable e) {

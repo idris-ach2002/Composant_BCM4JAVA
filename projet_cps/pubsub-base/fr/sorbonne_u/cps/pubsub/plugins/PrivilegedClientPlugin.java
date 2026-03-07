@@ -26,8 +26,8 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 
 	protected String brokerPrivilegedInboundURI;
 	protected String receptionPortURI;
-	protected transient RegistrationCI registration;
-	protected volatile boolean connected;
+	protected RegistrationCI registration;
+	protected boolean connected;
 
 	// -------------------------------------------------------------------------
 	// Exception unwrapping helpers

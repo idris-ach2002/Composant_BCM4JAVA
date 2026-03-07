@@ -65,7 +65,6 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	protected final ConcurrentHashMap<String, ConcurrentLinkedQueue<MessageI>> perChannel =
 			new ConcurrentHashMap<>();
 
-	// Visibility bug fix: used by service thread (handleRequest) + execute thread
 	protected MessageHandlerI messageHandler;
 
 	// ---- Plug-in life cycle
@@ -100,6 +99,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 					this.receivingInboundPort.destroyPort();
 				}
 			} finally {
+				this.removeOfferedInterface(ReceivingCI.class);
 				this.receivingInboundPort = null;
 				super.uninstall();
 			}
@@ -302,7 +302,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 		this.perChannel.computeIfAbsent(channel, k -> new ConcurrentLinkedQueue<>()).offer(message);
 
 		// process
-		MessageHandlerI h = this.messageHandler; // volatile read
+		MessageHandlerI h = this.messageHandler;
 		if (h != null) {
 			try {
 				h.handle(channel, message);
