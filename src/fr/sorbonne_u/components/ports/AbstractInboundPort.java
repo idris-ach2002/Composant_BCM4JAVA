@@ -1,9 +1,5 @@
 package fr.sorbonne_u.components.ports;
 
-import java.util.concurrent.atomic.AtomicInteger;
-
-import fr.sorbonne_u.components.AbstractPort;
-
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -45,6 +41,8 @@ import fr.sorbonne_u.exceptions.ImplementationInvariantException;
 import fr.sorbonne_u.exceptions.InvariantException;
 import fr.sorbonne_u.exceptions.PostconditionException;
 import fr.sorbonne_u.exceptions.PreconditionException;
+import java.util.concurrent.atomic.AtomicInteger;
+import fr.sorbonne_u.components.AbstractPort;
 
 // -----------------------------------------------------------------------------
 /**

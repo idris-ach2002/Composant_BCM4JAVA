@@ -23,7 +23,7 @@ import fr.sorbonne_u.utils.aclocks.ClocksServer;
 
 /**
  * MeteoStation publie des données de vent. Version compatible tests temporisés
- * (TestScenario) sans créer de classe "Timed*".
+ * (TestScenario).
  */
 public class MeteoStation extends AbstractComponent {
 	public static final int NB_THREADS = 1;
@@ -35,12 +35,14 @@ public class MeteoStation extends AbstractComponent {
 	protected static final String REC_PLUGIN_URI = "meteo-station-receiving-plugin";
 	protected static final String PUB_PLUGIN_URI = "meteo-station-publication-plugin";
 
-	private int getNextValue() { return compteur.incrementAndGet(); }
+	private int getNextValue() {
+		return compteur.incrementAndGet();
+	}
 
 	protected final Random rng = new Random();
 	protected final PositionI stationPosition;
 
-	protected final TestScenario testScenario;         
+	protected final TestScenario testScenario;
 	protected final String stationId;
 	protected final String region;
 	protected final String windChannel;
@@ -48,7 +50,6 @@ public class MeteoStation extends AbstractComponent {
 	protected RegistrationPlugin regPlugin;
 	protected ReceivingPlugin receivingPlugin;
 	protected PublishingPlugin pubPlugin;
-
 
 	// constructeur "classique" existant
 	protected MeteoStation(int wx, int wy) throws Exception {
@@ -58,22 +59,15 @@ public class MeteoStation extends AbstractComponent {
 		this.region = "GENERIC";
 		this.windChannel = "channel0";
 
-		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + stationId + ">" );
+		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + stationId + ">");
 		this.getTracer().setRelativePosition(wx, wy);
 		this.toggleTracing();
 		this.stationPosition = new Position(rng.nextInt(1000), rng.nextInt(1000));
 	}
 
 	// constructeur pour tests temporisés (avec URI + scénario)
-	protected MeteoStation(
-			String reflectionInboundPortURI,
-			TestScenario testScenario,
-			String stationId,
-			String region,
-			String windChannel,
-			int wx,
-			int wy) throws Exception
-	{
+	protected MeteoStation(String reflectionInboundPortURI, TestScenario testScenario, String stationId, String region,
+			String windChannel, int wx, int wy) throws Exception {
 		super(reflectionInboundPortURI, NB_THREADS, NB_SCHEDULABLE_THREADS);
 		this.testScenario = testScenario;
 		this.stationId = stationId;
@@ -151,7 +145,8 @@ public class MeteoStation extends AbstractComponent {
 			props.put("directionDeg", Double.valueOf(0.0));
 			props.put("gust", Double.valueOf(data.force()));
 			MessageI msg = new Message((java.io.Serializable) data, props, Instant.now());
-			this.traceMessage("MeteoStation publishing wind data on " + this.windChannel + " force=" + data.force() + "\n");
+			this.traceMessage(
+					"MeteoStation publishing wind data on " + this.windChannel + " force=" + data.force() + "\n");
 			this.pubPlugin.publish(this.windChannel, msg);
 			Thread.sleep(700);
 		}
@@ -163,7 +158,8 @@ public class MeteoStation extends AbstractComponent {
 	public void doRegisterFree() {
 		try {
 			this.regPlugin.register(RegistrationClass.FREE);
-			this.traceMessage("[" + stationId + "] registered FREE, brokerPubURI=" + this.regPlugin.getBrokerPublishingInboundURI() + "\n");
+			this.traceMessage("[" + stationId + "] registered FREE, brokerPubURI="
+					+ this.regPlugin.getBrokerPublishingInboundURI() + "\n");
 		} catch (Exception e) {
 			this.traceMessage("[" + stationId + "] register FREE failed: " + e + "\n");
 		}
@@ -201,8 +197,8 @@ public class MeteoStation extends AbstractComponent {
 
 			MessageI msg = new Message((java.io.Serializable) data, props, Instant.now());
 
-			this.traceMessage("[" + stationId + "] publish wind on " + windChannel
-					+ " speed=" + windSpeed + " dir=" + directionDeg + " gust=" + gust + "\n");
+			this.traceMessage("[" + stationId + "] publish wind on " + windChannel + " speed=" + windSpeed + " dir="
+					+ directionDeg + " gust=" + gust + "\n");
 
 			this.pubPlugin.publish(this.windChannel, msg);
 		} catch (UnknownChannelException e) {
@@ -214,9 +210,21 @@ public class MeteoStation extends AbstractComponent {
 
 	@Override
 	public synchronized void finalise() throws Exception {
-		try { if (this.isInstalled(PUB_PLUGIN_URI)) this.uninstallPlugin(PUB_PLUGIN_URI); } catch (Exception ignore) {}
-		try { if (this.isInstalled(REC_PLUGIN_URI)) this.uninstallPlugin(REC_PLUGIN_URI); } catch (Exception ignore) {}
-		try { if (this.isInstalled(REG_PLUGIN_URI)) this.uninstallPlugin(REG_PLUGIN_URI); } catch (Exception ignore) {}
+		try {
+			if (this.isInstalled(PUB_PLUGIN_URI))
+				this.uninstallPlugin(PUB_PLUGIN_URI);
+		} catch (Exception ignore) {
+		}
+		try {
+			if (this.isInstalled(REC_PLUGIN_URI))
+				this.uninstallPlugin(REC_PLUGIN_URI);
+		} catch (Exception ignore) {
+		}
+		try {
+			if (this.isInstalled(REG_PLUGIN_URI))
+				this.uninstallPlugin(REG_PLUGIN_URI);
+		} catch (Exception ignore) {
+		}
 		super.finalise();
 	}
 

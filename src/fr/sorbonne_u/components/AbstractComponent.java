@@ -1,14 +1,5 @@
 package fr.sorbonne_u.components;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.lang.annotation.Annotation;
-import java.lang.reflect.Array;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
-
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 // 
@@ -64,7 +55,6 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.stream.Collectors;
-
 import fr.sorbonne_u.components.annotations.AddPlugin;
 import fr.sorbonne_u.components.annotations.AddPlugins;
 import fr.sorbonne_u.components.annotations.OfferedInterfaces;
@@ -108,6 +98,14 @@ import javassist.CtClass;
 import javassist.CtMethod;
 import javassist.NotFoundException;
 import javassist.util.HotSwapAgent;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.lang.annotation.Annotation;
+import java.lang.reflect.Array;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 
 // -----------------------------------------------------------------------------
 /**
@@ -4711,10 +4709,15 @@ implements	ComponentI
 		 */
 		protected void	runTaskLambda(FComponentTask t)
 		{
-			assert	t != null :
-					new PreconditionException("trying to run a null task!");
+			try {
+				assert	t != null :
+						new PreconditionException("trying to run a null task!");
 
-			t.run(this.getTaskOwner());
+				t.run(this.getTaskOwner());
+			} catch(Throwable e) {
+				System.err.println("AbstractTask::runTaskLambda raised " + e);
+				e.printStackTrace();
+			}
 		}
 	}
 
@@ -4750,16 +4753,16 @@ implements	ComponentI
 				CVMDebugModes.CALLING,
 				new StringBuffer(
 						"running a task on the executor service of index ").
-						append(executorServiceIndex).
-						append(executorServiceIndex >= 0 ?
-									new StringBuffer(" (URI ").
-										append(this.executorServices.get()[
+					append(executorServiceIndex).
+					append(executorServiceIndex >= 0 ?
+							new StringBuffer(" (URI ").
+								append(this.executorServices.get()[
 						                       executorServiceIndex].getURI()).
-										append(")").toString()
-								: "").
-						append(" of the component ").
-						append(this.reflectionInboundPortURI).
-						append(".").toString());
+								append(")").toString()
+							: "").
+					append(" of the component ").
+					append(this.reflectionInboundPortURI).
+					append(".").toString());
 		}
 
 		t.setOwnerReference(this);

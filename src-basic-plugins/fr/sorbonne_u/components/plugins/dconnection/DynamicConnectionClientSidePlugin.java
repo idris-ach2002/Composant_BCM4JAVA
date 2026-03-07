@@ -35,7 +35,6 @@ package fr.sorbonne_u.components.plugins.dconnection;
 
 import java.util.HashMap;
 import java.util.Map;
-
 import fr.sorbonne_u.components.AbstractPlugin;
 import fr.sorbonne_u.components.ComponentI;
 import fr.sorbonne_u.components.interfaces.OfferedCI;

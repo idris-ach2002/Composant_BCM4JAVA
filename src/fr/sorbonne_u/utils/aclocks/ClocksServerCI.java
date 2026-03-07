@@ -1,7 +1,5 @@
 package fr.sorbonne_u.utils.aclocks;
 
-import java.time.Instant;
-
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -36,6 +34,7 @@ import java.time.Instant;
 
 import fr.sorbonne_u.components.interfaces.OfferedCI;
 import fr.sorbonne_u.components.interfaces.RequiredCI;
+import java.time.Instant;
 
 // -----------------------------------------------------------------------------
 /**

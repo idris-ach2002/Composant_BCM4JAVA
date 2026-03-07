@@ -33,7 +33,6 @@ package fr.sorbonne_u.utils.aclocks;
 // knowledge of the CeCILL-C license and that you accept its terms.
 
 import java.time.Instant;
-
 import fr.sorbonne_u.components.ComponentI;
 import fr.sorbonne_u.components.ports.AbstractInboundPort;
 import fr.sorbonne_u.exceptions.PreconditionException;

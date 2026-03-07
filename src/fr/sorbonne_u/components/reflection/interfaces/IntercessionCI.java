@@ -34,10 +34,9 @@ package fr.sorbonne_u.components.reflection.interfaces;
 // knowledge of the CeCILL-C license and that you accept its terms.
 
 import java.io.Serializable;
-
 import fr.sorbonne_u.components.ComponentI;
-import fr.sorbonne_u.components.ComponentI.ComponentTask;
 import fr.sorbonne_u.components.PluginI;
+import fr.sorbonne_u.components.ComponentI.ComponentTask;
 import fr.sorbonne_u.components.helpers.Logger;
 import fr.sorbonne_u.components.helpers.TracerI;
 import fr.sorbonne_u.components.interfaces.OfferedCI;
