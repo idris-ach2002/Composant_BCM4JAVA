@@ -1,7 +1,5 @@
 package fr.sorbonne_u.cps.pubsub.interfaces;
 
-import java.rmi.RemoteException;
-
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -35,11 +33,6 @@ import java.rmi.RemoteException;
 // The fact that you are presently reading this means that you have had
 // knowledge of the CeCILL-C license and that you accept its terms.
 
-import fr.sorbonne_u.cps.pubsub.exceptions.AlreadyExistingChannelException;
-import fr.sorbonne_u.cps.pubsub.exceptions.ChannelQuotaExceededException;
-import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
-import fr.sorbonne_u.cps.pubsub.exceptions.UnknownIdentifierException;
-
 // -----------------------------------------------------------------------------
 /**
  * The component interface <code>PrivilegedClientCI</code> declares the methods
@@ -59,54 +52,193 @@ import fr.sorbonne_u.cps.pubsub.exceptions.UnknownIdentifierException;
  * @author	<a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
  */
 public interface		PrivilegedClientCI
-extends		PublishingCI,
-			AdministrationI
+extends		PublishingCI
 {
 	// -------------------------------------------------------------------------
 	// Signature and default methods
 	// -------------------------------------------------------------------------
 
 	/**
-	 * @see fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI#channelExists(java.lang.String)
+	 * return true if the component has created {@code channel}.
+	 * 
+	 * <p><strong>Contract</strong></p>
+	 * 
+	 * <pre>
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	URI of the inbound port offering the component interface {@code ReceivingCI}.
+	 * @param channel			channel to be tested.
+	 * @return					true if the component has created {@code channel}.
+	 * @throws Exception		<i>to do</i>.
 	 */
-	@Override
-	public boolean		channelExists(String channel)
-	throws	RemoteException;
-
+	public boolean		hasCreatedChannel(
+		String receptionPortURI,
+		String channel
+		) throws Exception;
+			
 	/**
-	 * @see fr.sorbonne_u.cps.pubsub.interfaces.AdministrationI#channelQuotaReached(java.lang.String)
+	 * return true if the component registered under {@code receptionPortURI}
+	 * has reached its channel quota.
+	 * 
+	 * <p><strong>Contract</strong></p>
+	 * 
+	 * <pre>
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	URI of the inbound port offering the component interface {@code ReceivingCI}.
+	 * @return					true if the component registered under {@code receptionPortURI} has reached its channel quota.
+	 * @throws Exception		<i>to do</i>.
 	 */
-	@Override
 	public boolean		channelQuotaReached(String receptionPortURI)
-	throws	RemoteException,
-			UnknownIdentifierException;
+	throws	Exception;
 
 	/**
-	 * @see fr.sorbonne_u.cps.pubsub.interfaces.AdministrationI#createChannel(java.lang.String, java.lang.String)
+	 * create a new channel of the given name with a set of users authorised to
+	 * use it.
+	 * 
+	 * <p><strong>Contract</strong></p>
+	 * 
+	 * <pre>
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code autorisedUsers == null || !autorisedUsers.isEmpty()}
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	identifier of the requesting component <i>i.e.</i>, URI of its inbound port offering the component interface {@code ReceivingCI}.
+	 * @param channel			name of the channel to be created.
+	 * @param autorisedUsers	regular expression that matches the URIs of components that must be authorised to use the new channel.
+	 * @throws Exception		<i>to do</i>.
 	 */
-	@Override
-	public void			createChannel(String receptionPortURI, String channel)
-	throws	RemoteException,
-			UnknownIdentifierException,
-			AlreadyExistingChannelException,
-			ChannelQuotaExceededException;
+	public void			createChannel(
+		String receptionPortURI,
+		String channel,
+		String autorisedUsers
+		) throws Exception;
 
 	/**
-	 * @see fr.sorbonne_u.cps.pubsub.interfaces.AdministrationI#destroyChannel(java.lang.String, java.lang.String)
+	 * return true if {@code uri} is authorised to use {@code channel}.
+	 * 
+	 * <p>Deprecated</p>
+	 * 
+	 * <p>
+	 * This method duplicates {@code RegistrationCI::channelAuthorised}.
+	 * </p>
+	 * 
+	 * <p><strong>Contract</strong></p>
+	 * 
+	 * <pre>
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code uri != null && !uri.isEmpty()}
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel		name of an existing channel.
+	 * @param uri			URI of component to be tested.
+	 * @return				true if {@code uri} is authorised to use {@code channel}.
+	 * @throws Exception	<i>to do</i>.
 	 */
-	@Override
+	@Deprecated
+	public boolean		isAuthorisedUser(String channel, String uri)
+	throws Exception;
+
+	/**
+	 * replace the users authorised to use {@code channel}.
+	 * 
+	 * <p><strong>Contract</strong></p>
+	 * 
+	 * <pre>
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code autorisedUsers != null && !autorisedUsers.isEmpty()}
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	identifier of the requesting component <i>i.e.</i>, URI of its inbound port offering the component interface {@code ReceivingCI}.
+	 * @param channel			name of the channel.
+	 * @param autorisedUsers	regular expression that matches the URIs of components that must be authorised to use the new channel.
+	 * @throws Exception		<i>to do</i>.
+	 */
+	public void			modifyAuthorisedUsers(
+		String receptionPortURI,
+		String channel,
+		String autorisedUsers
+		) throws Exception;
+
+	/**
+	 * remove {@code uri} from the users authorised to use {@code channel}.
+	 * 
+	 * <p>Deprecated</p>
+	 * 
+	 * <p>
+	 * This method should have been deprecated when a regular expression was
+	 * adopted to check the authorised users.
+	 * </p>
+	 * 
+	 * <p><strong>Contract</strong></p>
+	 * 
+	 * <pre>
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code regularExpression != null && !regularExpression.isEmpty()}
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	identifier of the requesting component <i>i.e.</i>, URI of its inbound port offering the component interface {@code ReceivingCI}.
+	 * @param channel			name of the channel.
+	 * @param regularExpression	regular expression that matches the URIs of components that must be authorised to use the new channel.
+	 * @throws Exception		<i>to do</i>.
+	 */
+	@Deprecated
+	public void			removeAuthorisedUsers(
+		String receptionPortURI,
+		String channel,
+		String regularExpression
+		) throws Exception;
+
+	/**
+	 * destroy the given channel when no more messages are currently waiting
+	 * to be transmitted.
+	 * 
+	 * <p><strong>Contract</strong></p>
+	 * 
+	 * <pre>
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI				URI of the inbound port offering the component interface {@code ReceivingCI}.
+	 * @param channel						name of the channel to be destroyed.
+	 * @throws Exception					<i>to do</i>.
+	 */
 	public void			destroyChannel(String receptionPortURI, String channel)
-	throws	RemoteException,
-			UnknownIdentifierException,
-			UnknownChannelException;
+	throws Exception;
 
 	/**
-	 * @see fr.sorbonne_u.cps.pubsub.interfaces.AdministrationI#destroyChannelNow(java.lang.String, java.lang.String)
+	 * destroy the given channel immediately, even if the channel has still
+	 * messages to be transmitted..
+	 * 
+	 * <p><strong>Contract</strong></p>
+	 * 
+	 * <pre>
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI				URI of the inbound port offering the component interface {@code ReceivingCI}.
+	 * @param channel						name of the channel to be destroyed.
+	 * @throws Exception					<i>to do</i>.
 	 */
-	@Override
-	public void			destroyChannelNow(String receptionPortURI, String channel)
-	throws	RemoteException,
-			UnknownIdentifierException,
-			UnknownChannelException;
+	public void			destroyChannelNow(
+		String receptionPortURI,
+		String channel
+		) throws Exception;
 }
 // -----------------------------------------------------------------------------

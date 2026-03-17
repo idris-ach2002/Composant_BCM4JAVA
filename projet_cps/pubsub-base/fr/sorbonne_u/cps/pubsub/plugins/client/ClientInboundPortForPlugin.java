@@ -29,7 +29,7 @@ public class ClientInboundPortForPlugin extends AbstractInboundPort implements R
 	@Override
 	public void receive(String channel, MessageI message) throws RemoteException {
 		try {
-			this.getOwner().handleRequest(
+			this.getOwner().runTask( o ->
 				new AbstractComponent.AbstractService<Void>(this.getPluginURI()) {
 					@Override
 					public Void call() throws Exception {
@@ -45,7 +45,7 @@ public class ClientInboundPortForPlugin extends AbstractInboundPort implements R
 	@Override
 	public void receive(String channel, MessageI[] messages) throws RemoteException {
 		try {
-			this.getOwner().handleRequest(
+			this.getOwner().runTask(o -> 
 				new AbstractComponent.AbstractService<Void>(this.getPluginURI()) {
 					@Override
 					public Void call() throws Exception {

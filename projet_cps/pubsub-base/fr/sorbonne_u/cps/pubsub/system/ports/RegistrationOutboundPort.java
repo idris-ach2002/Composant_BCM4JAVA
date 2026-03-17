@@ -6,12 +6,12 @@ import fr.sorbonne_u.components.ComponentI;
 import fr.sorbonne_u.components.ports.AbstractOutboundPort;
 import fr.sorbonne_u.cps.pubsub.exceptions.AlreadyRegisteredException;
 import fr.sorbonne_u.cps.pubsub.exceptions.NotSubscribedChannelException;
+import fr.sorbonne_u.cps.pubsub.exceptions.UnauthorisedClientException;
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownIdentifierException;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI;
 
-/** Outbound port for {@link RegistrationCI}. */
 public class RegistrationOutboundPort extends AbstractOutboundPort implements RegistrationCI {
 	private static final long serialVersionUID = 1L;
 
@@ -73,9 +73,21 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 	}
 
 	@Override
-	public boolean channelExists(String channel) throws RemoteException {
+	public boolean channelExist(String channel) throws RemoteException {
 		try {
-			return ((RegistrationCI) this.getConnector()).channelExists(channel);
+			return ((RegistrationCI) this.getConnector()).channelExist(channel);
+		} catch (Exception e) {
+			throw new RemoteException(e.getMessage(), e);
+		}
+	}
+
+	@Override
+	public boolean channelAuthorised(String receptionPortURI, String channel)
+			throws RemoteException, UnknownIdentifierException, UnknownChannelException {
+		try {
+			return ((RegistrationCI) this.getConnector()).channelAuthorised(receptionPortURI, channel);
+		} catch (UnknownIdentifierException | UnknownChannelException e) {
+			throw e;
 		} catch (Exception e) {
 			throw new RemoteException(e.getMessage(), e);
 		}
@@ -83,10 +95,10 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 
 	@Override
 	public boolean subscribed(String receptionPortURI, String channel)
-			throws RemoteException, UnknownChannelException {
+			throws RemoteException, UnknownIdentifierException, UnknownChannelException {
 		try {
 			return ((RegistrationCI) this.getConnector()).subscribed(receptionPortURI, channel);
-		} catch (UnknownChannelException e) {
+		} catch (UnknownIdentifierException | UnknownChannelException e) {
 			throw e;
 		} catch (Exception e) {
 			throw new RemoteException(e.getMessage(), e);
@@ -95,10 +107,10 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 
 	@Override
 	public void subscribe(String receptionPortURI, String channel, MessageFilterI filter)
-			throws RemoteException, UnknownChannelException {
+			throws RemoteException, UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
 		try {
 			((RegistrationCI) this.getConnector()).subscribe(receptionPortURI, channel, filter);
-		} catch (UnknownChannelException e) {
+		} catch (UnknownIdentifierException | UnknownChannelException | UnauthorisedClientException e) {
 			throw e;
 		} catch (Exception e) {
 			throw new RemoteException(e.getMessage(), e);
@@ -107,10 +119,12 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 
 	@Override
 	public void unsubscribe(String receptionPortURI, String channel)
-			throws RemoteException, UnknownChannelException, NotSubscribedChannelException {
+			throws RemoteException, UnknownIdentifierException, UnknownChannelException,
+			UnauthorisedClientException, NotSubscribedChannelException {
 		try {
 			((RegistrationCI) this.getConnector()).unsubscribe(receptionPortURI, channel);
-		} catch (UnknownChannelException | NotSubscribedChannelException e) {
+		} catch (UnknownIdentifierException | UnknownChannelException
+				| UnauthorisedClientException | NotSubscribedChannelException e) {
 			throw e;
 		} catch (Exception e) {
 			throw new RemoteException(e.getMessage(), e);
@@ -119,10 +133,12 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 
 	@Override
 	public boolean modifyFilter(String receptionPortURI, String channel, MessageFilterI filter)
-			throws RemoteException, UnknownChannelException, NotSubscribedChannelException {
+			throws RemoteException, UnknownIdentifierException, UnknownChannelException,
+			UnauthorisedClientException, NotSubscribedChannelException {
 		try {
 			return ((RegistrationCI) this.getConnector()).modifyFilter(receptionPortURI, channel, filter);
-		} catch (UnknownChannelException | NotSubscribedChannelException e) {
+		} catch (UnknownIdentifierException | UnknownChannelException
+				| UnauthorisedClientException | NotSubscribedChannelException e) {
 			throw e;
 		} catch (Exception e) {
 			throw new RemoteException(e.getMessage(), e);

@@ -1,7 +1,5 @@
 package fr.sorbonne_u.cps.pubsub.interfaces;
 
-import java.rmi.RemoteException;
-
 // Copyright Jacques Malenfant, Sorbonne Universite.
 // Jacques.Malenfant@lip6.fr
 //
@@ -64,37 +62,44 @@ extends		OfferedCI,
 	// -------------------------------------------------------------------------
 
 	/**
-	 * receive {@code message} from {@code channel}.
+	 * receive {@code message} from {@code channel}; the call is executed
+	 * asynchronously to free the client component thread as soon as the
+	 * corresponding task is submitted to the receiver.
 	 * 
 	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
 	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
 	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel			name of the channel from which {@code messsage} is received.
-	 * @param message			message received by the component.
-	 * @throws RemoteException	when an RMI error occurs.
+	 * @param channel		name of the channel from which {@code messsage} is received.
+	 * @param message		message received by the component.
+	 * @throws Exception	<i>to do</i>.
 	 */
 	public void			receive(String channel, MessageI message)
-	throws	RemoteException;
+	throws Exception;
 
 	/**
-	 * receive {@code messages} from {@code channel}.
+	 * receive {@code messages} from {@code channel}; the call is executed
+	 * asynchronously to free the client component thread as soon as the
+	 * corresponding task is submitted to the receiver.
 	 * 
 	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
 	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null && messages.size() > 0}
+	 * pre	{@code Stream.of(messages).allMatch(m -> m != null)}
 	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel			name of the channel from which {@code messsage} is received.
-	 * @param messages			array of messages received by the component.
-	 * @throws RemoteException	when an RMI error occurs.
+	 * @param channel		name of the channel from which {@code messsage} is received.
+	 * @param messages		array of messages received by the component.
+	 * @throws Exception	<i>to do</i>.
 	 */
 	public void			receive(String channel, MessageI[] messages)
-	throws	RemoteException;
+	throws Exception;
 }
 // -----------------------------------------------------------------------------

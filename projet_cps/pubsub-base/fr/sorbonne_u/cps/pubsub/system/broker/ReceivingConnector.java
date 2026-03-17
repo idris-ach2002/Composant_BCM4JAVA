@@ -10,11 +10,19 @@ public class ReceivingConnector extends AbstractConnector implements ReceivingCI
 
 	@Override
 	public void receive(String channel, MessageI message) throws RemoteException {
-		((ReceivingCI) this.offering).receive(channel, message);
+		try {
+			((ReceivingCI) this.offering).receive(channel, message);
+		} catch (Exception e) {
+			throw new RemoteException(e.getMessage(), e);
+		}
 	}
 
 	@Override
 	public void receive(String channel, MessageI[] messages) throws RemoteException {
-		((ReceivingCI) this.offering).receive(channel, messages);
+		try {
+			((ReceivingCI) this.offering).receive(channel, messages);
+		} catch (Exception e) {
+			throw new RemoteException(e.getMessage(), e);
+		}
 	}
 }

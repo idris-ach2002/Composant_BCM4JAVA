@@ -68,7 +68,7 @@ public class CVMTimed extends AbstractCVM {
 		TestScenario scenario = testScenario();
 
 		// Broker
-		String uriBroker = AbstractComponent.createComponent(Broker.class.getCanonicalName(), new Object[] {});
+		String uriBroker = AbstractComponent.createComponent(Broker.class.getCanonicalName(), new Object[] {5, 10});
 		assert this.isDeployedComponent(uriBroker);
 		System.out.println("Broker passed");
 
@@ -238,10 +238,10 @@ public class CVMTimed extends AbstractCVM {
 						owner -> ((MeteoStation) owner).doPublishWind(10.0, 150.0, 13.0)),
 
 				new TestStep(CLOCK_URI, MO_COAST_URI, tOrange,
-						owner -> ((MeteoOffice) owner).doPublishAlert(MeteoAlertI.AlterType.FLOODING,
+						owner -> ((MeteoOffice) owner).doPublishAlert(MeteoAlertI.AlertType.FLOODING,
 								MeteoAlertI.Level.ORANGE, 45)),
 				new TestStep(CLOCK_URI, MO_NORTH_URI, tRed,
-						owner -> ((MeteoOffice) owner).doPublishAlert(MeteoAlertI.AlterType.STORM,
+						owner -> ((MeteoOffice) owner).doPublishAlert(MeteoAlertI.AlertType.STORM,
 								MeteoAlertI.Level.RED, 60)),
 
 				new TestStep(CLOCK_URI, MS_NORTH_URI, tWindAfterRed,

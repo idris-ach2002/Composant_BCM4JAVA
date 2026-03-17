@@ -1,103 +1,87 @@
 package fr.sorbonne_u.cps.pubsub.system.broker;
 
-import java.rmi.RemoteException;
 import java.util.ArrayList;
 
 import fr.sorbonne_u.components.connectors.AbstractConnector;
-import fr.sorbonne_u.cps.pubsub.exceptions.AlreadyExistingChannelException;
-import fr.sorbonne_u.cps.pubsub.exceptions.ChannelQuotaExceededException;
-import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
-import fr.sorbonne_u.cps.pubsub.exceptions.UnknownIdentifierException;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.PrivilegedClientCI;
 
-/** Connector implementing {@link PrivilegedClientCI}. */
 public class PrivilegedClientConnector extends AbstractConnector implements PrivilegedClientCI {
 	@Override
-	public boolean channelExists(String channel) {
-		try {
-			return ((PrivilegedClientCI) this.offering).channelExists(channel);
-		} catch (RemoteException e) {
-			throw new RuntimeException(e);
-		}
+	public boolean hasCreatedChannel(String receptionPortURI, String channel) throws Exception {
+		return ((PrivilegedClientCI) this.offering).hasCreatedChannel(receptionPortURI, channel);
 	}
 
 	@Override
-	public boolean channelQuotaReached(String receptionPortURI) throws UnknownIdentifierException {
-		try {
-			return ((PrivilegedClientCI) this.offering).channelQuotaReached(receptionPortURI);
-		} catch (UnknownIdentifierException e) {
-			throw new RuntimeException(e);
-		} catch (RemoteException e) {
-			throw new RuntimeException(e);
-
-		}
+	public boolean channelQuotaReached(String receptionPortURI) throws Exception {
+		return ((PrivilegedClientCI) this.offering).channelQuotaReached(receptionPortURI);
 	}
 
 	@Override
-	public void createChannel(String receptionPortURI, String channel)
-			throws UnknownIdentifierException, AlreadyExistingChannelException, ChannelQuotaExceededException {
-		try {
-			((PrivilegedClientCI) this.offering).createChannel(receptionPortURI, channel);
-		} catch (UnknownIdentifierException e) {
-			throw e;
-		} catch (ChannelQuotaExceededException e) {
-			throw e;
-		} catch (AlreadyExistingChannelException e) {
-			throw e;
-		} catch (RemoteException e) {
-			throw new RuntimeException(e);
-		}
+	public void createChannel(String receptionPortURI, String channel, String autorisedUsers) throws Exception {
+		((PrivilegedClientCI) this.offering).createChannel(receptionPortURI, channel, autorisedUsers);
 	}
 
 	@Override
-	public void destroyChannel(String receptionPortURI, String channel)
-			throws UnknownIdentifierException, UnknownChannelException {
-		try {
-			((PrivilegedClientCI) this.offering).destroyChannel(receptionPortURI, channel);
-		} catch (UnknownChannelException e) {
-			throw e;
-		} catch (UnknownIdentifierException e) {
-			throw e;
-		} catch (RemoteException e) {
-			throw new RuntimeException(e);
-		}
+	public boolean isAuthorisedUser(String channel, String uri) throws Exception {
+		return ((PrivilegedClientCI) this.offering).isAuthorisedUser(channel, uri);
 	}
 
 	@Override
-	public void destroyChannelNow(String receptionPortURI, String channel)
-			throws UnknownIdentifierException, UnknownChannelException {
-		try {
-			((PrivilegedClientCI) this.offering).destroyChannelNow(receptionPortURI, channel);
-		} catch (UnknownChannelException e) {
-			throw e;
-		} catch (UnknownIdentifierException e) {
-			throw e;
-		} catch (RemoteException e) {
-			throw new RuntimeException(e);
-		}
+	public void modifyAuthorisedUsers(String receptionPortURI, String channel, String autorisedUsers)
+	throws Exception {
+		((PrivilegedClientCI) this.offering).modifyAuthorisedUsers(receptionPortURI, channel, autorisedUsers);
 	}
 
 	@Override
-	public void publish(String receptionPortURI, String channel, MessageI message) throws UnknownChannelException {
-		try {
-			((PrivilegedClientCI) this.offering).publish(receptionPortURI, channel, message);
-		} catch (UnknownChannelException e) {
-			throw e;
-		} catch (RemoteException e) {
-			throw new RuntimeException(e);
-		}
+	public void removeAuthorisedUsers(String receptionPortURI, String channel, String regularExpression)
+	throws Exception {
+		((PrivilegedClientCI) this.offering).removeAuthorisedUsers(receptionPortURI, channel, regularExpression);
 	}
 
 	@Override
-	public void publish(String receptionPortURI, String channel, ArrayList<MessageI> messages)
-			throws UnknownChannelException {
-		try {
-			((PrivilegedClientCI) this.offering).publish(receptionPortURI, channel, messages);
-		} catch (UnknownChannelException e) {
-			throw e;
-		} catch (RemoteException e) {
-			throw new RuntimeException(e);
-		}
+	public void destroyChannel(String receptionPortURI, String channel) throws Exception {
+		((PrivilegedClientCI) this.offering).destroyChannel(receptionPortURI, channel);
+	}
+
+	@Override
+	public void destroyChannelNow(String receptionPortURI, String channel) throws Exception {
+		((PrivilegedClientCI) this.offering).destroyChannelNow(receptionPortURI, channel);
+	}
+
+	@Override
+	public void publish(String receptionPortURI, String channel, MessageI message) throws Exception {
+		((PrivilegedClientCI) this.offering).publish(receptionPortURI, channel, message);
+	}
+
+	@Override
+	public void publish(String receptionPortURI, String channel, ArrayList<MessageI> messages) throws Exception {
+		((PrivilegedClientCI) this.offering).publish(receptionPortURI, channel, messages);
+	}
+
+	@Override
+	public void asyncPublishAndNotify(
+			String receptionPortURI,
+			String channel,
+			MessageI message,
+			String notificationInbounhdPortURI) throws Exception {
+		((PrivilegedClientCI) this.offering).asyncPublishAndNotify(
+				receptionPortURI,
+				channel,
+				message,
+				notificationInbounhdPortURI);
+	}
+
+	@Override
+	public void asyncPublishAndNotify(
+			String receptionPortURI,
+			String channel,
+			ArrayList<MessageI> messages,
+			String notificationInbounhdPortURI) throws Exception {
+		((PrivilegedClientCI) this.offering).asyncPublishAndNotify(
+				receptionPortURI,
+				channel,
+				messages,
+				notificationInbounhdPortURI);
 	}
 }

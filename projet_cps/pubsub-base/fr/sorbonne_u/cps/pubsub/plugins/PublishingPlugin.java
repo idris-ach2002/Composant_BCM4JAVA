@@ -15,10 +15,6 @@ import fr.sorbonne_u.cps.pubsub.plugins.interfaces.ClientPublicationI;
 import fr.sorbonne_u.cps.pubsub.system.broker.PublishingConnector;
 import fr.sorbonne_u.cps.pubsub.system.ports.ClientOutboundPort;
 
-/**
- * Client-side plug-in encapsulating the outbound PublishingCI port towards the
- * broker.
- */
 public class PublishingPlugin extends AbstractPlugin implements ClientPublicationI {
 	private static final long serialVersionUID = 1L;
 
@@ -29,10 +25,6 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 	protected String receptionPortURI;
 	protected RegistrationCI registration;
 	protected boolean connected;
-
-	// -------------------------------------------------------------------------
-	// Configuration helpers (must be set before installPlugin)
-	// -------------------------------------------------------------------------
 
 	public void setBrokerPublishingInboundURI(String uri) {
 		this.brokerPublishingInboundURI = uri;
@@ -50,15 +42,10 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 		return this.pubOut;
 	}
 
-	// -------------------------------------------------------------------------
-	// Life cycle
-	// -------------------------------------------------------------------------
-
 	@Override
 	public void installOn(ComponentI owner) throws Exception {
 		super.installOn(owner);
 		this.addRequiredInterface(PublishingCI.class);
-
 		this.pubOutURI = AbstractPort.generatePortURI();
 		this.pubOut = new ClientOutboundPort(this.pubOutURI, owner);
 		this.pubOut.publishPort();
@@ -67,10 +54,11 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 	@Override
 	public void initialise() throws Exception {
 		if (this.brokerPublishingInboundURI == null || this.brokerPublishingInboundURI.isEmpty()) {
-			throw new IllegalStateException(
-					"brokerPublishingInboundURI must be set before installing PublicationPlugin");
+			throw new IllegalStateException("brokerPublishingInboundURI must be set before installing PublishingPlugin");
 		}
-		this.getOwner().doPortConnection(this.pubOut.getPortURI(), this.brokerPublishingInboundURI,
+		this.getOwner().doPortConnection(
+				this.pubOut.getPortURI(),
+				this.brokerPublishingInboundURI,
 				PublishingConnector.class.getCanonicalName());
 		this.connected = true;
 		super.initialise();
@@ -79,23 +67,19 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 	@Override
 	public void finalise() throws Exception {
 		try {
-			// Vérifie que le port existe et est connecté avant déconnexion
 			if (this.pubOut != null && this.pubOut.connected()) {
 				this.getOwner().doPortDisconnection(this.pubOut.getPortURI());
 			}
-		} catch (Exception ignore) {
-		}
+		} catch (Exception ignore) { }
 		super.finalise();
 	}
 
 	@Override
 	public void uninstall() throws Exception {
 		try {
-			// Déconnecte le port s'il est encore connecté avant de le dépublier
 			if (this.pubOut != null && this.pubOut.connected()) {
 				this.getOwner().doPortDisconnection(this.pubOut.getPortURI());
 			}
-
 			if (this.pubOut != null) {
 				this.pubOut.unpublishPort();
 				this.pubOut.destroyPort();
@@ -106,13 +90,9 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 		super.uninstall();
 	}
 
-	// -------------------------------------------------------------------------
-	// Helpers
-	// -------------------------------------------------------------------------
-
 	protected void ensureRegistered() throws UnknownClientException {
 		if (this.registration == null) {
-			throw new UnknownClientException("registration services not set in PublicationPlugin");
+			throw new UnknownClientException("registration services not set in PublishingPlugin");
 		}
 		try {
 			if (!this.registration.registered(this.receptionPortURI)) {
@@ -127,7 +107,7 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 
 	protected void ensureChannelExists(String channel) throws UnknownChannelException {
 		try {
-			if (!this.registration.channelExists(channel)) {
+			if (this.registration == null || !this.registration.channelExist(channel)) {
 				throw new UnknownChannelException(channel);
 			}
 		} catch (UnknownChannelException e) {
@@ -137,14 +117,10 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 		}
 	}
 
-	// -------------------------------------------------------------------------
-	// ClientPublicationI
-	// -------------------------------------------------------------------------
-
 	@Override
 	public boolean channelExist(String channel) {
 		try {
-			return this.registration != null && this.registration.channelExists(channel);
+			return this.registration != null && this.registration.channelExist(channel);
 		} catch (Exception e) {
 			return false;
 		}
@@ -152,18 +128,10 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 
 	@Override
 	public boolean channelAuthorised(String channel) throws UnknownClientException, UnknownChannelException {
-		ensureRegistered();
-		ensureChannelExists(channel);
-		return true;
-	}
-
-	@Override
-	public void publish(String channel, MessageI message)
-			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
-		ensureRegistered();
-		ensureChannelExists(channel);
+		this.ensureRegistered();
+		this.ensureChannelExists(channel);
 		try {
-			this.pubOut.publish(this.receptionPortURI, channel, message);
+			return this.registration.channelAuthorised(this.receptionPortURI, channel);
 		} catch (UnknownChannelException e) {
 			throw e;
 		} catch (Exception e) {
@@ -172,14 +140,58 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 	}
 
 	@Override
+	public void publish(String channel, MessageI message)
+	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
+		this.ensureRegistered();
+		this.ensureChannelExists(channel);
+		if (!this.channelAuthorised(channel)) {
+			throw new UnauthorisedClientException(this.receptionPortURI + " not authorised on " + channel);
+		}
+		try {
+			this.pubOut.publish(this.receptionPortURI, channel, message);
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	@Override
 	public void publish(String channel, ArrayList<MessageI> messages)
-			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
-		ensureRegistered();
-		ensureChannelExists(channel);
+	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
+		this.ensureRegistered();
+		this.ensureChannelExists(channel);
+		if (!this.channelAuthorised(channel)) {
+			throw new UnauthorisedClientException(this.receptionPortURI + " not authorised on " + channel);
+		}
 		try {
 			this.pubOut.publish(this.receptionPortURI, channel, messages);
-		} catch (UnknownChannelException e) {
-			throw e;
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	@Override
+	public void asyncPublishAndNotify(String channel, MessageI message) {
+		try {
+			this.ensureRegistered();
+			this.ensureChannelExists(channel);
+			if (!this.channelAuthorised(channel)) {
+				throw new UnauthorisedClientException(this.receptionPortURI + " not authorised on " + channel);
+			}
+			this.pubOut.asyncPublishAndNotify(this.receptionPortURI, channel, message, null);
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	@Override
+	public void asyncPublishAndNotify(String channel, ArrayList<MessageI> messages) {
+		try {
+			this.ensureRegistered();
+			this.ensureChannelExists(channel);
+			if (!this.channelAuthorised(channel)) {
+				throw new UnauthorisedClientException(this.receptionPortURI + " not authorised on " + channel);
+			}
+			this.pubOut.asyncPublishAndNotify(this.receptionPortURI, channel, messages, null);
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}

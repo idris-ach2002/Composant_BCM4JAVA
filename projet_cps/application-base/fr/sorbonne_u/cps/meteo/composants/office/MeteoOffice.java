@@ -25,8 +25,8 @@ import fr.sorbonne_u.utils.aclocks.ClocksServer;
  * sans créer de classe "Timed*".
  */
 public class MeteoOffice extends AbstractComponent {
-	public static final int NB_THREADS = 1;
-	public static final int NB_SCHEDULABLE_THREADS = 1;
+	public static final int NB_THREADS = 2;
+	public static final int NB_SCHEDULABLE_THREADS = 2;
 
 	private static final AtomicInteger compteur = new AtomicInteger(0);
 
@@ -119,7 +119,7 @@ public class MeteoOffice extends AbstractComponent {
 
 		Thread.sleep(2500);
 
-		doPublishAlert(MeteoAlertI.AlterType.STORM, MeteoAlertI.Level.ORANGE, 30);
+		doPublishAlert(MeteoAlertI.AlertType.STORM, MeteoAlertI.Level.ORANGE, 30);
 		Thread.sleep(1500);
 	}
 
@@ -149,7 +149,7 @@ public class MeteoOffice extends AbstractComponent {
 		}
 	}
 
-	public void doPublishAlert(MeteoAlertI.AlterType type, MeteoAlertI.Level level, long durationMinutes) {
+	public void doPublishAlert(MeteoAlertI.AlertType type, MeteoAlertI.Level level, long durationMinutes) {
 		try {
 			RegionI dummyRegion = new RegionI() {
 				private static final long serialVersionUID = 1L;
