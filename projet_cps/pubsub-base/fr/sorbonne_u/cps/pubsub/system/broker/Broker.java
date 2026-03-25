@@ -1,10 +1,12 @@
 package fr.sorbonne_u.cps.pubsub.system.broker;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.regex.Pattern;
 
@@ -12,6 +14,9 @@ import fr.sorbonne_u.components.AbstractComponent;
 import fr.sorbonne_u.components.AbstractPort;
 import fr.sorbonne_u.components.annotations.OfferedInterfaces;
 import fr.sorbonne_u.components.annotations.RequiredInterfaces;
+import fr.sorbonne_u.components.exceptions.ComponentStartException;
+import fr.sorbonne_u.components.tasks_management.connection.AbnormalTerminationNotificationOutboundPort;
+import fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI;
 import fr.sorbonne_u.cps.pubsub.exceptions.AlreadyExistingChannelException;
 import fr.sorbonne_u.cps.pubsub.exceptions.AlreadyRegisteredException;
 import fr.sorbonne_u.cps.pubsub.exceptions.ChannelQuotaExceededException;
@@ -28,18 +33,15 @@ import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
 
 @OfferedInterfaces(offered = { RegistrationCI.class, PublishingCI.class, PrivilegedClientCI.class })
-@RequiredInterfaces(required = { ReceivingCI.class })
+@RequiredInterfaces(required = { ReceivingCI.class, AbnormalTerminationNotificationCI.class })
 public class Broker extends AbstractComponent {
 	public static final int NB_DEFAULT_CHANNELS = 5;
 	public static final String BROKER_REG_URI = "broker_registration_inbound_port_uri";
 	public static final String BROKER_PUB_URI = "broker_publishing_inbound_port_uri";
 	public static final String BROKER_PRIV_URI = "broker_privileged_inbound_port_uri";
 
-	/** Pool receiving asynchronous publish requests from clients. */
 	public static final String POOL_PUBLISH_URI = "publishing_pool";
-	/** Pool applying message filters. */
 	public static final String POOL_FILTER_URI = "filters_pool";
-	/** Pool delivering messages to subscribers. */
 	public static final String POOL_RECEIVE_URI = "receiving_pool";
 
 	protected static final int DEFAULT_STANDARD_QUOTA = 5;
@@ -48,17 +50,9 @@ public class Broker extends AbstractComponent {
 	protected static final int DEFAULT_FILTER_THREADS = 4;
 	protected static final int DEFAULT_RECEIVE_THREADS = 6;
 
-	public static String publishingPortURI() {
-		return BROKER_PUB_URI;
-	}
-
-	public static String registrationPortURI() {
-		return BROKER_REG_URI;
-	}
-
-	public static String privilegedPortURI() {
-		return BROKER_PRIV_URI;
-	}
+	public static String publishingPortURI() { return BROKER_PUB_URI; }
+	public static String registrationPortURI() { return BROKER_REG_URI; }
+	public static String privilegedPortURI() { return BROKER_PRIV_URI; }
 
 	protected static final class PublishEnvelope {
 		final String publisherReceptionPortURI;
@@ -66,10 +60,7 @@ public class Broker extends AbstractComponent {
 		final MessageI message;
 		final String abnormalNotificationInboundPortURI;
 
-		PublishEnvelope(
-				String publisherReceptionPortURI,
-				String channel,
-				MessageI message,
+		PublishEnvelope(String publisherReceptionPortURI, String channel, MessageI message,
 				String abnormalNotificationInboundPortURI) {
 			this.publisherReceptionPortURI = publisherReceptionPortURI;
 			this.channel = channel;
@@ -81,18 +72,28 @@ public class Broker extends AbstractComponent {
 	protected static final class DeliveryEnvelope {
 		final String channel;
 		final MessageI message;
-		final ArrayList<BrokerOutBoundPort> recipients;
+		final BrokerOutBoundPort recipient;
+		final boolean completionMarker;
 
-		DeliveryEnvelope(String channel, MessageI message, ArrayList<BrokerOutBoundPort> recipients) {
+		DeliveryEnvelope(String channel, MessageI message, BrokerOutBoundPort recipient, boolean completionMarker) {
 			this.channel = channel;
 			this.message = message;
-			this.recipients = recipients;
+			this.recipient = recipient;
+			this.completionMarker = completionMarker;
+		}
+
+		static DeliveryEnvelope delivery(String channel, MessageI message, BrokerOutBoundPort recipient) {
+			return new DeliveryEnvelope(channel, message, recipient, false);
+		}
+
+		static DeliveryEnvelope completion(String channel) {
+			return new DeliveryEnvelope(channel, null, null, true);
 		}
 	}
 
 	protected static final class ClientInfo {
 		final String clientReceivingInboundURI;
-		RegistrationClass rc;
+		volatile RegistrationClass rc;
 		final BrokerOutBoundPort toClient;
 
 		ClientInfo(String clientReceivingInboundURI, RegistrationClass rc, BrokerOutBoundPort toClient) {
@@ -115,26 +116,27 @@ public class Broker extends AbstractComponent {
 	protected static final class Channel {
 		final String name;
 		final String creatorReceptionPortURI;
-		final HashMap<String, SubscriptionInfo> subscriptions;
-		String authorisedUsersRegularExpression;
-		Pattern authorisedUsersPattern;
-		boolean acceptingPublications;
-		boolean destroyWhenEmpty;
-		int pendingMessages;
+		final ConcurrentHashMap<String, SubscriptionInfo> subscriptions;
+		final ReentrantReadWriteLock adminLock;
+		final AtomicInteger pendingMessages;
+		volatile String authorisedUsersRegularExpression;
+		volatile Pattern authorisedUsersPattern;
+		volatile boolean acceptingPublications;
+		volatile boolean destroyWhenEmpty;
 
 		Channel(String name, String creatorReceptionPortURI, String authorisedUsersRegularExpression) {
 			this.name = name;
 			this.creatorReceptionPortURI = creatorReceptionPortURI;
-			this.subscriptions = new HashMap<String, SubscriptionInfo>();
+			this.subscriptions = new ConcurrentHashMap<String, SubscriptionInfo>();
+			this.adminLock = new ReentrantReadWriteLock(true);
+			this.pendingMessages = new AtomicInteger(0);
 			this.acceptingPublications = true;
 			this.destroyWhenEmpty = false;
-			this.pendingMessages = 0;
 			this.setAuthorisedUsers(authorisedUsersRegularExpression);
 		}
 
 		void setAuthorisedUsers(String regex) {
-			this.authorisedUsersRegularExpression =
-					(regex == null || regex.isEmpty()) ? ".*" : regex;
+			this.authorisedUsersRegularExpression = (regex == null || regex.isEmpty()) ? ".*" : regex;
 			this.authorisedUsersPattern = Pattern.compile(this.authorisedUsersRegularExpression);
 		}
 
@@ -148,11 +150,14 @@ public class Broker extends AbstractComponent {
 
 	protected final int standardChannelQuota;
 	protected final int premiumChannelQuota;
+	protected final int publishWorkerCount;
+	protected final int filterWorkerCount;
+	protected final int receiveWorkerCount;
 
-	protected final ReentrantReadWriteLock stateLock;
-	protected final HashMap<String, ClientInfo> registeredClients;
-	protected final HashMap<String, Channel> channels;
-	protected final HashMap<String, Integer> createdChannelCounts;
+	protected final ReentrantLock lifecycleLock;
+	protected final ConcurrentHashMap<String, ClientInfo> registeredClients;
+	protected final ConcurrentHashMap<String, Channel> channels;
+	protected final ConcurrentHashMap<String, AtomicInteger> createdChannelCounts;
 
 	protected final BlockingQueue<PublishEnvelope> receptionQueue;
 	protected final BlockingQueue<PublishEnvelope> filteringQueue;
@@ -161,44 +166,37 @@ public class Broker extends AbstractComponent {
 	protected final int publishExecutorIndex;
 	protected final int filterExecutorIndex;
 	protected final int receiveExecutorIndex;
+	protected volatile boolean running;
 
 	protected final BrokerInBoundPort registrationIn;
 	protected final BrokerPublishingInboundPort publishingIn;
 	protected final BrokerPrivilegedInboundPort privilegedIn;
+	protected final AbnormalTerminationNotificationOutboundPort notificationPort;
 
 	protected Broker() throws Exception {
-		this(
-				DEFAULT_STANDARD_QUOTA,
-				DEFAULT_PREMIUM_QUOTA,
-				DEFAULT_PUBLISH_THREADS,
-				DEFAULT_FILTER_THREADS,
+		this(DEFAULT_STANDARD_QUOTA, DEFAULT_PREMIUM_QUOTA, DEFAULT_PUBLISH_THREADS, DEFAULT_FILTER_THREADS,
 				DEFAULT_RECEIVE_THREADS);
 	}
 
 	protected Broker(int stdChannelQuota, int premiumChannelQuota) throws Exception {
-		this(
-				stdChannelQuota,
-				premiumChannelQuota,
-				DEFAULT_PUBLISH_THREADS,
-				DEFAULT_FILTER_THREADS,
+		this(stdChannelQuota, premiumChannelQuota, DEFAULT_PUBLISH_THREADS, DEFAULT_FILTER_THREADS,
 				DEFAULT_RECEIVE_THREADS);
 	}
 
-	protected Broker(
-			int stdChannelQuota,
-			int premiumChannelQuota,
-			int publishThreads,
-			int filterThreads,
+	protected Broker(int stdChannelQuota, int premiumChannelQuota, int publishThreads, int filterThreads,
 			int receiveThreads) throws Exception {
 		super(1, 0);
 
 		this.standardChannelQuota = stdChannelQuota;
 		this.premiumChannelQuota = premiumChannelQuota;
+		this.publishWorkerCount = publishThreads;
+		this.filterWorkerCount = filterThreads;
+		this.receiveWorkerCount = receiveThreads;
 
-		this.stateLock = new ReentrantReadWriteLock(true);
-		this.registeredClients = new HashMap<String, ClientInfo>();
-		this.channels = new HashMap<String, Channel>();
-		this.createdChannelCounts = new HashMap<String, Integer>();
+		this.lifecycleLock = new ReentrantLock(true);
+		this.registeredClients = new ConcurrentHashMap<String, ClientInfo>();
+		this.channels = new ConcurrentHashMap<String, Channel>();
+		this.createdChannelCounts = new ConcurrentHashMap<String, AtomicInteger>();
 
 		this.receptionQueue = new LinkedBlockingQueue<PublishEnvelope>();
 		this.filteringQueue = new LinkedBlockingQueue<PublishEnvelope>();
@@ -216,55 +214,85 @@ public class Broker extends AbstractComponent {
 			this.channels.put(name, new Channel(name, null, ".*"));
 		}
 
+		this.notificationPort = new AbnormalTerminationNotificationOutboundPort(this);
+		this.notificationPort.publishPort();
+
 		this.registrationIn = new BrokerInBoundPort(BROKER_REG_URI, this);
 		this.registrationIn.publishPort();
 
-		this.publishingIn = new BrokerPublishingInboundPort(BROKER_PUB_URI, this.publishExecutorIndex, this);
+		this.publishingIn = new BrokerPublishingInboundPort(
+				BROKER_PUB_URI, this.publishExecutorIndex, this, this.notificationPort);
 		this.publishingIn.publishPort();
 
-		this.privilegedIn = new BrokerPrivilegedInboundPort(BROKER_PRIV_URI, this.publishExecutorIndex, this);
+		this.privilegedIn = new BrokerPrivilegedInboundPort(
+				BROKER_PRIV_URI, this.publishExecutorIndex, this, this.notificationPort);
 		this.privilegedIn.publishPort();
 
 		this.getTracer().setTitle(this.getClass().getSimpleName());
 		this.getTracer().setRelativePosition(1, 0);
 		this.toggleTracing();
-		this.traceMessage(
-				"Broker started. Reg=" + BROKER_REG_URI
-				+ " Pub=" + BROKER_PUB_URI
-				+ " Priv=" + BROKER_PRIV_URI + "\n");
+		this.traceMessage("Broker started. Reg=" + BROKER_REG_URI + " Pub=" + BROKER_PUB_URI + " (Priv="
+				+ BROKER_PRIV_URI + ")");
 	}
 
-	// -------------------------------------------------------------------------
-	// Registration services (synchronous)
-	// -------------------------------------------------------------------------
+	@Override
+	public synchronized void start() throws ComponentStartException {
+		super.start();
+		this.running = true;
+		try {
+			for (int i = 0; i < this.publishWorkerCount; i++) {
+				this.runTask(this.publishExecutorIndex, o -> ((Broker) o).receptionWorkerLoop());
+			}
+			for (int i = 0; i < this.filterWorkerCount; i++) {
+				this.runTask(this.filterExecutorIndex, o -> ((Broker) o).filteringWorkerLoop());
+			}
+			for (int i = 0; i < this.receiveWorkerCount; i++) {
+				this.runTask(this.receiveExecutorIndex, o -> ((Broker) o).deliveryWorkerLoop());
+			}
+		} catch (Exception e) {
+			throw new ComponentStartException(e);
+		}
+	}
+
+	protected int quotaFor(RegistrationClass rc) {
+		switch (rc) {
+		case STANDARD:
+			return this.standardChannelQuota;
+		case PREMIUM:
+			return this.premiumChannelQuota;
+		default:
+			return 0;
+		}
+	}
+
+	protected AtomicInteger counterFor(String receptionPortURI) {
+		AtomicInteger created = this.createdChannelCounts.get(receptionPortURI);
+		if (created == null) {
+			AtomicInteger fresh = new AtomicInteger(0);
+			AtomicInteger previous = this.createdChannelCounts.putIfAbsent(receptionPortURI, fresh);
+			created = previous == null ? fresh : previous;
+		}
+		return created;
+	}
 
 	public boolean registered(String receptionPortURI) {
-		this.stateLock.readLock().lock();
-		try {
-			return this.registeredClients.containsKey(receptionPortURI);
-		} finally {
-			this.stateLock.readLock().unlock();
-		}
+		return this.registeredClients.containsKey(receptionPortURI);
 	}
 
-	public synchronized boolean registered(String receptionPortURI, RegistrationClass rc) throws UnknownIdentifierException {
-		try {
-			ClientInfo ci = this.registeredClients.get(receptionPortURI);
-			if (ci == null) {
-				throw new UnknownIdentifierException(receptionPortURI);
-			}
-			return ci.rc == rc;
-		}catch(Exception e) {
-			throw new RuntimeException(e.getMessage(), e);
+	public boolean registered(String receptionPortURI, RegistrationClass rc) throws UnknownIdentifierException {
+		ClientInfo ci = this.registeredClients.get(receptionPortURI);
+		if (ci == null) {
+			throw new UnknownIdentifierException(receptionPortURI);
 		}
+		return ci.rc == rc;
 	}
 
-	public synchronized String register(String receptionPortURI, RegistrationClass rc)
-	throws AlreadyRegisteredException {
+	public String register(String receptionPortURI, RegistrationClass rc) throws AlreadyRegisteredException {
 		if (receptionPortURI == null || receptionPortURI.isEmpty()) {
 			throw new IllegalArgumentException("receptionPortURI must not be null or empty");
 		}
 
+		this.lifecycleLock.lock();
 		try {
 			if (this.registeredClients.containsKey(receptionPortURI)) {
 				throw new AlreadyRegisteredException(receptionPortURI);
@@ -272,23 +300,25 @@ public class Broker extends AbstractComponent {
 
 			BrokerOutBoundPort out = new BrokerOutBoundPort(AbstractPort.generatePortURI(), this);
 			out.publishPort();
-			this.doPortConnection(
-					out.getPortURI(),
-					receptionPortURI,
-					ReceivingConnector.class.getCanonicalName());
+			this.doPortConnection(out.getPortURI(), receptionPortURI, ReceivingConnector.class.getCanonicalName());
 
 			this.registeredClients.put(receptionPortURI, new ClientInfo(receptionPortURI, rc, out));
-			this.traceMessage("Registered: " + receptionPortURI + " (" + rc + ")\n");
+			this.counterFor(receptionPortURI);
+			this.traceMessage("Registered: " + receptionPortURI + " (" + rc + ")");
 			return rc == RegistrationClass.FREE ? BROKER_PUB_URI : BROKER_PRIV_URI;
 		} catch (AlreadyRegisteredException e) {
 			throw e;
 		} catch (Exception e) {
 			throw new RuntimeException(e);
+		} finally {
+			this.lifecycleLock.unlock();
 		}
 	}
 
-	public synchronized String modifyServiceClass(String receptionPortURI, RegistrationClass rc)
-	throws UnknownIdentifierException, AlreadyRegisteredException {
+	public String modifyServiceClass(String receptionPortURI, RegistrationClass rc)
+			throws UnknownIdentifierException, AlreadyRegisteredException {
+		this.lifecycleLock.lock();
+		try {
 			ClientInfo ci = this.registeredClients.get(receptionPortURI);
 			if (ci == null) {
 				throw new UnknownIdentifierException(receptionPortURI);
@@ -298,10 +328,13 @@ public class Broker extends AbstractComponent {
 			}
 			ci.rc = rc;
 			return rc == RegistrationClass.FREE ? BROKER_PUB_URI : BROKER_PRIV_URI;
+		} finally {
+			this.lifecycleLock.unlock();
+		}
 	}
 
 	public void unregister(String receptionPortURI) throws UnknownIdentifierException {
-		this.stateLock.writeLock().lock();
+		this.lifecycleLock.lock();
 		try {
 			ClientInfo ci = this.registeredClients.remove(receptionPortURI);
 			if (ci == null) {
@@ -312,15 +345,11 @@ public class Broker extends AbstractComponent {
 				c.subscriptions.remove(receptionPortURI);
 			}
 
-			ArrayList<String> createdChannels = new ArrayList<String>();
-			for (Map.Entry<String, Channel> e : this.channels.entrySet()) {
-				Channel c = e.getValue();
+			for (Channel c : this.channels.values()) {
 				if (receptionPortURI.equals(c.creatorReceptionPortURI)) {
-					createdChannels.add(e.getKey());
+					this.forceDestroyChannelLocally(c.name);
+					this.purgeQueuesForChannel(c.name);
 				}
-			}
-			for (String channel : createdChannels) {
-				this.forceDestroyChannelLocally(channel);
 			}
 			this.createdChannelCounts.remove(receptionPortURI);
 
@@ -334,65 +363,50 @@ public class Broker extends AbstractComponent {
 				ci.toClient.destroyPort();
 			} catch (Exception ignore) { }
 		} finally {
-			this.stateLock.writeLock().unlock();
+			this.lifecycleLock.unlock();
 		}
 	}
 
 	public boolean channelExist(String channel) {
-		this.stateLock.readLock().lock();
-		try {
-			return this.channels.containsKey(channel);
-		} finally {
-			this.stateLock.readLock().unlock();
-		}
+		return this.channels.containsKey(channel);
 	}
 
 	public boolean channelAuthorised(String receptionPortURI, String channel)
-	throws UnknownIdentifierException, UnknownChannelException {
-		this.stateLock.readLock().lock();
-		try {
-			if (!this.registeredClients.containsKey(receptionPortURI)) {
-				throw new UnknownIdentifierException(receptionPortURI);
-			}
-			Channel c = this.channels.get(channel);
-			if (c == null) {
-				throw new UnknownChannelException(channel);
-			}
-			return c.isAuthorised(receptionPortURI);
-		} finally {
-			this.stateLock.readLock().unlock();
+			throws UnknownIdentifierException, UnknownChannelException {
+		if (!this.registeredClients.containsKey(receptionPortURI)) {
+			throw new UnknownIdentifierException(receptionPortURI);
 		}
+		Channel c = this.channels.get(channel);
+		if (c == null) {
+			throw new UnknownChannelException(channel);
+		}
+		return c.isAuthorised(receptionPortURI);
 	}
 
 	public boolean subscribed(String receptionPortURI, String channel)
-	throws UnknownIdentifierException, UnknownChannelException {
-		this.stateLock.readLock().lock();
-		try {
-			if (!this.registeredClients.containsKey(receptionPortURI)) {
-				throw new UnknownIdentifierException(receptionPortURI);
-			}
-			Channel c = this.channels.get(channel);
-			if (c == null) {
-				throw new UnknownChannelException(channel);
-			}
-			return c.subscriptions.containsKey(receptionPortURI);
-		} finally {
-			this.stateLock.readLock().unlock();
+			throws UnknownIdentifierException, UnknownChannelException {
+		if (!this.registeredClients.containsKey(receptionPortURI)) {
+			throw new UnknownIdentifierException(receptionPortURI);
 		}
+		Channel c = this.channels.get(channel);
+		if (c == null) {
+			throw new UnknownChannelException(channel);
+		}
+		return c.subscriptions.containsKey(receptionPortURI);
 	}
 
 	public void subscribe(String receptionPortURI, String channel, MessageFilterI filter)
-	throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
-		this.stateLock.writeLock().lock();
+			throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
+		ClientInfo ci = this.registeredClients.get(receptionPortURI);
+		if (ci == null) {
+			throw new UnknownIdentifierException(receptionPortURI);
+		}
+		Channel c = this.channels.get(channel);
+		if (c == null) {
+			throw new UnknownChannelException(channel);
+		}
+		c.adminLock.writeLock().lock();
 		try {
-			ClientInfo ci = this.registeredClients.get(receptionPortURI);
-			if (ci == null) {
-				throw new UnknownIdentifierException(receptionPortURI);
-			}
-			Channel c = this.channels.get(channel);
-			if (c == null) {
-				throw new UnknownChannelException(channel);
-			}
 			if (!c.acceptingPublications) {
 				throw new UnknownChannelException(channel);
 			}
@@ -401,22 +415,21 @@ public class Broker extends AbstractComponent {
 			}
 			c.subscriptions.put(receptionPortURI, new SubscriptionInfo(ci, filter));
 		} finally {
-			this.stateLock.writeLock().unlock();
+			c.adminLock.writeLock().unlock();
 		}
 	}
 
-	public void unsubscribe(String receptionPortURI, String channel)
-	throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException,
-			   NotSubscribedChannelException {
-		this.stateLock.writeLock().lock();
+	public void unsubscribe(String receptionPortURI, String channel) throws UnknownIdentifierException,
+			UnknownChannelException, UnauthorisedClientException, NotSubscribedChannelException {
+		if (!this.registeredClients.containsKey(receptionPortURI)) {
+			throw new UnknownIdentifierException(receptionPortURI);
+		}
+		Channel c = this.channels.get(channel);
+		if (c == null) {
+			throw new UnknownChannelException(channel);
+		}
+		c.adminLock.writeLock().lock();
 		try {
-			if (!this.registeredClients.containsKey(receptionPortURI)) {
-				throw new UnknownIdentifierException(receptionPortURI);
-			}
-			Channel c = this.channels.get(channel);
-			if (c == null) {
-				throw new UnknownChannelException(channel);
-			}
 			if (!c.isAuthorised(receptionPortURI)) {
 				throw new UnauthorisedClientException(receptionPortURI + " not authorised on " + channel);
 			}
@@ -424,22 +437,22 @@ public class Broker extends AbstractComponent {
 				throw new NotSubscribedChannelException(channel);
 			}
 		} finally {
-			this.stateLock.writeLock().unlock();
+			c.adminLock.writeLock().unlock();
 		}
 	}
 
 	public boolean modifyFilter(String receptionPortURI, String channel, MessageFilterI filter)
-	throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException,
-			   NotSubscribedChannelException {
-		this.stateLock.writeLock().lock();
+			throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException,
+			NotSubscribedChannelException {
+		if (!this.registeredClients.containsKey(receptionPortURI)) {
+			throw new UnknownIdentifierException(receptionPortURI);
+		}
+		Channel c = this.channels.get(channel);
+		if (c == null) {
+			throw new UnknownChannelException(channel);
+		}
+		c.adminLock.writeLock().lock();
 		try {
-			if (!this.registeredClients.containsKey(receptionPortURI)) {
-				throw new UnknownIdentifierException(receptionPortURI);
-			}
-			Channel c = this.channels.get(channel);
-			if (c == null) {
-				throw new UnknownChannelException(channel);
-			}
 			if (!c.isAuthorised(receptionPortURI)) {
 				throw new UnauthorisedClientException(receptionPortURI + " not authorised on " + channel);
 			}
@@ -451,164 +464,147 @@ public class Broker extends AbstractComponent {
 			si.filter = filter;
 			return changed;
 		} finally {
-			this.stateLock.writeLock().unlock();
-		}
-	}
-
-	// -------------------------------------------------------------------------
-	// Privileged services (synchronous)
-	// -------------------------------------------------------------------------
-
-	protected int quotaFor(RegistrationClass rc) {
-		switch (rc) {
-		case STANDARD:
-			return this.standardChannelQuota;
-		case PREMIUM:
-			return this.premiumChannelQuota;
-		default:
-			return 0;
+			c.adminLock.writeLock().unlock();
 		}
 	}
 
 	public boolean hasCreatedChannel(String receptionPortURI, String channel)
-	throws UnknownIdentifierException, UnknownChannelException {
-		this.stateLock.readLock().lock();
-		try {
-			if (!this.registeredClients.containsKey(receptionPortURI)) {
-				throw new UnknownIdentifierException(receptionPortURI);
-			}
-			Channel c = this.channels.get(channel);
-			if (c == null) {
-				throw new UnknownChannelException(channel);
-			}
-			return receptionPortURI.equals(c.creatorReceptionPortURI);
-		} finally {
-			this.stateLock.readLock().unlock();
+			throws UnknownIdentifierException, UnknownChannelException {
+		if (!this.registeredClients.containsKey(receptionPortURI)) {
+			throw new UnknownIdentifierException(receptionPortURI);
 		}
+		Channel c = this.channels.get(channel);
+		if (c == null) {
+			throw new UnknownChannelException(channel);
+		}
+		return receptionPortURI.equals(c.creatorReceptionPortURI);
 	}
 
 	public boolean channelQuotaReached(String receptionPortURI) throws UnknownIdentifierException {
-		this.stateLock.readLock().lock();
-		try {
-			ClientInfo ci = this.registeredClients.get(receptionPortURI);
-			if (ci == null) {
-				throw new UnknownIdentifierException(receptionPortURI);
-			}
-			int quota = this.quotaFor(ci.rc);
-			if (quota <= 0) {
-				return true;
-			}
-			int current = this.createdChannelCounts.containsKey(receptionPortURI)
-					? this.createdChannelCounts.get(receptionPortURI) : 0;
-			return current >= quota;
-		} finally {
-			this.stateLock.readLock().unlock();
+		ClientInfo ci = this.registeredClients.get(receptionPortURI);
+		if (ci == null) {
+			throw new UnknownIdentifierException(receptionPortURI);
 		}
+		int quota = this.quotaFor(ci.rc);
+		if (quota <= 0) {
+			return true;
+		}
+		return this.counterFor(receptionPortURI).get() >= quota;
 	}
 
 	public void createChannel(String receptionPortURI, String channel, String authorisedUsers)
-	throws UnknownIdentifierException, AlreadyExistingChannelException,
-			   ChannelQuotaExceededException {
-		this.stateLock.writeLock().lock();
+			throws UnknownIdentifierException, AlreadyExistingChannelException, ChannelQuotaExceededException {
+		ClientInfo ci = this.registeredClients.get(receptionPortURI);
+		if (ci == null) {
+			throw new UnknownIdentifierException(receptionPortURI);
+		}
+		if (ci.rc == RegistrationClass.FREE) {
+			throw new UnknownIdentifierException("FREE clients cannot create channels: " + receptionPortURI);
+		}
+
+		this.lifecycleLock.lock();
 		try {
-			ClientInfo ci = this.registeredClients.get(receptionPortURI);
-			if (ci == null) {
-				throw new UnknownIdentifierException(receptionPortURI);
-			}
-			if (ci.rc == RegistrationClass.FREE) {
-				throw new UnknownIdentifierException("FREE clients cannot create channels: " + receptionPortURI);
-			}
 			if (this.channels.containsKey(channel)) {
 				throw new AlreadyExistingChannelException(channel);
 			}
+			AtomicInteger created = this.counterFor(receptionPortURI);
 			int quota = this.quotaFor(ci.rc);
-			int current = this.createdChannelCounts.containsKey(receptionPortURI)
-					? this.createdChannelCounts.get(receptionPortURI) : 0;
-			if (quota > 0 && current >= quota) {
+			if (quota > 0 && created.get() >= quota) {
 				throw new ChannelQuotaExceededException(
 						"quota exceeded for " + receptionPortURI + " (" + ci.rc + "): "
-						+ current + "/" + quota);
+						+ created.get() + "/" + quota);
 			}
-			this.channels.put(channel, new Channel(channel, receptionPortURI, authorisedUsers));
-			this.createdChannelCounts.put(receptionPortURI, current + 1);
+			Channel fresh = new Channel(channel, receptionPortURI, authorisedUsers);
+			Channel previous = this.channels.putIfAbsent(channel, fresh);
+			if (previous != null) {
+				throw new AlreadyExistingChannelException(channel);
+			}
+			created.incrementAndGet();
 		} finally {
-			this.stateLock.writeLock().unlock();
+			this.lifecycleLock.unlock();
 		}
 	}
 
-	public boolean isAuthorisedUser(String channel, String uri)
-	throws UnknownChannelException {
-		this.stateLock.readLock().lock();
-		try {
-			Channel c = this.channels.get(channel);
-			if (c == null) {
-				throw new UnknownChannelException(channel);
-			}
-			return c.isAuthorised(uri);
-		} finally {
-			this.stateLock.readLock().unlock();
+	public boolean isAuthorisedUser(String channel, String uri) throws UnknownChannelException {
+		Channel c = this.channels.get(channel);
+		if (c == null) {
+			throw new UnknownChannelException(channel);
 		}
+		return c.isAuthorised(uri);
 	}
 
 	public void modifyAuthorisedUsers(String receptionPortURI, String channel, String authorisedUsers)
-	throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
-		this.stateLock.writeLock().lock();
+			throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
+		if (!this.registeredClients.containsKey(receptionPortURI)) {
+			throw new UnknownIdentifierException(receptionPortURI);
+		}
+		Channel c = this.channels.get(channel);
+		if (c == null) {
+			throw new UnknownChannelException(channel);
+		}
+		c.adminLock.writeLock().lock();
 		try {
-			if (!this.registeredClients.containsKey(receptionPortURI)) {
-				throw new UnknownIdentifierException(receptionPortURI);
-			}
-			Channel c = this.channels.get(channel);
-			if (c == null) {
-				throw new UnknownChannelException(channel);
-			}
 			if (c.creatorReceptionPortURI == null || !receptionPortURI.equals(c.creatorReceptionPortURI)) {
 				throw new UnauthorisedClientException(receptionPortURI + " is not creator of " + channel);
 			}
 			c.setAuthorisedUsers(authorisedUsers);
 		} finally {
-			this.stateLock.writeLock().unlock();
+			c.adminLock.writeLock().unlock();
 		}
 	}
 
-	public void removeAuthorisedUsers(String receptionPortURI, String channel, String regularExpression)
-	throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
-		this.modifyAuthorisedUsers(receptionPortURI, channel, regularExpression);
-	}
-
 	public void destroyChannel(String receptionPortURI, String channel)
-	throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
-		this.stateLock.writeLock().lock();
+			throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
+		Channel c = this.channels.get(channel);
+		if (c == null) {
+			throw new UnknownChannelException(channel);
+		}
+		c.adminLock.writeLock().lock();
 		try {
-			this.markChannelClosingUnderWriteLock(receptionPortURI, channel);
+			this.checkChannelCreatorUnderLock(receptionPortURI, c);
+			c.acceptingPublications = false;
+			c.destroyWhenEmpty = true;
 		} finally {
-			this.stateLock.writeLock().unlock();
+			c.adminLock.writeLock().unlock();
 		}
 		this.cleanupIfDrained(channel);
 	}
 
 	public void destroyChannelNow(String receptionPortURI, String channel)
-	throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
-		this.stateLock.writeLock().lock();
-		try {
-			this.checkChannelCreatorUnderWriteLock(receptionPortURI, channel);
-			this.forceDestroyChannelLocally(channel);
-		} finally {
-			this.stateLock.writeLock().unlock();
+			throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
+		Channel c = this.channels.get(channel);
+		if (c == null) {
+			throw new UnknownChannelException(channel);
 		}
+		c.adminLock.writeLock().lock();
+		try {
+			this.checkChannelCreatorUnderLock(receptionPortURI, c);
+			c.acceptingPublications = false;
+			c.destroyWhenEmpty = true;
+		} finally {
+			c.adminLock.writeLock().unlock();
+		}
+		this.forceDestroyChannelLocally(channel);
 		this.purgeQueuesForChannel(channel);
 	}
 
-	// -------------------------------------------------------------------------
-	// Publishing services (asynchronous pipeline)
-	// -------------------------------------------------------------------------
+	protected void checkChannelCreatorUnderLock(String receptionPortURI, Channel c)
+			throws UnknownIdentifierException, UnauthorisedClientException {
+		if (!this.registeredClients.containsKey(receptionPortURI)) {
+			throw new UnknownIdentifierException(receptionPortURI);
+		}
+		if (c.creatorReceptionPortURI == null || !receptionPortURI.equals(c.creatorReceptionPortURI)) {
+			throw new UnauthorisedClientException(receptionPortURI + " is not creator of " + c.name);
+		}
+	}
 
 	public void publish(String publisherReceptionPortURI, String channel, MessageI message)
-	throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
+			throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
 		this.enqueuePublication(publisherReceptionPortURI, channel, message, null);
 	}
 
 	public void publish(String publisherReceptionPortURI, String channel, ArrayList<MessageI> messages)
-	throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
+			throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
 		if (messages == null || messages.isEmpty()) {
 			return;
 		}
@@ -617,214 +613,152 @@ public class Broker extends AbstractComponent {
 		}
 	}
 
-	public void asyncPublishAndNotify(
-			String publisherReceptionPortURI,
-			String channel,
-			MessageI message,
+	public void asyncPublishAndNotify(String publisherReceptionPortURI, String channel, MessageI message,
 			String abnormalNotificationInboundPortURI)
-	throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
-		this.enqueuePublication(
-				publisherReceptionPortURI,
-				channel,
-				message,
-				abnormalNotificationInboundPortURI);
+			throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
+		this.enqueuePublication(publisherReceptionPortURI, channel, message, abnormalNotificationInboundPortURI);
 	}
 
-	public void asyncPublishAndNotify(
-			String publisherReceptionPortURI,
-			String channel,
-			ArrayList<MessageI> messages,
+	public void asyncPublishAndNotify(String publisherReceptionPortURI, String channel, ArrayList<MessageI> messages,
 			String abnormalNotificationInboundPortURI)
-	throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
+			throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
 		if (messages == null || messages.isEmpty()) {
 			return;
 		}
 		for (MessageI m : messages) {
-			this.enqueuePublication(
-					publisherReceptionPortURI,
-					channel,
-					m,
-					abnormalNotificationInboundPortURI);
+			this.enqueuePublication(publisherReceptionPortURI, channel, m, abnormalNotificationInboundPortURI);
 		}
 	}
 
-	protected void enqueuePublication(
-			String publisherReceptionPortURI,
-			String channel,
-			MessageI message,
+	protected void enqueuePublication(String publisherReceptionPortURI, String channel, MessageI message,
 			String abnormalNotificationInboundPortURI)
-	throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
-		this.stateLock.writeLock().lock();
+			throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
+		ClientInfo publisher = this.registeredClients.get(publisherReceptionPortURI);
+		if (publisher == null) {
+			throw new UnknownIdentifierException(publisherReceptionPortURI);
+		}
+		Channel c = this.channels.get(channel);
+		if (c == null) {
+			throw new UnknownChannelException(channel);
+		}
+		c.adminLock.readLock().lock();
 		try {
-			if (!this.registeredClients.containsKey(publisherReceptionPortURI)) {
-				throw new UnknownIdentifierException(publisherReceptionPortURI);
-			}
-			Channel c = this.channels.get(channel);
-			if (c == null || !c.acceptingPublications) {
+			if (!c.acceptingPublications) {
 				throw new UnknownChannelException(channel);
 			}
 			if (!c.isAuthorised(publisherReceptionPortURI)) {
-				throw new UnauthorisedClientException(
-						publisherReceptionPortURI + " not authorised on " + channel);
+				throw new UnauthorisedClientException(publisherReceptionPortURI + " not authorised on " + channel);
 			}
-			c.pendingMessages += 1;
+			c.pendingMessages.incrementAndGet();
 			this.receptionQueue.offer(new PublishEnvelope(
 					publisherReceptionPortURI,
 					channel,
 					message,
 					abnormalNotificationInboundPortURI));
 		} finally {
-			this.stateLock.writeLock().unlock();
-		}
-		this.scheduleReceptionWorker();
-	}
-
-	protected void scheduleReceptionWorker() {
-		try {
-			this.runTask(this.publishExecutorIndex, o -> {
-				try {
-					((Broker) o).receptionWorker();
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-			});
-		} catch (Exception e) {
-			e.printStackTrace();
+			c.adminLock.readLock().unlock();
 		}
 	}
 
-	protected void scheduleFilteringWorker() {
-		try {
-			this.runTask(this.filterExecutorIndex, o -> {
-				try {
-					((Broker) o).filteringWorker();
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-			});
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-	}
-
-	protected void scheduleDeliveryWorker() {
-		try {
-			this.runTask(this.receiveExecutorIndex, o -> {
-				try {
-					((Broker) o).deliveryWorker();
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-			});
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-	}
-
-	protected void receptionWorker() {
-		PublishEnvelope env;
-		while ((env = this.receptionQueue.poll()) != null) {
-			this.filteringQueue.offer(env);
-			this.scheduleFilteringWorker();
-		}
-	}
-
-	protected void filteringWorker() {
-		PublishEnvelope env;
-		while ((env = this.filteringQueue.poll()) != null) {
-			ArrayList<SubscriptionInfo> snapshot = new ArrayList<SubscriptionInfo>();
-			boolean deliverable = true;
-
-			this.stateLock.readLock().lock();
+	protected void receptionWorkerLoop() {
+		while (this.running || !this.receptionQueue.isEmpty()) {
 			try {
-				Channel c = this.channels.get(env.channel);
-				if (c == null || !c.acceptingPublications && c.destroyWhenEmpty) {
-					deliverable = false;
-				} else {
-					snapshot.addAll(c.subscriptions.values());
+				PublishEnvelope env = this.receptionQueue.poll(200L, TimeUnit.MILLISECONDS);
+				if (env != null) {
+					this.filteringQueue.put(env);
 				}
-			} finally {
-				this.stateLock.readLock().unlock();
-			}
-
-			if (!deliverable) {
-				this.markPublicationCompleted(env.channel);
-				continue;
-			}
-
-			ArrayList<BrokerOutBoundPort> recipients = new ArrayList<BrokerOutBoundPort>();
-			for (SubscriptionInfo si : snapshot) {
-				try {
-					if (si.filter == null || si.filter.match(env.message)) {
-						recipients.add(si.client.toClient);
-					}
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-			}
-
-			if (recipients.isEmpty()) {
-				this.markPublicationCompleted(env.channel);
-			} else {
-				this.deliveryQueue.offer(new DeliveryEnvelope(env.channel, env.message, recipients));
-				this.scheduleDeliveryWorker();
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+				return;
 			}
 		}
 	}
 
-	protected void deliveryWorker() {
-		DeliveryEnvelope env;
-		while ((env = this.deliveryQueue.poll()) != null) {
-			boolean stillDeliverable;
-			this.stateLock.readLock().lock();
+	protected void filteringWorkerLoop() {
+		while (this.running || !this.filteringQueue.isEmpty()) {
 			try {
+				PublishEnvelope env = this.filteringQueue.poll(200L, TimeUnit.MILLISECONDS);
+				if (env == null) {
+					continue;
+				}
 				Channel c = this.channels.get(env.channel);
-				stillDeliverable = c != null && !(c.destroyWhenEmpty && !c.acceptingPublications);
-			} finally {
-				this.stateLock.readLock().unlock();
-			}
+				if (c == null) {
+					this.markPublicationCompleted(env.channel);
+					continue;
+				}
 
-			if (stillDeliverable) {
-				for (BrokerOutBoundPort p : env.recipients) {
+				int matchedRecipients = 0;
+				for (SubscriptionInfo si : c.subscriptions.values()) {
 					try {
-						p.receive(env.channel, env.message);
+						MessageFilterI f = si.filter;
+						if (f == null || f.match(env.message)) {
+							matchedRecipients += 1;
+							this.deliveryQueue.put(DeliveryEnvelope.delivery(env.channel, env.message, si.client.toClient));
+						}
 					} catch (Exception e) {
 						e.printStackTrace();
 					}
 				}
+
+				if (matchedRecipients == 0) {
+					this.markPublicationCompleted(env.channel);
+				} else {
+					this.deliveryQueue.put(DeliveryEnvelope.completion(env.channel));
+				}
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+				return;
 			}
-			this.markPublicationCompleted(env.channel);
+		}
+	}
+
+	protected void deliveryWorkerLoop() {
+		while (this.running || !this.deliveryQueue.isEmpty()) {
+			try {
+				DeliveryEnvelope env = this.deliveryQueue.poll(200L, TimeUnit.MILLISECONDS);
+				if (env == null) {
+					continue;
+				}
+				if (env.completionMarker) {
+					this.markPublicationCompleted(env.channel);
+					continue;
+				}
+				if (this.channels.containsKey(env.channel)) {
+					try {
+						env.recipient.receive(env.channel, env.message);
+					} catch (Exception e) {
+						e.printStackTrace();
+					}
+				}
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+				return;
+			}
 		}
 	}
 
 	protected void markPublicationCompleted(String channel) {
-		this.stateLock.writeLock().lock();
-		try {
-			Channel c = this.channels.get(channel);
-			if (c == null) {
-				return;
-			}
-			if (c.pendingMessages > 0) {
-				c.pendingMessages -= 1;
-			}
-		} finally {
-			this.stateLock.writeLock().unlock();
+		Channel c = this.channels.get(channel);
+		if (c == null) {
+			return;
 		}
-		this.cleanupIfDrained(channel);
+		if (c.pendingMessages.decrementAndGet() <= 0) {
+			this.cleanupIfDrained(channel);
+		}
 	}
 
 	protected void cleanupIfDrained(String channel) {
-		this.stateLock.writeLock().lock();
+		Channel c = this.channels.get(channel);
+		if (c == null) {
+			return;
+		}
+		c.adminLock.writeLock().lock();
 		try {
-			Channel c = this.channels.get(channel);
-			if (c == null) {
-				return;
-			}
-			if (c.destroyWhenEmpty && c.pendingMessages <= 0) {
+			if (c.destroyWhenEmpty && c.pendingMessages.get() <= 0) {
 				this.forceDestroyChannelLocally(channel);
 			}
 		} finally {
-			this.stateLock.writeLock().unlock();
+			c.adminLock.writeLock().unlock();
 		}
 	}
 
@@ -834,50 +768,39 @@ public class Broker extends AbstractComponent {
 		this.deliveryQueue.removeIf(env -> channel.equals(env.channel));
 	}
 
-	protected void checkChannelCreatorUnderWriteLock(String receptionPortURI, String channel)
-	throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
-		if (!this.registeredClients.containsKey(receptionPortURI)) {
-			throw new UnknownIdentifierException(receptionPortURI);
-		}
-		Channel c = this.channels.get(channel);
-		if (c == null) {
-			throw new UnknownChannelException(channel);
-		}
-		if (c.creatorReceptionPortURI == null || !receptionPortURI.equals(c.creatorReceptionPortURI)) {
-			throw new UnauthorisedClientException(receptionPortURI + " is not creator of " + channel);
-		}
-	}
-
-	protected void markChannelClosingUnderWriteLock(String receptionPortURI, String channel)
-	throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
-		this.checkChannelCreatorUnderWriteLock(receptionPortURI, channel);
-		Channel c = this.channels.get(channel);
-		c.acceptingPublications = false;
-		c.destroyWhenEmpty = true;
-	}
-
 	protected void forceDestroyChannelLocally(String channel) {
-		Channel removed = this.channels.remove(channel);
-		if (removed == null) {
-			return;
-		}
-		if (removed.creatorReceptionPortURI != null) {
-			Integer current = this.createdChannelCounts.get(removed.creatorReceptionPortURI);
-			if (current != null) {
-				if (current.intValue() <= 1) {
-					this.createdChannelCounts.remove(removed.creatorReceptionPortURI);
-				} else {
-					this.createdChannelCounts.put(
-							removed.creatorReceptionPortURI,
-							Integer.valueOf(current.intValue() - 1));
+		this.lifecycleLock.lock();
+		try {
+			Channel removed = this.channels.remove(channel);
+			if (removed == null) {
+				return;
+			}
+			if (removed.creatorReceptionPortURI != null) {
+				AtomicInteger current = this.createdChannelCounts.get(removed.creatorReceptionPortURI);
+				if (current != null) {
+					if (current.decrementAndGet() <= 0) {
+						this.createdChannelCounts.remove(removed.creatorReceptionPortURI);
+					}
 				}
 			}
+			removed.subscriptions.clear();
+		} finally {
+			this.lifecycleLock.unlock();
 		}
 	}
 
 	@Override
-	public synchronized void shutdown()
-	throws fr.sorbonne_u.components.exceptions.ComponentShutdownException {
+	public synchronized void finalise() throws Exception {
+		this.running = false;
+		if (this.notificationPort.connected()) {
+			this.doPortDisconnection(this.notificationPort.getPortURI());
+		}
+		super.finalise();
+	}
+
+	@Override
+	public synchronized void shutdown() throws fr.sorbonne_u.components.exceptions.ComponentShutdownException {
+		this.running = false;
 		try {
 			if (this.registrationIn != null && this.registrationIn.isPublished()) {
 				try { this.registrationIn.unpublishPort(); } catch (Exception ignore) { }
@@ -888,8 +811,11 @@ public class Broker extends AbstractComponent {
 			if (this.privilegedIn != null && this.privilegedIn.isPublished()) {
 				try { this.privilegedIn.unpublishPort(); } catch (Exception ignore) { }
 			}
+			if (this.notificationPort != null && this.notificationPort.isPublished()) {
+				try { this.notificationPort.unpublishPort(); } catch (Exception ignore) { }
+			}
 
-			this.stateLock.writeLock().lock();
+			this.lifecycleLock.lock();
 			try {
 				for (ClientInfo ci : this.registeredClients.values()) {
 					if (ci.toClient != null) {
@@ -898,15 +824,19 @@ public class Broker extends AbstractComponent {
 								this.doPortDisconnection(ci.toClient.getPortURI());
 							}
 						} catch (Exception ignore) { }
-						try { if (ci.toClient.isPublished()) ci.toClient.unpublishPort(); } catch (Exception ignore) { }
-						try { ci.toClient.destroyPort(); } catch (Exception ignore) { }
+						try {
+							if (ci.toClient.isPublished()) ci.toClient.unpublishPort();
+						} catch (Exception ignore) { }
+						try {
+							ci.toClient.destroyPort();
+						} catch (Exception ignore) { }
 					}
 				}
 				this.registeredClients.clear();
 				this.channels.clear();
 				this.createdChannelCounts.clear();
 			} finally {
-				this.stateLock.writeLock().unlock();
+				this.lifecycleLock.unlock();
 			}
 		} catch (Exception e) {
 			e.printStackTrace();

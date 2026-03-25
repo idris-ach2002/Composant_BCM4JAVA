@@ -1,8 +1,10 @@
 package fr.sorbonne_u.cps.meteo.composants.eolienne;
 
 import java.io.Serializable;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Random;
+import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import fr.sorbonne_u.components.AbstractComponent;
@@ -14,6 +16,7 @@ import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
 import fr.sorbonne_u.cps.meteo.system.Position;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI.MultiValuesFilterI;
+import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
 import fr.sorbonne_u.cps.pubsub.plugins.RegistrationPlugin;
 import fr.sorbonne_u.cps.pubsub.plugins.client.ReceivingPlugin;
@@ -23,8 +26,7 @@ import fr.sorbonne_u.cps.pubsub.system.MessageFilter.ComparableValueFilter.Opera
 import fr.sorbonne_u.utils.aclocks.ClocksServer;
 
 /**
- * Eolienne : subscribe avec filtres variés + traitement (orientation + shutdown
- * sur RED). Compatible tests temporisés (TestScenario).
+ * Eolienne : filtres variés + orientation + arrêt sécurité sur alerte rouge.
  */
 public class Eolienne extends AbstractComponent {
 	public static final int NB_THREADS = 2;
@@ -41,27 +43,28 @@ public class Eolienne extends AbstractComponent {
 		return compteur.incrementAndGet();
 	}
 
-	protected final TestScenario testScenario; // null => mode classique
+	protected final TestScenario testScenario;
 	protected final String eolId;
 	protected final String region;
 	protected final String windChannel;
 	protected final String alertChannel;
 	protected final PositionI eoliennePosition;
-	protected final int filterProfile; // 0..3 (diversité)
+	protected final int filterProfile;
 
 	protected RegistrationPlugin regPlugin;
 	protected ReceivingPlugin receivingPlugin;
 
 	protected final ArrayList<WindDataI> buffer = new ArrayList<>();
 
-	// état interne
 	protected double avgX = 0.0;
 	protected double avgY = 0.0;
 	protected double avgForce = 0.0;
 	protected double orientationDeg = 0.0;
 	protected volatile boolean shutdownMode = false;
 
-	// classique
+	protected final ArrayList<Future<MessageI>> armedWindFutures = new ArrayList<Future<MessageI>>();
+	protected Future<MessageI> armedAlertFuture;
+
 	protected Eolienne() throws Exception {
 		super(NB_THREADS, 0);
 		this.testScenario = null;
@@ -77,7 +80,6 @@ public class Eolienne extends AbstractComponent {
 		this.toggleTracing();
 	}
 
-	// temporisé
 	protected Eolienne(String reflectionInboundPortURI, TestScenario testScenario, String eolId, String region,
 			String windChannel, String alertChannel, int filterProfile, int wx, int wy) throws Exception {
 		super(reflectionInboundPortURI, NB_THREADS, NB_SCHEDULABLE_THREADS);
@@ -109,21 +111,22 @@ public class Eolienne extends AbstractComponent {
 		this.regPlugin.setReceptionPortURI(this.receivingPlugin.getReceptionPortURI());
 		this.receivingPlugin.setRegistrationServicesReference(this.regPlugin.getRegistrationServicesReference());
 
-		// handler : traitement automatique dès réception
 		this.receivingPlugin.setMessageHandler((channel, msg) -> {
 			Object payload = (msg == null ? null : msg.getPayload());
 
 			if (payload instanceof WindDataI) {
+				WindDataI wd = (WindDataI) payload;
+				this.traceMessage("[" + eolId + "] RECV wind on " + channel + " force=" + wd.force() + "\n");
 				if (shutdownMode) {
 					this.traceMessage("[" + eolId + "] IGNORE wind (shutdown mode)\n");
 					return;
 				}
-				acceptWindData((WindDataI) payload);
+				acceptWindData(wd);
 				computeResultingWind();
 			} else if (payload instanceof MeteoAlertI) {
 				MeteoAlertI a = (MeteoAlertI) payload;
-				this.traceMessage(
-						"[" + eolId + "] ALERT received: level=" + a.getLevel() + " type=" + a.getAlertType() + "\n");
+				this.traceMessage("[" + eolId + "] ALERT received on " + channel + ": level="
+						+ a.getLevel() + " type=" + a.getAlertType() + "\n");
 				if (a.getLevel() == MeteoAlertI.Level.RED) {
 					shutdownMode = true;
 					this.traceMessage("[" + eolId + "] >>> PROTECTION MODE ON (shutdown)\n");
@@ -134,22 +137,15 @@ public class Eolienne extends AbstractComponent {
 		});
 	}
 
-	// ---------------------------------------------------------------------
-	// Domain logic
-	// ---------------------------------------------------------------------
-
 	public void acceptWindData(WindDataI data) {
-		if (data == null)
-			return;
+		if (data == null) return;
 		this.buffer.add(data);
-		this.traceMessage("[" + eolId + "] wind accepted x=" + data.xComponent() + " y=" + data.yComponent() + " force="
-				+ data.force() + "\n");
+		this.traceMessage("[" + eolId + "] wind accepted x=" + data.xComponent() + " y=" + data.yComponent()
+				+ " force=" + data.force() + "\n");
 	}
-	
-	// Calculer l'orientation en fonction de la force du vent
+
 	public void computeResultingWind() {
-		if (buffer.isEmpty())
-			return;
+		if (buffer.isEmpty()) return;
 
 		double sumX = 0.0, sumY = 0.0;
 		for (WindDataI d : buffer) {
@@ -161,21 +157,15 @@ public class Eolienne extends AbstractComponent {
 		this.avgY = sumY / buffer.size();
 		this.avgForce = Math.sqrt(this.avgX * this.avgX + this.avgY * this.avgY);
 
-		// orientation (0..360)
 		double angle = Math.toDegrees(Math.atan2(this.avgY, this.avgX));
-		if (angle < 0)
-			angle += 360.0;
+		if (angle < 0) angle += 360.0;
 		this.orientationDeg = angle;
 
 		this.buffer.clear();
 
-		this.traceMessage(
-				"[" + eolId + "] resulting wind avgForce=" + avgForce + " orientationDeg=" + orientationDeg + "\n");
+		this.traceMessage("[" + eolId + "] resulting wind avgForce=" + avgForce
+				+ " orientationDeg=" + orientationDeg + "\n");
 	}
-
-	// ---------------------------------------------------------------------
-	// Life cycle
-	// ---------------------------------------------------------------------
 
 	@Override
 	public synchronized void execute() throws Exception {
@@ -189,10 +179,7 @@ public class Eolienne extends AbstractComponent {
 			return;
 		}
 
-		// classique (ancien scénario)
 		this.regPlugin.register(RegistrationClass.FREE);
-
-		// exemple : filtre ORANGE sur channel1 + accepte tout sur channel0
 		MessageFilterI filter = new MessageFilter(
 				new MessageFilter.PropertyFilterI[] { new MessageFilter.PropertyFilter("level",
 						new MessageFilter.EqualsValueFilter(MeteoAlertI.Level.ORANGE)) },
@@ -203,10 +190,6 @@ public class Eolienne extends AbstractComponent {
 
 		Thread.sleep(6000);
 	}
-
-	// ---------------------------------------------------------------------
-	// Test actions
-	// ---------------------------------------------------------------------
 
 	public void doRegisterFree() {
 		try {
@@ -232,27 +215,100 @@ public class Eolienne extends AbstractComponent {
 		}
 	}
 
-	// ---------------------------------------------------------------------
-	// Filters (diversité)
-	// ---------------------------------------------------------------------
+	public void doArmWindFuture() {
+		try {
+			Future<MessageI> f = this.receivingPlugin.getNextMessage(this.windChannel);
+			this.armedWindFutures.add(f);
+			this.traceMessage("[" + eolId + "] armed future #" + this.armedWindFutures.size() + " on " + this.windChannel + "\n");
+		} catch (Exception e) {
+			this.traceMessage("[" + eolId + "] arm future failed: " + e + "\n");
+		}
+	}
+
+	public void doCheckWindFuture() {
+		try {
+			if (this.armedWindFutures.isEmpty()) {
+				this.traceMessage("[" + eolId + "] no armed future on wind\n");
+				return;
+			}
+			for (int i = 0 ; i < this.armedWindFutures.size() ; i++) {
+				Future<MessageI> f = this.armedWindFutures.get(i);
+				if (!f.isDone()) {
+					this.traceMessage("[" + eolId + "] wind future #" + (i + 1) + " not completed yet\n");
+					continue;
+				}
+				MessageI m = f.get();
+				Object p = m == null ? null : m.getPayload();
+				this.traceMessage("[" + eolId + "] wind future #" + (i + 1) + " completed payload=" + String.valueOf(p) + "\n");
+			}
+		} catch (Exception e) {
+			this.traceMessage("[" + eolId + "] check future failed: " + e + "\n");
+		}
+	}
+
+	public void doWaitForAlertTimeout(long millis) {
+		try {
+			MessageI m = this.receivingPlugin.waitForNextMessage(this.alertChannel, Duration.ofMillis(millis));
+			if (m == null) {
+				this.traceMessage("[" + eolId + "] timed wait on alerts => timeout\n");
+			} else {
+				this.traceMessage("[" + eolId + "] timed wait on alerts => received " + m.getPayload() + "\n");
+			}
+		} catch (Exception e) {
+			this.traceMessage("[" + eolId + "] timed wait failed: " + e + "\n");
+		}
+	}
+
+	public void doSwitchToExtremeWindFilter() {
+		try {
+			this.receivingPlugin.modifyFilter(this.windChannel, buildExtremeWindFilter());
+			this.traceMessage("[" + eolId + "] modified filter on " + windChannel + " => EXTREME\n");
+		} catch (Exception e) {
+			this.traceMessage("[" + eolId + "] modify filter failed: " + e + "\n");
+		}
+	}
+
+	public void doUnsubscribeWind() {
+		try {
+			this.receivingPlugin.unsubscribe(this.windChannel);
+			this.traceMessage("[" + eolId + "] unsubscribed from " + windChannel + "\n");
+		} catch (Exception e) {
+			this.traceMessage("[" + eolId + "] unsubscribe wind failed: " + e + "\n");
+		}
+	}
+
+	public void doResubscribeWind() {
+		try {
+			this.receivingPlugin.subscribe(this.windChannel, buildWindFilter());
+			this.traceMessage("[" + eolId + "] resubscribed to " + windChannel + " with base profile\n");
+		} catch (Exception e) {
+			this.traceMessage("[" + eolId + "] resubscribe wind failed: " + e + "\n");
+		}
+	}
 
 	protected MessageFilterI buildAlertFilter() {
-		// alertes de ma region, niveau >= ORANGE
 		return new MessageFilter(
 				new MessageFilter.PropertyFilterI[] {
 						new MessageFilter.PropertyFilter("kind", new MessageFilter.EqualsValueFilter("alert")),
 						new MessageFilter.PropertyFilter("region", new MessageFilter.EqualsValueFilter(region)),
 						new MessageFilter.PropertyFilter("level",
-								new MessageFilter.ComparableValueFilter<MeteoAlertI.Level>(MeteoAlertI.Level.ORANGE,
-										Operator.GREATER_OR_EQUAL)) },
+								new MessageFilter.ComparableValueFilter<MeteoAlertI.Level>(
+										MeteoAlertI.Level.ORANGE, Operator.GREATER_OR_EQUAL)) },
 				null, null);
 	}
 
-	protected MessageFilterI buildWindFilter() {
-		// Tous les filtres incluent kind=wind
-		switch (this.filterProfile) {
+	protected MessageFilterI buildExtremeWindFilter() {
+		MultiValuesFilterI mv = new WindExtremeMultiFilter(20.0, 35.0);
+		return new MessageFilter(
+				new MessageFilter.PropertyFilterI[] {
+						new MessageFilter.PropertyFilter("kind", new MessageFilter.EqualsValueFilter("wind")),
+						new MessageFilter.PropertyFilter("region", new MessageFilter.EqualsValueFilter(region)) },
+				new MessageFilter.PropertiesFilterI[] { new MessageFilter.PropertiesFilter(mv) },
+				null);
+	}
 
-		// NORTH_SPEED: region=NORTH && windSpeed>=12
+	protected MessageFilterI buildWindFilter() {
+		switch (this.filterProfile) {
 		case 0:
 			return new MessageFilter(new MessageFilter.PropertyFilterI[] {
 					new MessageFilter.PropertyFilter("kind", new MessageFilter.EqualsValueFilter("wind")),
@@ -260,8 +316,6 @@ public class Eolienne extends AbstractComponent {
 					new MessageFilter.PropertyFilter("windSpeed",
 							new ComparableValueFilter<Double>(12.0, Operator.GREATER_OR_EQUAL)) },
 					null, null);
-
-		// SOUTH_DIRECTION: region=SOUTH && windSpeed>=8 && 90<=dir<=180
 		case 1:
 			return new MessageFilter(new MessageFilter.PropertyFilterI[] {
 					new MessageFilter.PropertyFilter("kind", new MessageFilter.EqualsValueFilter("wind")),
@@ -273,8 +327,6 @@ public class Eolienne extends AbstractComponent {
 					new MessageFilter.PropertyFilter("directionDeg",
 							new ComparableValueFilter<Double>(180.0, Operator.LESS_OR_EQUAL)) },
 					null, null);
-
-		// COAST_GUST: region=COAST && gust>=25
 		case 2:
 			return new MessageFilter(new MessageFilter.PropertyFilterI[] {
 					new MessageFilter.PropertyFilter("kind", new MessageFilter.EqualsValueFilter("wind")),
@@ -282,18 +334,17 @@ public class Eolienne extends AbstractComponent {
 					new MessageFilter.PropertyFilter("gust",
 							new ComparableValueFilter<Double>(25.0, Operator.GREATER_OR_EQUAL)) },
 					null, null);
-
-		// EXTREME_MULTI: multi-filtre windSpeed>=20 && gust>=35 (sur toutes régions)
 		default:
 			MultiValuesFilterI mv = new WindExtremeMultiFilter(20.0, 35.0);
 			return new MessageFilter(
 					new MessageFilter.PropertyFilterI[] {
-							new MessageFilter.PropertyFilter("kind", new MessageFilter.EqualsValueFilter("wind")) },
-					new MessageFilter.PropertiesFilterI[] { new MessageFilter.PropertiesFilter(mv) }, null);
+							new MessageFilter.PropertyFilter("kind", new MessageFilter.EqualsValueFilter("wind")),
+							new MessageFilter.PropertyFilter("region", new MessageFilter.EqualsValueFilter("NORTH")) },
+					new MessageFilter.PropertiesFilterI[] { new MessageFilter.PropertiesFilter(mv) },
+					null);
 		}
 	}
 
-	// Multi-filtre : windSpeed + gust
 	public static class WindExtremeMultiFilter implements MultiValuesFilterI {
 		private static final long serialVersionUID = 1L;
 		private final double minSpeed;
@@ -311,10 +362,8 @@ public class Eolienne extends AbstractComponent {
 
 		@Override
 		public boolean match(Serializable... values) {
-			if (values == null || values.length != 2)
-				return false;
-			if (!(values[0] instanceof Double) || !(values[1] instanceof Double))
-				return false;
+			if (values == null || values.length != 2) return false;
+			if (!(values[0] instanceof Double) || !(values[1] instanceof Double)) return false;
 			double speed = (Double) values[0];
 			double gust = (Double) values[1];
 			return speed >= minSpeed && gust >= minGust;
@@ -323,16 +372,8 @@ public class Eolienne extends AbstractComponent {
 
 	@Override
 	public synchronized void finalise() throws Exception {
-		try {
-			if (this.isInstalled(REC_PLUGIN_URI + "-" + eolId))
-				this.uninstallPlugin(REC_PLUGIN_URI + "-" + eolId);
-		} catch (Exception ignore) {
-		}
-		try {
-			if (this.isInstalled(REG_PLUGIN_URI + "-" + eolId))
-				this.uninstallPlugin(REG_PLUGIN_URI + "-" + eolId);
-		} catch (Exception ignore) {
-		}
+		try { if (this.isInstalled(REC_PLUGIN_URI + "-" + eolId)) this.uninstallPlugin(REC_PLUGIN_URI + "-" + eolId); } catch (Exception ignore) {}
+		try { if (this.isInstalled(REG_PLUGIN_URI + "-" + eolId)) this.uninstallPlugin(REG_PLUGIN_URI + "-" + eolId); } catch (Exception ignore) {}
 		super.finalise();
 	}
 

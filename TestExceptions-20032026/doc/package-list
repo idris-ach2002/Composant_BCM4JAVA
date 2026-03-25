@@ -1,0 +1,14 @@
+fr.sorbonne_u.cps.computation
+fr.sorbonne_u.cps.computation.calc
+fr.sorbonne_u.cps.computation.calc.connection
+fr.sorbonne_u.cps.computation.calc.exceptions
+fr.sorbonne_u.cps.computation.calc.interfaces
+fr.sorbonne_u.cps.computation.tester
+fr.sorbonne_u.cps.computation.tester.connection
+fr.sorbonne_u.cps.computation.tester.exceptions
+fr.sorbonne_u.cps.computation.tester.interfaces
+fr.sorbonne_u.cps.data_store
+fr.sorbonne_u.cps.data_store.clients
+fr.sorbonne_u.cps.data_store.connection
+fr.sorbonne_u.cps.data_store.exceptions
+fr.sorbonne_u.cps.data_store.interfaces

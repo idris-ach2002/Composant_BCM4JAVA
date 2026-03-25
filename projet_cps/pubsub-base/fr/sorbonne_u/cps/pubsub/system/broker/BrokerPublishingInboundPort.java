@@ -1,20 +1,30 @@
 package fr.sorbonne_u.cps.pubsub.system.broker;
 
+import java.io.Serializable;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
 
 import fr.sorbonne_u.components.ComponentI;
+import fr.sorbonne_u.components.exceptions.BCMRuntimeException;
 import fr.sorbonne_u.components.ports.AbstractInboundPort;
+import fr.sorbonne_u.components.tasks_management.BCM4JavaComponentThread;
+import fr.sorbonne_u.components.tasks_management.connection.AbnormalTerminationNotificationOutboundPort;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.PublishingCI;
 
 public class BrokerPublishingInboundPort extends AbstractInboundPort implements PublishingCI {
 	private static final long serialVersionUID = 1L;
 	protected final int executorIndex;
+	protected final AbnormalTerminationNotificationOutboundPort notificationPort;
 
-	public BrokerPublishingInboundPort(String uri, int executorIndex, ComponentI owner) throws Exception {
+	public BrokerPublishingInboundPort(
+			String uri,
+			int executorIndex,
+			ComponentI owner,
+			AbnormalTerminationNotificationOutboundPort notificationPort) throws Exception {
 		super(uri, PublishingCI.class, owner);
 		this.executorIndex = executorIndex;
+		this.notificationPort = notificationPort;
 	}
 
 	@Override
@@ -54,15 +64,19 @@ public class BrokerPublishingInboundPort extends AbstractInboundPort implements 
 			MessageI message,
 			String notificationInbounhdPortURI) throws Exception {
 		try {
+			final String portURI = this.getPortURI();
 			this.getOwner().runTask(this.executorIndex, o -> {
 				try {
-					((Broker) o).asyncPublishAndNotify(
-							receptionPortURI,
-							channel,
-							message,
-							notificationInbounhdPortURI);
+					((BCM4JavaComponentThread) Thread.currentThread()).setServiceInvocationInfo(
+							this.notificationPort,
+							notificationInbounhdPortURI,
+							PublishingCI.class,
+							portURI,
+							"asyncPublishAndNotify",
+							new Serializable[] { receptionPortURI, channel, message });
+					((Broker) o).asyncPublishAndNotify(receptionPortURI, channel, message, notificationInbounhdPortURI);
 				} catch (Exception e) {
-					e.printStackTrace();
+					throw new BCMRuntimeException(e);
 				}
 			});
 		} catch (Exception e) {
@@ -77,15 +91,19 @@ public class BrokerPublishingInboundPort extends AbstractInboundPort implements 
 			ArrayList<MessageI> messages,
 			String notificationInbounhdPortURI) throws Exception {
 		try {
+			final String portURI = this.getPortURI();
 			this.getOwner().runTask(this.executorIndex, o -> {
 				try {
-					((Broker) o).asyncPublishAndNotify(
-							receptionPortURI,
-							channel,
-							messages,
-							notificationInbounhdPortURI);
+					((BCM4JavaComponentThread) Thread.currentThread()).setServiceInvocationInfo(
+							this.notificationPort,
+							notificationInbounhdPortURI,
+							PublishingCI.class,
+							portURI,
+							"asyncPublishAndNotify",
+							new Serializable[] { receptionPortURI, channel, messages });
+					((Broker) o).asyncPublishAndNotify(receptionPortURI, channel, messages, notificationInbounhdPortURI);
 				} catch (Exception e) {
-					e.printStackTrace();
+					throw new BCMRuntimeException(e);
 				}
 			});
 		} catch (Exception e) {

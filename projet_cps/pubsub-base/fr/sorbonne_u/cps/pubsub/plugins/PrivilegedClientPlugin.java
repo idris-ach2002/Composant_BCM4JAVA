@@ -206,18 +206,6 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 		}
 	}
 
-	public boolean isAuthorisedUser(String channel, String uri) throws UnknownChannelException {
-		try {
-			return this.privOut.isAuthorisedUser(channel, uri);
-		} catch (UnknownChannelException e) {
-			throw e;
-		} catch (Exception e) {
-			Throwable root = peel(e);
-			UnknownChannelException uce = findCause(root, UnknownChannelException.class);
-			if (uce != null) throw uce;
-			throw new RuntimeException(root);
-		}
-	}
 
 	public void modifyAuthorisedUsers(String channel, String authorisedUsers)
 	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {

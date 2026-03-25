@@ -1,12 +1,19 @@
 package fr.sorbonne_u.cps.meteo.composants.office;
 
+import java.io.Serializable;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import fr.sorbonne_u.components.AbstractComponent;
+import fr.sorbonne_u.components.annotations.OfferedInterfaces;
 import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
+import fr.sorbonne_u.components.interfaces.OfferedCI;
+import fr.sorbonne_u.components.tasks_management.connection.AbnormalTerminationNotificationInboundPort;
+import fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI;
+import fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationImplI;
 import fr.sorbonne_u.components.utils.tests.TestScenario;
 import fr.sorbonne_u.cps.meteo.interfaces.MeteoAlertI;
 import fr.sorbonne_u.cps.meteo.interfaces.RegionI;
@@ -20,11 +27,8 @@ import fr.sorbonne_u.cps.pubsub.plugins.client.ReceivingPlugin;
 import fr.sorbonne_u.cps.pubsub.system.Message;
 import fr.sorbonne_u.utils.aclocks.ClocksServer;
 
-/**
- * MeteoOffice publie des alertes. Version compatible tests temporisés (TestScenario)
- * sans créer de classe "Timed*".
- */
-public class MeteoOffice extends AbstractComponent {
+@OfferedInterfaces(offered = { AbnormalTerminationNotificationCI.class })
+public class MeteoOffice extends AbstractComponent implements AbnormalTerminationNotificationImplI {
 	public static final int NB_THREADS = 2;
 	public static final int NB_SCHEDULABLE_THREADS = 2;
 
@@ -36,7 +40,7 @@ public class MeteoOffice extends AbstractComponent {
 
 	private int getNextValue() { return compteur.incrementAndGet(); }
 
-	protected final TestScenario testScenario;  // null => mode classique
+	protected final TestScenario testScenario;
 	protected final String officeId;
 	protected final String region;
 	protected final String alertChannel;
@@ -44,35 +48,31 @@ public class MeteoOffice extends AbstractComponent {
 	protected RegistrationPlugin regPlugin;
 	protected ReceivingPlugin receivingPlugin;
 	protected PublishingPlugin pubPlugin;
+	protected final AbnormalTerminationNotificationInboundPort notificationInboundPort;
 
-	// classique
 	protected MeteoOffice() throws Exception {
 		super(NB_THREADS, 0);
 		this.testScenario = null;
 		this.officeId = "O-" + getNextValue();
 		this.region = "GENERIC";
 		this.alertChannel = "channel1";
+		this.notificationInboundPort = new AbnormalTerminationNotificationInboundPort(this);
+		this.notificationInboundPort.publishPort();
 
 		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + officeId + ">" );
 		this.getTracer().setRelativePosition(2, 0);
 		this.toggleTracing();
 	}
 
-	// temporisé
-	protected MeteoOffice(
-			String reflectionInboundPortURI,
-			TestScenario testScenario,
-			String officeId,
-			String region,
-			String alertChannel,
-			int wx,
-			int wy) throws Exception
-	{
+	protected MeteoOffice(String reflectionInboundPortURI, TestScenario testScenario, String officeId, String region,
+			String alertChannel, int wx, int wy) throws Exception {
 		super(reflectionInboundPortURI, NB_THREADS, NB_SCHEDULABLE_THREADS);
 		this.testScenario = testScenario;
 		this.officeId = officeId;
 		this.region = region;
 		this.alertChannel = alertChannel;
+		this.notificationInboundPort = new AbnormalTerminationNotificationInboundPort(this);
+		this.notificationInboundPort.publishPort();
 
 		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + officeId + "> " + reflectionInboundPortURI);
 		this.getTracer().setRelativePosition(wx, wy);
@@ -94,10 +94,33 @@ public class MeteoOffice extends AbstractComponent {
 		this.receivingPlugin.setRegistrationServicesReference(this.regPlugin.getRegistrationServicesReference());
 	}
 
+	private MessageI makeAlertMessage(MeteoAlertI.AlertType type, MeteoAlertI.Level level, long durationMinutes) {
+		RegionI dummyRegion = new RegionI() {
+			private static final long serialVersionUID = 1L;
+			@Override public boolean in(fr.sorbonne_u.cps.meteo.interfaces.PositionI p) { return true; }
+			@Override public String toString() { return region; }
+		};
+
+		MeteoAlertI alert = new MeteoAlert(
+				type,
+				level,
+				new RegionI[] { dummyRegion },
+				Instant.now(),
+				Duration.ofMinutes(durationMinutes));
+
+		Hashtable<String, java.io.Serializable> props = new Hashtable<String, java.io.Serializable>();
+		props.put("kind", "alert");
+		props.put("officeId", this.officeId);
+		props.put("region", this.region);
+		props.put("level", level);
+		props.put("alertType", type);
+
+		return new Message((java.io.Serializable) alert, props, Instant.now());
+	}
+
 	@Override
 	public synchronized void execute() throws Exception {
 		super.execute();
-
 		installBasePluginsIfNeeded();
 
 		if (this.testScenario != null) {
@@ -106,7 +129,6 @@ public class MeteoOffice extends AbstractComponent {
 			return;
 		}
 
-		// classique
 		this.regPlugin.register(RegistrationClass.FREE);
 		String brokerPubURI = this.regPlugin.getBrokerPublishingInboundURI();
 
@@ -115,15 +137,13 @@ public class MeteoOffice extends AbstractComponent {
 		this.pubPlugin.setBrokerPublishingInboundURI(brokerPubURI);
 		this.pubPlugin.setReceptionPortURI(this.receivingPlugin.getReceptionPortURI());
 		this.pubPlugin.setRegistrationServicesReference(this.regPlugin.getRegistrationServicesReference());
+		this.pubPlugin.setAbnormalTerminationNotificationInboundPortURI(this.notificationInboundPort.getPortURI());
 		this.installPlugin(this.pubPlugin);
 
 		Thread.sleep(2500);
-
 		doPublishAlert(MeteoAlertI.AlertType.STORM, MeteoAlertI.Level.ORANGE, 30);
 		Thread.sleep(1500);
 	}
-
-	// -------------------- Test actions --------------------
 
 	public void doRegisterFree() {
 		try {
@@ -142,8 +162,9 @@ public class MeteoOffice extends AbstractComponent {
 			this.pubPlugin.setBrokerPublishingInboundURI(brokerPubURI);
 			this.pubPlugin.setReceptionPortURI(this.receivingPlugin.getReceptionPortURI());
 			this.pubPlugin.setRegistrationServicesReference(this.regPlugin.getRegistrationServicesReference());
+			this.pubPlugin.setAbnormalTerminationNotificationInboundPortURI(this.notificationInboundPort.getPortURI());
 			this.installPlugin(this.pubPlugin);
-			this.traceMessage("[" + officeId + "] PublishingPlugin installed (channel=" + alertChannel + ").\n");
+			this.traceMessage("[" + officeId + "] PublishingPlugin installed (channel=" + alertChannel + ")");
 		} catch (Exception e) {
 			this.traceMessage("[" + officeId + "] install PublishingPlugin failed: " + e + "\n");
 		}
@@ -151,37 +172,51 @@ public class MeteoOffice extends AbstractComponent {
 
 	public void doPublishAlert(MeteoAlertI.AlertType type, MeteoAlertI.Level level, long durationMinutes) {
 		try {
-			RegionI dummyRegion = new RegionI() {
-				private static final long serialVersionUID = 1L;
-				@Override public boolean in(fr.sorbonne_u.cps.meteo.interfaces.PositionI p) { return true; }
-				@Override public String toString() { return region; }
-			};
-
-			MeteoAlertI alert = new MeteoAlert(
-					type,
-					level,
-					new RegionI[] { dummyRegion },
-					Instant.now(),
-					Duration.ofMinutes(durationMinutes));
-
-			Hashtable<String, java.io.Serializable> props = new Hashtable<>();
-			props.put("kind", "alert");
-			props.put("officeId", this.officeId);
-			props.put("region", this.region);
-			props.put("level", level);
-			props.put("alertType", type);
-
-			MessageI msg = new Message((java.io.Serializable) alert, props, Instant.now());
-
+			MessageI msg = makeAlertMessage(type, level, durationMinutes);
 			this.traceMessage("[" + officeId + "] publish alert on " + alertChannel
 					+ " level=" + level + " type=" + type + " durationMin=" + durationMinutes + "\n");
-
 			this.pubPlugin.publish(this.alertChannel, msg);
 		} catch (UnknownChannelException e) {
 			this.traceMessage("[" + officeId + "] publish refused (UnknownChannel): " + alertChannel + "\n");
 		} catch (Exception e) {
 			this.traceMessage("[" + officeId + "] publish failed: " + e + "\n");
 		}
+	}
+
+	public void doPublishAlertBurst(MeteoAlertI.AlertType[] types, MeteoAlertI.Level[] levels, long[] durationMinutes) {
+		try {
+			ArrayList<MessageI> messages = new ArrayList<MessageI>();
+			int n = Math.min(types.length, Math.min(levels.length, durationMinutes.length));
+			for (int i = 0; i < n; i++) {
+				messages.add(makeAlertMessage(types[i], levels[i], durationMinutes[i]));
+			}
+			this.traceMessage("[" + officeId + "] publish ALERT BURST on " + alertChannel + " size=" + messages.size() + "\n");
+			this.pubPlugin.publish(this.alertChannel, messages);
+		} catch (UnknownChannelException e) {
+			this.traceMessage("[" + officeId + "] burst refused (UnknownChannel): " + alertChannel + "\n");
+		} catch (Exception e) {
+			this.traceMessage("[" + officeId + "] burst publish failed: " + e + "\n");
+		}
+	}
+
+	public void doAsyncPublishAlertAndNotify(MeteoAlertI.AlertType type, MeteoAlertI.Level level, long durationMinutes) {
+		try {
+			MessageI msg = makeAlertMessage(type, level, durationMinutes);
+			this.traceMessage("[" + officeId + "] async publish+notify alert on " + alertChannel + " level=" + level + "\n");
+			this.pubPlugin.asyncPublishAndNotify(this.alertChannel, msg);
+		} catch (Exception e) {
+			this.traceMessage("[" + officeId + "] async alert publish call failed locally: " + e + "\n");
+		}
+	}
+
+	@Override
+	public void notifyAbnormalTermination(
+			Class<? extends OfferedCI> offeredInterface,
+			String inboundPortURI,
+			String serviceName,
+			Serializable[] actualParameters,
+			Throwable t) throws Exception {
+		this.traceMessage("[" + officeId + "] abnormal termination notified by " + serviceName + ": " + t + "\n");
 	}
 
 	@Override
@@ -194,6 +229,13 @@ public class MeteoOffice extends AbstractComponent {
 
 	@Override
 	public synchronized void shutdown() throws ComponentShutdownException {
+		try {
+			if (this.notificationInboundPort != null && this.notificationInboundPort.isPublished()) {
+				this.notificationInboundPort.unpublishPort();
+			}
+		} catch (Exception e) {
+			throw new ComponentShutdownException(e);
+		}
 		super.shutdown();
 	}
 }

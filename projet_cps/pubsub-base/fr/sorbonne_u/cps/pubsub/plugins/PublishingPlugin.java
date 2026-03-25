@@ -23,6 +23,7 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 
 	protected String brokerPublishingInboundURI;
 	protected String receptionPortURI;
+	protected String abnormalTerminationNotificationInboundPortURI;
 	protected RegistrationCI registration;
 	protected boolean connected;
 
@@ -36,6 +37,10 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 
 	public void setRegistrationServicesReference(RegistrationCI registration) {
 		this.registration = registration;
+	}
+
+	public void setAbnormalTerminationNotificationInboundPortURI(String abnormalTerminationNotificationInboundPortURI) {
+		this.abnormalTerminationNotificationInboundPortURI = abnormalTerminationNotificationInboundPortURI;
 	}
 
 	public PublishingCI getPublicationServicesReference() {
@@ -172,12 +177,16 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 	@Override
 	public void asyncPublishAndNotify(String channel, MessageI message) {
 		try {
-			this.ensureRegistered();
-			this.ensureChannelExists(channel);
-			if (!this.channelAuthorised(channel)) {
-				throw new UnauthorisedClientException(this.receptionPortURI + " not authorised on " + channel);
+			if (this.abnormalTerminationNotificationInboundPortURI == null
+					|| this.abnormalTerminationNotificationInboundPortURI.isEmpty()) {
+				this.pubOut.publish(this.receptionPortURI, channel, message);
+			} else {
+				this.pubOut.asyncPublishAndNotify(
+						this.receptionPortURI,
+						channel,
+						message,
+						this.abnormalTerminationNotificationInboundPortURI);
 			}
-			this.pubOut.asyncPublishAndNotify(this.receptionPortURI, channel, message, null);
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
@@ -186,12 +195,16 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 	@Override
 	public void asyncPublishAndNotify(String channel, ArrayList<MessageI> messages) {
 		try {
-			this.ensureRegistered();
-			this.ensureChannelExists(channel);
-			if (!this.channelAuthorised(channel)) {
-				throw new UnauthorisedClientException(this.receptionPortURI + " not authorised on " + channel);
+			if (this.abnormalTerminationNotificationInboundPortURI == null
+					|| this.abnormalTerminationNotificationInboundPortURI.isEmpty()) {
+				this.pubOut.publish(this.receptionPortURI, channel, messages);
+			} else {
+				this.pubOut.asyncPublishAndNotify(
+						this.receptionPortURI,
+						channel,
+						messages,
+						this.abnormalTerminationNotificationInboundPortURI);
 			}
-			this.pubOut.asyncPublishAndNotify(this.receptionPortURI, channel, messages, null);
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}

@@ -3,11 +3,13 @@ package fr.sorbonne_u.cps.pubsub.plugins.client;
 import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.Objects;
-import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Future;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import fr.sorbonne_u.components.AbstractPlugin;
 import fr.sorbonne_u.components.ComponentI;
@@ -39,78 +41,27 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 		}
 	}
 
-	protected static abstract class Reservation {
-		abstract void deliver(MessageI message);
-	}
-
-	protected static final class WaitingReservation extends Reservation {
-		final ArrayBlockingQueue<MessageI> slot;
-
-		WaitingReservation() {
-			this.slot = new ArrayBlockingQueue<MessageI>(1);
-		}
-
-		@Override
-		void deliver(MessageI message) {
-			this.slot.offer(message);
-		}
-	}
-
-	protected static final class FutureReservation extends Reservation {
-		final CompletableFuture<MessageI> future;
-
-		FutureReservation() {
-			this.future = new CompletableFuture<MessageI>();
-		}
-
-		@Override
-		void deliver(MessageI message) {
-			this.future.complete(message);
-		}
+	protected static final class MessageReservation {
+		final CompletableFuture<MessageI> future = new CompletableFuture<MessageI>();
 	}
 
 	protected static final class ChannelMailbox {
-		final ArrayDeque<Reservation> reservations;
-
-		ChannelMailbox() {
-			this.reservations = new ArrayDeque<Reservation>();
-		}
-
-		synchronized void addReservation(Reservation r) {
-			this.reservations.addLast(r);
-		}
-
-		synchronized void removeReservation(Reservation r) {
-			this.reservations.remove(r);
-		}
-
-		synchronized boolean hasReservation() {
-			return !this.reservations.isEmpty();
-		}
-
-		synchronized boolean deliverIfReserved(MessageI message) {
-			Reservation r = this.reservations.pollFirst();
-			if (r == null) {
-				return false;
-			}
-			r.deliver(message);
-			return true;
-		}
+		final ArrayDeque<MessageReservation> reservations = new ArrayDeque<MessageReservation>();
 	}
 
 	protected String receivingInboundURI;
 	protected AbstractInboundPort receivingInboundPort;
+
 	protected String receptionPortURI;
 	protected RegistrationCI registration;
 
-	protected final ConcurrentHashMap<String, ChannelMailbox> reservationsByChannel;
+	protected final BlockingQueue<MessageEntry> passiveInbox = new LinkedBlockingQueue<MessageEntry>();
+	protected final ConcurrentHashMap<String, BlockingQueue<MessageI>> passivePerChannel =
+			new ConcurrentHashMap<String, BlockingQueue<MessageI>>();
+	protected final ConcurrentHashMap<String, ChannelMailbox> mailboxes =
+			new ConcurrentHashMap<String, ChannelMailbox>();
 
 	protected volatile MessageHandlerI messageHandler;
-
-	public ReceivingPlugin() {
-		super();
-		this.reservationsByChannel = new ConcurrentHashMap<String, ChannelMailbox>();
-	}
 
 	@Override
 	public void installOn(ComponentI owner) throws Exception {
@@ -121,8 +72,10 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	@Override
 	public void initialise() throws Exception {
 		super.initialise();
+
 		this.receivingInboundURI = fr.sorbonne_u.components.AbstractPort.generatePortURI();
 		this.receptionPortURI = this.receivingInboundURI;
+
 		this.receivingInboundPort =
 				new ClientInboundPortForPlugin(this.receivingInboundURI, this.getOwner(), this.getPluginURI());
 		this.receivingInboundPort.publishPort();
@@ -164,7 +117,13 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	}
 
 	protected ChannelMailbox mailboxFor(String channel) {
-		return this.reservationsByChannel.computeIfAbsent(channel, k -> new ChannelMailbox());
+		ChannelMailbox mb = this.mailboxes.get(channel);
+		if (mb == null) {
+			ChannelMailbox fresh = new ChannelMailbox();
+			ChannelMailbox previous = this.mailboxes.putIfAbsent(channel, fresh);
+			mb = previous == null ? fresh : previous;
+		}
+		return mb;
 	}
 
 	protected void ensureRegistrationRef() {
@@ -174,7 +133,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	}
 
 	protected void ensureRegistered() throws UnknownClientException {
-		this.ensureRegistrationRef();
+		ensureRegistrationRef();
 		try {
 			if (!this.registration.registered(this.receptionPortURI)) {
 				throw new UnknownClientException("Client not registered: " + this.receptionPortURI);
@@ -186,19 +145,38 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 		}
 	}
 
+	protected void ensureSubscribed(String channel)
+	throws UnknownClientException, UnknownChannelException, NotSubscribedChannelException {
+		ensureRegistered();
+		if (!channelExist(channel)) {
+			throw new UnknownChannelException(channel);
+		}
+		try {
+			if (!this.registration.subscribed(this.receptionPortURI, channel)) {
+				throw new NotSubscribedChannelException(channel);
+			}
+		} catch (UnknownChannelException e) {
+			throw e;
+		} catch (NotSubscribedChannelException e) {
+			throw e;
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
 	@Override
 	public boolean channelExist(String channel) {
 		try {
-			this.ensureRegistered();
+			ensureRegistered();
 			return this.registration.channelExist(channel);
 		} catch (Exception e) {
-			return false;
+			throw new RuntimeException(e);
 		}
 	}
 
 	@Override
 	public boolean channelAuthorised(String channel) throws UnknownClientException, UnknownChannelException {
-		this.ensureRegistered();
+		ensureRegistered();
 		try {
 			return this.registration.channelAuthorised(this.receptionPortURI, channel);
 		} catch (UnknownChannelException e) {
@@ -210,7 +188,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 
 	@Override
 	public boolean subscribed(String channel) throws UnknownClientException, UnknownChannelException {
-		this.ensureRegistered();
+		ensureRegistered();
 		try {
 			return this.registration.subscribed(this.receptionPortURI, channel);
 		} catch (UnknownChannelException e) {
@@ -222,16 +200,11 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 
 	@Override
 	public void subscribe(String channel, MessageFilterI filter)
-	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
-		this.ensureRegistered();
-		if (!this.channelAuthorised(channel)) {
-			throw new UnauthorisedClientException(this.receptionPortURI + " not authorised on " + channel);
-		}
+			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
+		ensureRegistered();
 		try {
 			this.registration.subscribe(this.receptionPortURI, channel, filter);
-		} catch (UnknownChannelException e) {
-			throw e;
-		} catch (UnauthorisedClientException e) {
+		} catch (UnknownChannelException | UnauthorisedClientException e) {
 			throw e;
 		} catch (Exception e) {
 			throw new RuntimeException(e);
@@ -240,15 +213,11 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 
 	@Override
 	public void unsubscribe(String channel)
-	throws UnknownClientException, UnknownChannelException,
-			   UnauthorisedClientException, NotSubscribedChannelException {
-		this.ensureRegistered();
-		if (!this.channelAuthorised(channel)) {
-			throw new UnauthorisedClientException(this.receptionPortURI + " not authorised on " + channel);
-		}
+			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException, NotSubscribedChannelException {
+		ensureRegistered();
 		try {
 			this.registration.unsubscribe(this.receptionPortURI, channel);
-		} catch (UnknownChannelException | NotSubscribedChannelException | UnauthorisedClientException e) {
+		} catch (UnknownChannelException | UnauthorisedClientException | NotSubscribedChannelException e) {
 			throw e;
 		} catch (Exception e) {
 			throw new RuntimeException(e);
@@ -257,91 +226,116 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 
 	@Override
 	public void modifyFilter(String channel, MessageFilterI filter)
-	throws UnknownClientException, UnknownChannelException,
-			   UnauthorisedClientException, NotSubscribedChannelException {
-		this.ensureRegistered();
-		if (!this.channelAuthorised(channel)) {
-			throw new UnauthorisedClientException(this.receptionPortURI + " not authorised on " + channel);
-		}
+			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException, NotSubscribedChannelException {
+		ensureRegistered();
 		try {
 			this.registration.modifyFilter(this.receptionPortURI, channel, filter);
-		} catch (UnknownChannelException | NotSubscribedChannelException | UnauthorisedClientException e) {
+		} catch (UnknownChannelException | UnauthorisedClientException | NotSubscribedChannelException e) {
 			throw e;
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
 	}
 
+	public boolean hasPendingMessages() {
+		return !this.passiveInbox.isEmpty();
+	}
+
+	public boolean hasPendingMessages(String channel) throws UnknownClientException, UnknownChannelException {
+		ensureRegistered();
+		if (!channelExist(channel)) throw new UnknownChannelException(channel);
+		BlockingQueue<MessageI> q = this.passivePerChannel.get(channel);
+		return q != null && !q.isEmpty();
+	}
+
+	public MessageEntry waitForNextMessage() throws InterruptedException {
+		return this.passiveInbox.take();
+	}
+
+	public MessageEntry waitForNextMessage(Duration d) throws InterruptedException {
+		Objects.requireNonNull(d);
+		return this.passiveInbox.poll(d.toMillis(), TimeUnit.MILLISECONDS);
+	}
 
 	@Override
 	public MessageI waitForNextMessage(String channel)
-	throws UnknownClientException, UnknownChannelException,
-			   UnauthorisedClientException, NotSubscribedChannelException {
-		this.ensureReservationPreconditions(channel);
-		WaitingReservation r = new WaitingReservation();
-		ChannelMailbox mailbox = this.mailboxFor(channel);
-		mailbox.addReservation(r);
+			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException,
+			NotSubscribedChannelException {
+		MessageReservation reservation = this.reserveMessage(channel);
 		try {
-			return r.slot.take();
-		} catch (InterruptedException e) {
-			mailbox.removeReservation(r);
-			Thread.currentThread().interrupt();
-			return null;
+			return reservation.future.get();
+		} catch (Exception e) {
+			throw new RuntimeException(e);
 		}
 	}
 
 	@Override
 	public MessageI waitForNextMessage(String channel, Duration d)
-	throws UnknownClientException, UnknownChannelException,
-			   UnauthorisedClientException, NotSubscribedChannelException {
+			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException,
+			NotSubscribedChannelException {
 		Objects.requireNonNull(d);
-		this.ensureReservationPreconditions(channel);
-		WaitingReservation r = new WaitingReservation();
-		ChannelMailbox mailbox = this.mailboxFor(channel);
-		mailbox.addReservation(r);
+		MessageReservation reservation = this.reserveMessage(channel);
 		try {
-			MessageI m = r.slot.poll(d.toMillis(), TimeUnit.MILLISECONDS);
-			if (m == null) {
-				mailbox.removeReservation(r);
-			}
-			return m;
-		} catch (InterruptedException e) {
-			mailbox.removeReservation(r);
-			Thread.currentThread().interrupt();
+			return reservation.future.get(d.toMillis(), TimeUnit.MILLISECONDS);
+		} catch (TimeoutException e) {
+			this.cancelReservation(channel, reservation);
 			return null;
+		} catch (Exception e) {
+			throw new RuntimeException(e);
 		}
 	}
 
 	@Override
 	public Future<MessageI> getNextMessage(String channel)
-	throws UnknownClientException, UnknownChannelException,
-			   UnauthorisedClientException, NotSubscribedChannelException {
-		this.ensureReservationPreconditions(channel);
-		FutureReservation r = new FutureReservation();
-		this.mailboxFor(channel).addReservation(r);
-		return r.future;
+			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException,
+			NotSubscribedChannelException {
+		return this.reserveMessage(channel).future;
 	}
 
-	protected void ensureReservationPreconditions(String channel)
-	throws UnknownClientException, UnknownChannelException,
-			   UnauthorisedClientException, NotSubscribedChannelException {
-		this.ensureRegistered();
-		if (!this.channelExist(channel)) {
-			throw new UnknownChannelException(channel);
+	protected MessageReservation reserveMessage(String channel)
+			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException,
+			NotSubscribedChannelException {
+		ensureSubscribed(channel);
+		MessageReservation reservation = new MessageReservation();
+		ChannelMailbox mailbox = this.mailboxFor(channel);
+		synchronized (mailbox) {
+			mailbox.reservations.addLast(reservation);
 		}
-		if (!this.channelAuthorised(channel)) {
-			throw new UnauthorisedClientException(this.receptionPortURI + " not authorised on " + channel);
+		return reservation;
+	}
+
+	protected void cancelReservation(String channel, MessageReservation reservation) {
+		ChannelMailbox mailbox = this.mailboxes.get(channel);
+		if (mailbox == null) {
+			return;
 		}
-		if (!this.subscribed(channel)) {
-			throw new NotSubscribedChannelException(channel);
+		synchronized (mailbox) {
+			mailbox.reservations.remove(reservation);
 		}
 	}
 
 	public void receive(String channel, MessageI message) {
 		ChannelMailbox mailbox = this.mailboxFor(channel);
-		if (mailbox.deliverIfReserved(message)) {
+		MessageReservation reservation = null;
+		synchronized (mailbox) {
+			if (!mailbox.reservations.isEmpty()) {
+				reservation = mailbox.reservations.pollFirst();
+			}
+		}
+
+		if (reservation != null) {
+			reservation.future.complete(message);
 			return;
 		}
+
+		this.passiveInbox.offer(new MessageEntry(channel, message));
+		BlockingQueue<MessageI> q = this.passivePerChannel.get(channel);
+		if (q == null) {
+			BlockingQueue<MessageI> fresh = new LinkedBlockingQueue<MessageI>();
+			BlockingQueue<MessageI> previous = this.passivePerChannel.putIfAbsent(channel, fresh);
+			q = previous == null ? fresh : previous;
+		}
+		q.offer(message);
 
 		MessageHandlerI h = this.messageHandler;
 		if (h != null) {
@@ -356,7 +350,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	public void receive(String channel, MessageI[] messages) {
 		if (messages == null) return;
 		for (MessageI m : messages) {
-			this.receive(channel, m);
+			receive(channel, m);
 		}
 	}
 }

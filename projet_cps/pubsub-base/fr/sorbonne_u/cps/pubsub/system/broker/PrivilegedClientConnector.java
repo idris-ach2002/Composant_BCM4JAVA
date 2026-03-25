@@ -22,10 +22,6 @@ public class PrivilegedClientConnector extends AbstractConnector implements Priv
 		((PrivilegedClientCI) this.offering).createChannel(receptionPortURI, channel, autorisedUsers);
 	}
 
-	@Override
-	public boolean isAuthorisedUser(String channel, String uri) throws Exception {
-		return ((PrivilegedClientCI) this.offering).isAuthorisedUser(channel, uri);
-	}
 
 	@Override
 	public void modifyAuthorisedUsers(String receptionPortURI, String channel, String autorisedUsers)
@@ -33,11 +29,7 @@ public class PrivilegedClientConnector extends AbstractConnector implements Priv
 		((PrivilegedClientCI) this.offering).modifyAuthorisedUsers(receptionPortURI, channel, autorisedUsers);
 	}
 
-	@Override
-	public void removeAuthorisedUsers(String receptionPortURI, String channel, String regularExpression)
-	throws Exception {
-		((PrivilegedClientCI) this.offering).removeAuthorisedUsers(receptionPortURI, channel, regularExpression);
-	}
+
 
 	@Override
 	public void destroyChannel(String receptionPortURI, String channel) throws Exception {
