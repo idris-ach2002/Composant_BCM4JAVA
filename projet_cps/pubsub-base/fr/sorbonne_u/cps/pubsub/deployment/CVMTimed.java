@@ -39,7 +39,7 @@ public class CVMTimed extends AbstractCVM {
 
 	public static final long DELAY_TO_START = 4000L;
 	public static final long END_SLEEP_DURATION = 8000L;
-	public static final double ACCELERATION_FACTOR = 60.0;
+	public static final double ACCELERATION_FACTOR = 50.0;
 
 	public static final long EXECUTION_DURATION =
 			(long) (DELAY_TO_START + 1000L +
@@ -80,7 +80,7 @@ public class CVMTimed extends AbstractCVM {
 
 		String uriBroker = AbstractComponent.createComponent(
 				Broker.class.getCanonicalName(),
-				new Object[] { 6, 12, 3, 5, 6 });
+				new Object[] { 5, 10, 3, 5, 6 });
 		assert this.isDeployedComponent(uriBroker);
 		System.out.println("Broker passed");
 
@@ -206,6 +206,7 @@ public class CVMTimed extends AbstractCVM {
 					new TestStep(CLOCK_URI, MANAGER_URI, tManagerDestroy,
 							owner -> ((Manager) owner).doDestroyChannel("std-extra-1")),
 
+					// register
 					new TestStep(CLOCK_URI, EOL_NORTH_URI, tEolReg,
 							owner -> ((Eolienne) owner).doRegisterFree()),
 					new TestStep(CLOCK_URI, EOL_SOUTH_URI, tEolReg,
@@ -214,7 +215,8 @@ public class CVMTimed extends AbstractCVM {
 							owner -> ((Eolienne) owner).doRegisterFree()),
 					new TestStep(CLOCK_URI, EOL_BACKUP_URI, tEolReg,
 							owner -> ((Eolienne) owner).doRegisterFree()),
-
+					
+					// Subscribe
 					new TestStep(CLOCK_URI, EOL_NORTH_URI, tEolSub,
 							owner -> ((Eolienne) owner).doSubscribe()),
 					new TestStep(CLOCK_URI, EOL_SOUTH_URI, tEolSub,
@@ -223,13 +225,16 @@ public class CVMTimed extends AbstractCVM {
 							owner -> ((Eolienne) owner).doSubscribe()),
 					new TestStep(CLOCK_URI, EOL_BACKUP_URI, tEolSub,
 							owner -> ((Eolienne) owner).doSubscribe()),
+					
+					
 					new TestStep(CLOCK_URI, EOL_BACKUP_URI, tBackupArmFuture1,
 							owner -> ((Eolienne) owner).doArmWindFuture()),
 					new TestStep(CLOCK_URI, EOL_BACKUP_URI, tBackupArmFuture2,
 							owner -> ((Eolienne) owner).doArmWindFuture()),
 					new TestStep(CLOCK_URI, EOL_COAST_URI, tCoastTimedWait,
-							owner -> ((Eolienne) owner).doWaitForAlertTimeout(700)),
-
+							owner -> ((Eolienne) owner).doWaitForAlertTimeout(3000)),
+					
+					// Meteo stations register + installe publisgingPliugin
 					new TestStep(CLOCK_URI, MS_NORTH_URI, tStationsReg,
 							owner -> ((MeteoStation) owner).doRegisterFree()),
 					new TestStep(CLOCK_URI, MS_SOUTH_URI, tStationsReg,
@@ -242,7 +247,8 @@ public class CVMTimed extends AbstractCVM {
 							owner -> ((MeteoStation) owner).doInstallPublishingPlugin()),
 					new TestStep(CLOCK_URI, MS_COAST_URI, tStationsPlug,
 							owner -> ((MeteoStation) owner).doInstallPublishingPlugin()),
-
+					
+					// Meteo office register + installe publisgingPliugin
 					new TestStep(CLOCK_URI, MO_NORTH_URI, tOfficesReg,
 							owner -> ((MeteoOffice) owner).doRegisterFree()),
 					new TestStep(CLOCK_URI, MO_COAST_URI, tOfficesReg,
@@ -251,7 +257,8 @@ public class CVMTimed extends AbstractCVM {
 							owner -> ((MeteoOffice) owner).doInstallPublishingPlugin()),
 					new TestStep(CLOCK_URI, MO_COAST_URI, tOfficesPlug,
 							owner -> ((MeteoOffice) owner).doInstallPublishingPlugin()),
-
+					
+					// Les 3 Meteo stations envoient des infos sur le vent 
 					new TestStep(CLOCK_URI, MS_NORTH_URI, tWave1,
 							owner -> ((MeteoStation) owner).doPublishBurst(new double[][] {
 								{ 10.0, 20.0, 14.0 },

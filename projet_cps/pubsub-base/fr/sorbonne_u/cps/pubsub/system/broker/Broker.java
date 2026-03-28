@@ -120,7 +120,7 @@ public class Broker extends AbstractComponent {
 		final String creatorReceptionPortURI;
 		final ConcurrentHashMap<String, SubscriptionInfo> subscriptions;
 		final ReentrantReadWriteLock adminLock;
-		final AtomicInteger pendingMessages;
+		AtomicInteger pendingMessages;
 		volatile String authorisedUsersRegularExpression;
 		volatile Pattern authorisedUsersPattern;
 		volatile boolean acceptingPublications;
@@ -242,7 +242,10 @@ public class Broker extends AbstractComponent {
 		this.traceMessage("Broker started. Reg=" + BROKER_REG_URI + " Pub=" + BROKER_PUB_URI + " (Priv="
 				+ BROKER_PRIV_URI + ")");
 	}
-
+	
+	/*
+	 * Initiation du pipeline
+	 */
 	@Override
 	public synchronized void start() throws ComponentStartException {
 		super.start();
@@ -664,7 +667,7 @@ public class Broker extends AbstractComponent {
 			}
 			c.pendingMessages.incrementAndGet();
 			this.traceMessage("enqueuePublication channel=" + channel + " from=" + publisherReceptionPortURI
-					+ " pending=" + c.pendingMessages.get() + "\n");
+					+ " pending=" + c.pendingMessages + "\n");
 			this.receptionQueue.offer(new PublishEnvelope(
 					publisherReceptionPortURI,
 					channel,

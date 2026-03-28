@@ -3,11 +3,9 @@ package fr.sorbonne_u.cps.pubsub.plugins.client;
 import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.Objects;
-import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Future;
-import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
@@ -26,6 +24,7 @@ import fr.sorbonne_u.cps.pubsub.plugins.interfaces.ClientSubscriptionI;
 
 public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptionI {
 	private static final long serialVersionUID = 1L;
+	protected int executorIndex = 0;
 
 	public interface MessageHandlerI {
 		void handle(String channel, MessageI msg) throws Exception;
@@ -55,9 +54,6 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	protected String receptionPortURI;
 	protected RegistrationCI registration;
 
-	protected final BlockingQueue<MessageEntry> passiveInbox = new LinkedBlockingQueue<MessageEntry>();
-	protected final ConcurrentHashMap<String, BlockingQueue<MessageI>> passivePerChannel =
-			new ConcurrentHashMap<String, BlockingQueue<MessageI>>();
 	protected final ConcurrentHashMap<String, ChannelMailbox> mailboxes =
 			new ConcurrentHashMap<String, ChannelMailbox>();
 
@@ -69,7 +65,6 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 				this.getOwner().traceMessage("[ReceivingPlugin] " + msg + "\n");
 			}
 		} catch (Exception e) {
-			// ignore tracing failures
 		}
 	}
 
@@ -87,7 +82,12 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 		this.receptionPortURI = this.receivingInboundURI;
 
 		this.receivingInboundPort =
-				new ClientInboundPortForPlugin(this.receivingInboundURI, this.getOwner(), this.getPluginURI());
+				new ClientInboundPortForPlugin(
+						this.receivingInboundURI,
+						this.getOwner(),
+						this.getPluginURI(),
+						this,
+						this.executorIndex);
 		this.receivingInboundPort.publishPort();
 	}
 
@@ -124,6 +124,10 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 
 	public String getReceptionPortURI() {
 		return this.receptionPortURI;
+	}
+	
+	public void setExecutorIndex(int index) {
+		executorIndex = index;
 	}
 
 	protected ChannelMailbox mailboxFor(String channel) {
@@ -247,25 +251,6 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 		}
 	}
 
-	public boolean hasPendingMessages() {
-		return !this.passiveInbox.isEmpty();
-	}
-
-	public boolean hasPendingMessages(String channel) throws UnknownClientException, UnknownChannelException {
-		ensureRegistered();
-		if (!channelExist(channel)) throw new UnknownChannelException(channel);
-		BlockingQueue<MessageI> q = this.passivePerChannel.get(channel);
-		return q != null && !q.isEmpty();
-	}
-
-	public MessageEntry waitForNextMessage() throws InterruptedException {
-		return this.passiveInbox.take();
-	}
-
-	public MessageEntry waitForNextMessage(Duration d) throws InterruptedException {
-		Objects.requireNonNull(d);
-		return this.passiveInbox.poll(d.toMillis(), TimeUnit.MILLISECONDS);
-	}
 
 	@Override
 	public MessageI waitForNextMessage(String channel)
@@ -336,39 +321,35 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	}
 
 	public void receive(String channel, MessageI message) {
-		this.trace("receive channel=" + channel + " payload=" + String.valueOf(message == null ? null : message.getPayload()));
-		ChannelMailbox mailbox = this.mailboxFor(channel);
-		MessageReservation reservation = null;
-		synchronized (mailbox) {
-			if (!mailbox.reservations.isEmpty()) {
-				reservation = mailbox.reservations.pollFirst();
-			}
-		}
+	    this.trace("receive channel=" + channel + " payload=" +
+	        String.valueOf(message == null ? null : message.getPayload()));
 
-		if (reservation != null) {
-			this.trace("complete reserved future on channel=" + channel);
-			reservation.future.complete(message);
-			return;
-		}
+	    ChannelMailbox mailbox = this.mailboxFor(channel);
+	    MessageReservation reservation = null;
 
-		this.passiveInbox.offer(new MessageEntry(channel, message));
-		BlockingQueue<MessageI> q = this.passivePerChannel.get(channel);
-		if (q == null) {
-			BlockingQueue<MessageI> fresh = new LinkedBlockingQueue<MessageI>();
-			BlockingQueue<MessageI> previous = this.passivePerChannel.putIfAbsent(channel, fresh);
-			q = previous == null ? fresh : previous;
-		}
-		q.offer(message);
-		this.trace("store passive message on channel=" + channel);
+	    synchronized (mailbox) {
+	        if (!mailbox.reservations.isEmpty()) {
+	            reservation = mailbox.reservations.pollFirst();
+	        }
+	    }
 
-		MessageHandlerI h = this.messageHandler;
-		if (h != null) {
-			try {
-				h.handle(channel, message);
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-		}
+	    if (reservation != null) {
+	    	this.trace("complete reserved future on channel=" + channel);
+	    	reservation.future.complete(message);
+	    	return;
+	    }
+
+	    MessageHandlerI h = this.messageHandler;
+	    if (h != null) {
+	        try {
+	            h.handle(channel, message);
+	        } catch (Exception e) {
+	            e.printStackTrace();
+	        }
+	    } else {
+	    	this.trace("message dropped on channel=" + channel
+	    			+ " (no waiting reservation and no handler)");
+	    }
 	}
 
 	public void receive(String channel, MessageI[] messages) {
