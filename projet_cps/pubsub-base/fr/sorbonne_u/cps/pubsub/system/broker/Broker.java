@@ -40,12 +40,14 @@ public class Broker extends AbstractComponent {
 	public static final String BROKER_PUB_URI = "broker_publishing_inbound_port_uri";
 	public static final String BROKER_PRIV_URI = "broker_privileged_inbound_port_uri";
 
+	public static final String POOL_ACCEPT_URI = "accepting_pool";
 	public static final String POOL_PUBLISH_URI = "publishing_pool";
 	public static final String POOL_FILTER_URI = "filters_pool";
 	public static final String POOL_RECEIVE_URI = "receiving_pool";
 
 	protected static final int DEFAULT_STANDARD_QUOTA = 5;
 	protected static final int DEFAULT_PREMIUM_QUOTA = 10;
+	protected static final int DEFAULT_ACCEPT_THREADS = 2;
 	protected static final int DEFAULT_PUBLISH_THREADS = 2;
 	protected static final int DEFAULT_FILTER_THREADS = 4;
 	protected static final int DEFAULT_RECEIVE_THREADS = 6;
@@ -150,6 +152,7 @@ public class Broker extends AbstractComponent {
 
 	protected final int standardChannelQuota;
 	protected final int premiumChannelQuota;
+	protected final int acceptWorkerCount;
 	protected final int publishWorkerCount;
 	protected final int filterWorkerCount;
 	protected final int receiveWorkerCount;
@@ -163,10 +166,12 @@ public class Broker extends AbstractComponent {
 	protected final BlockingQueue<PublishEnvelope> filteringQueue;
 	protected final BlockingQueue<DeliveryEnvelope> deliveryQueue;
 
+	protected final int acceptExecutorIndex;
 	protected final int publishExecutorIndex;
 	protected final int filterExecutorIndex;
 	protected final int receiveExecutorIndex;
 	protected volatile boolean running;
+	protected volatile boolean acceptingInboundPublications;
 
 	protected final BrokerInBoundPort registrationIn;
 	protected final BrokerPublishingInboundPort publishingIn;
@@ -189,6 +194,7 @@ public class Broker extends AbstractComponent {
 
 		this.standardChannelQuota = stdChannelQuota;
 		this.premiumChannelQuota = premiumChannelQuota;
+		this.acceptWorkerCount = DEFAULT_ACCEPT_THREADS;
 		this.publishWorkerCount = publishThreads;
 		this.filterWorkerCount = filterThreads;
 		this.receiveWorkerCount = receiveThreads;
@@ -202,9 +208,11 @@ public class Broker extends AbstractComponent {
 		this.filteringQueue = new LinkedBlockingQueue<PublishEnvelope>();
 		this.deliveryQueue = new LinkedBlockingQueue<DeliveryEnvelope>();
 
+		this.createNewExecutorService(POOL_ACCEPT_URI, this.acceptWorkerCount, false);
 		this.createNewExecutorService(POOL_PUBLISH_URI, publishThreads, false);
 		this.createNewExecutorService(POOL_FILTER_URI, filterThreads, false);
 		this.createNewExecutorService(POOL_RECEIVE_URI, receiveThreads, false);
+		this.acceptExecutorIndex = this.getExecutorServiceIndex(POOL_ACCEPT_URI);
 		this.publishExecutorIndex = this.getExecutorServiceIndex(POOL_PUBLISH_URI);
 		this.filterExecutorIndex = this.getExecutorServiceIndex(POOL_FILTER_URI);
 		this.receiveExecutorIndex = this.getExecutorServiceIndex(POOL_RECEIVE_URI);
@@ -221,11 +229,11 @@ public class Broker extends AbstractComponent {
 		this.registrationIn.publishPort();
 
 		this.publishingIn = new BrokerPublishingInboundPort(
-				BROKER_PUB_URI, this.publishExecutorIndex, this, this.notificationPort);
+				BROKER_PUB_URI, this.acceptExecutorIndex, this, this.notificationPort);
 		this.publishingIn.publishPort();
 
 		this.privilegedIn = new BrokerPrivilegedInboundPort(
-				BROKER_PRIV_URI, this.publishExecutorIndex, this, this.notificationPort);
+				BROKER_PRIV_URI, this.acceptExecutorIndex, this, this.notificationPort);
 		this.privilegedIn.publishPort();
 
 		this.getTracer().setTitle(this.getClass().getSimpleName());
@@ -239,6 +247,7 @@ public class Broker extends AbstractComponent {
 	public synchronized void start() throws ComponentStartException {
 		super.start();
 		this.running = true;
+		this.acceptingInboundPublications = true;
 		try {
 			for (int i = 0; i < this.publishWorkerCount; i++) {
 				this.runTask(this.publishExecutorIndex, o -> ((Broker) o).receptionWorkerLoop());
@@ -633,6 +642,10 @@ public class Broker extends AbstractComponent {
 	protected void enqueuePublication(String publisherReceptionPortURI, String channel, MessageI message,
 			String abnormalNotificationInboundPortURI)
 			throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
+		if (!this.acceptingInboundPublications) {
+			this.traceMessage("Ignoring late publication on " + channel + " from " + publisherReceptionPortURI + " (broker stopping)\n");
+			return;
+		}
 		ClientInfo publisher = this.registeredClients.get(publisherReceptionPortURI);
 		if (publisher == null) {
 			throw new UnknownIdentifierException(publisherReceptionPortURI);
@@ -650,6 +663,8 @@ public class Broker extends AbstractComponent {
 				throw new UnauthorisedClientException(publisherReceptionPortURI + " not authorised on " + channel);
 			}
 			c.pendingMessages.incrementAndGet();
+			this.traceMessage("enqueuePublication channel=" + channel + " from=" + publisherReceptionPortURI
+					+ " pending=" + c.pendingMessages.get() + "\n");
 			this.receptionQueue.offer(new PublishEnvelope(
 					publisherReceptionPortURI,
 					channel,
@@ -665,6 +680,7 @@ public class Broker extends AbstractComponent {
 			try {
 				PublishEnvelope env = this.receptionQueue.poll(200L, TimeUnit.MILLISECONDS);
 				if (env != null) {
+					this.traceMessage("reception->filter channel=" + env.channel + "\n");
 					this.filteringQueue.put(env);
 				}
 			} catch (InterruptedException e) {
@@ -691,7 +707,10 @@ public class Broker extends AbstractComponent {
 				for (SubscriptionInfo si : c.subscriptions.values()) {
 					try {
 						MessageFilterI f = si.filter;
-						if (f == null || f.match(env.message)) {
+						boolean matched = f == null || f.match(env.message);
+						this.traceMessage("filter channel=" + env.channel + " recipient="
+								+ si.client.clientReceivingInboundURI + " matched=" + matched + "\n");
+						if (matched) {
 							matchedRecipients += 1;
 							this.deliveryQueue.put(DeliveryEnvelope.delivery(env.channel, env.message, si.client.toClient));
 						}
@@ -725,6 +744,8 @@ public class Broker extends AbstractComponent {
 				}
 				if (this.channels.containsKey(env.channel)) {
 					try {
+						this.traceMessage("deliver channel=" + env.channel + " to="
+								+ env.recipient.getPortURI() + "\n");
 						env.recipient.receive(env.channel, env.message);
 					} catch (Exception e) {
 						e.printStackTrace();
@@ -742,7 +763,9 @@ public class Broker extends AbstractComponent {
 		if (c == null) {
 			return;
 		}
-		if (c.pendingMessages.decrementAndGet() <= 0) {
+		int remaining = c.pendingMessages.decrementAndGet();
+		this.traceMessage("publicationCompleted channel=" + channel + " remaining=" + remaining + "\n");
+		if (remaining <= 0) {
 			this.cleanupIfDrained(channel);
 		}
 	}
@@ -789,9 +812,40 @@ public class Broker extends AbstractComponent {
 		}
 	}
 
+
+	protected void awaitProcessingDrained(long timeoutMillis) {
+		long deadline = System.currentTimeMillis() + timeoutMillis;
+		while (System.currentTimeMillis() < deadline) {
+			boolean queuesEmpty = this.receptionQueue.isEmpty()
+					&& this.filteringQueue.isEmpty()
+					&& this.deliveryQueue.isEmpty();
+			boolean noPending = true;
+			for (Channel c : this.channels.values()) {
+				if (c.pendingMessages.get() > 0) {
+					noPending = false;
+					break;
+				}
+			}
+			if (queuesEmpty && noPending) {
+				return;
+			}
+			try {
+				Thread.sleep(50L);
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+				return;
+			}
+		}
+		this.traceMessage("Broker shutdown with residual work: reception=" + this.receptionQueue.size()
+				+ " filtering=" + this.filteringQueue.size()
+				+ " delivery=" + this.deliveryQueue.size() + "\n");
+	}
+
 	@Override
 	public synchronized void finalise() throws Exception {
+		this.acceptingInboundPublications = false;
 		this.running = false;
+		this.awaitProcessingDrained(3000L);
 		if (this.notificationPort.connected()) {
 			this.doPortDisconnection(this.notificationPort.getPortURI());
 		}
@@ -800,7 +854,9 @@ public class Broker extends AbstractComponent {
 
 	@Override
 	public synchronized void shutdown() throws fr.sorbonne_u.components.exceptions.ComponentShutdownException {
+		this.acceptingInboundPublications = false;
 		this.running = false;
+		this.awaitProcessingDrained(3000L);
 		try {
 			if (this.registrationIn != null && this.registrationIn.isPublished()) {
 				try { this.registrationIn.unpublishPort(); } catch (Exception ignore) { }

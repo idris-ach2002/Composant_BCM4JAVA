@@ -147,6 +147,7 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 	@Override
 	public void publish(String channel, MessageI message)
 	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
+		this.logMessage("[PublishingPlugin] publish one from=" + this.receptionPortURI + " channel=" + channel);
 		this.ensureRegistered();
 		this.ensureChannelExists(channel);
 		if (!this.channelAuthorised(channel)) {
@@ -162,6 +163,7 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 	@Override
 	public void publish(String channel, ArrayList<MessageI> messages)
 	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
+		this.logMessage("[PublishingPlugin] publish batch from=" + this.receptionPortURI + " channel=" + channel + " size=" + (messages == null ? 0 : messages.size()));
 		this.ensureRegistered();
 		this.ensureChannelExists(channel);
 		if (!this.channelAuthorised(channel)) {
@@ -176,6 +178,7 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 
 	@Override
 	public void asyncPublishAndNotify(String channel, MessageI message) {
+		this.logMessage("[PublishingPlugin] asyncPublishAndNotify one from=" + this.receptionPortURI + " channel=" + channel);
 		try {
 			if (this.abnormalTerminationNotificationInboundPortURI == null
 					|| this.abnormalTerminationNotificationInboundPortURI.isEmpty()) {
@@ -194,6 +197,7 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 
 	@Override
 	public void asyncPublishAndNotify(String channel, ArrayList<MessageI> messages) {
+		this.logMessage("[PublishingPlugin] asyncPublishAndNotify batch from=" + this.receptionPortURI + " channel=" + channel + " size=" + (messages == null ? 0 : messages.size()));
 		try {
 			if (this.abnormalTerminationNotificationInboundPortURI == null
 					|| this.abnormalTerminationNotificationInboundPortURI.isEmpty()) {
@@ -209,4 +213,13 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 			throw new RuntimeException(e);
 		}
 	}
+
+	protected void logMessage(String m) {
+		try {
+			this.getOwner().traceMessage(m + "\n");
+		} catch (Exception e) {
+			System.out.println(m);
+		}
+	}
+
 }

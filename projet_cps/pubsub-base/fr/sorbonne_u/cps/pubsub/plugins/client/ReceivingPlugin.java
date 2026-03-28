@@ -63,6 +63,16 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 
 	protected volatile MessageHandlerI messageHandler;
 
+	protected void trace(String msg) {
+		try {
+			if (this.getOwner() != null) {
+				this.getOwner().traceMessage("[ReceivingPlugin] " + msg + "\n");
+			}
+		} catch (Exception e) {
+			// ignore tracing failures
+		}
+	}
+
 	@Override
 	public void installOn(ComponentI owner) throws Exception {
 		super.installOn(owner);
@@ -278,7 +288,14 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 		try {
 			return reservation.future.get(d.toMillis(), TimeUnit.MILLISECONDS);
 		} catch (TimeoutException e) {
-			this.cancelReservation(channel, reservation);
+			boolean removed = this.cancelReservation(channel, reservation);
+			if (!removed && reservation.future.isDone()) {
+				try {
+					return reservation.future.get();
+				} catch (Exception ex) {
+					throw new RuntimeException(ex);
+				}
+			}
 			return null;
 		} catch (Exception e) {
 			throw new RuntimeException(e);
@@ -301,20 +318,25 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 		synchronized (mailbox) {
 			mailbox.reservations.addLast(reservation);
 		}
+		this.trace("reserveMessage channel=" + channel + " waiting=" + mailbox.reservations.size());
 		return reservation;
 	}
 
-	protected void cancelReservation(String channel, MessageReservation reservation) {
+	protected boolean cancelReservation(String channel, MessageReservation reservation) {
 		ChannelMailbox mailbox = this.mailboxes.get(channel);
 		if (mailbox == null) {
-			return;
+			return false;
 		}
 		synchronized (mailbox) {
-			mailbox.reservations.remove(reservation);
+			if (reservation.future.isDone()) {
+				return false;
+			}
+			return mailbox.reservations.remove(reservation);
 		}
 	}
 
 	public void receive(String channel, MessageI message) {
+		this.trace("receive channel=" + channel + " payload=" + String.valueOf(message == null ? null : message.getPayload()));
 		ChannelMailbox mailbox = this.mailboxFor(channel);
 		MessageReservation reservation = null;
 		synchronized (mailbox) {
@@ -324,6 +346,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 		}
 
 		if (reservation != null) {
+			this.trace("complete reserved future on channel=" + channel);
 			reservation.future.complete(message);
 			return;
 		}
@@ -336,6 +359,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 			q = previous == null ? fresh : previous;
 		}
 		q.offer(message);
+		this.trace("store passive message on channel=" + channel);
 
 		MessageHandlerI h = this.messageHandler;
 		if (h != null) {

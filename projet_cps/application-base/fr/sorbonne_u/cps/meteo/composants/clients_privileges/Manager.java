@@ -146,4 +146,5 @@ public class Manager extends AbstractComponent {
 	public synchronized void shutdown() throws ComponentShutdownException {
 		super.shutdown();
 	}
+
 }

@@ -55,6 +55,8 @@ public class Eolienne extends AbstractComponent {
 	protected ReceivingPlugin receivingPlugin;
 
 	protected final ArrayList<WindDataI> buffer = new ArrayList<>();
+	protected final Object stateLock = new Object();
+	protected final Object futuresLock = new Object();
 
 	protected double avgX = 0.0;
 	protected double avgY = 0.0;
@@ -117,18 +119,22 @@ public class Eolienne extends AbstractComponent {
 			if (payload instanceof WindDataI) {
 				WindDataI wd = (WindDataI) payload;
 				this.traceMessage("[" + eolId + "] RECV wind on " + channel + " force=" + wd.force() + "\n");
+				synchronized (stateLock) {
 				if (shutdownMode) {
 					this.traceMessage("[" + eolId + "] IGNORE wind (shutdown mode)\n");
 					return;
 				}
 				acceptWindData(wd);
 				computeResultingWind();
+				}
 			} else if (payload instanceof MeteoAlertI) {
 				MeteoAlertI a = (MeteoAlertI) payload;
 				this.traceMessage("[" + eolId + "] ALERT received on " + channel + ": level="
 						+ a.getLevel() + " type=" + a.getAlertType() + "\n");
 				if (a.getLevel() == MeteoAlertI.Level.RED) {
-					shutdownMode = true;
+					synchronized (stateLock) {
+						shutdownMode = true;
+					}
 					this.traceMessage("[" + eolId + "] >>> PROTECTION MODE ON (shutdown)\n");
 				}
 			} else {
@@ -139,29 +145,33 @@ public class Eolienne extends AbstractComponent {
 
 	public void acceptWindData(WindDataI data) {
 		if (data == null) return;
-		this.buffer.add(data);
+		synchronized (this.stateLock) {
+			this.buffer.add(data);
+		}
 		this.traceMessage("[" + eolId + "] wind accepted x=" + data.xComponent() + " y=" + data.yComponent()
 				+ " force=" + data.force() + "\n");
 	}
 
 	public void computeResultingWind() {
-		if (buffer.isEmpty()) return;
+		synchronized (this.stateLock) {
+			if (buffer.isEmpty()) return;
 
-		double sumX = 0.0, sumY = 0.0;
-		for (WindDataI d : buffer) {
-			sumX += d.xComponent();
-			sumY += d.yComponent();
+			double sumX = 0.0, sumY = 0.0;
+			for (WindDataI d : buffer) {
+				sumX += d.xComponent();
+				sumY += d.yComponent();
+			}
+
+			this.avgX = sumX / buffer.size();
+			this.avgY = sumY / buffer.size();
+			this.avgForce = Math.sqrt(this.avgX * this.avgX + this.avgY * this.avgY);
+
+			double angle = Math.toDegrees(Math.atan2(this.avgY, this.avgX));
+			if (angle < 0) angle += 360.0;
+			this.orientationDeg = angle;
+
+			this.buffer.clear();
 		}
-
-		this.avgX = sumX / buffer.size();
-		this.avgY = sumY / buffer.size();
-		this.avgForce = Math.sqrt(this.avgX * this.avgX + this.avgY * this.avgY);
-
-		double angle = Math.toDegrees(Math.atan2(this.avgY, this.avgX));
-		if (angle < 0) angle += 360.0;
-		this.orientationDeg = angle;
-
-		this.buffer.clear();
 
 		this.traceMessage("[" + eolId + "] resulting wind avgForce=" + avgForce
 				+ " orientationDeg=" + orientationDeg + "\n");
@@ -218,8 +228,10 @@ public class Eolienne extends AbstractComponent {
 	public void doArmWindFuture() {
 		try {
 			Future<MessageI> f = this.receivingPlugin.getNextMessage(this.windChannel);
-			this.armedWindFutures.add(f);
-			this.traceMessage("[" + eolId + "] armed future #" + this.armedWindFutures.size() + " on " + this.windChannel + "\n");
+			synchronized (this.futuresLock) {
+				this.armedWindFutures.add(f);
+				this.traceMessage("[" + eolId + "] armed future #" + this.armedWindFutures.size() + " on " + this.windChannel + "\n");
+			}
 		} catch (Exception e) {
 			this.traceMessage("[" + eolId + "] arm future failed: " + e + "\n");
 		}
@@ -227,6 +239,7 @@ public class Eolienne extends AbstractComponent {
 
 	public void doCheckWindFuture() {
 		try {
+			synchronized (this.futuresLock) {
 			if (this.armedWindFutures.isEmpty()) {
 				this.traceMessage("[" + eolId + "] no armed future on wind\n");
 				return;
@@ -240,6 +253,7 @@ public class Eolienne extends AbstractComponent {
 				MessageI m = f.get();
 				Object p = m == null ? null : m.getPayload();
 				this.traceMessage("[" + eolId + "] wind future #" + (i + 1) + " completed payload=" + String.valueOf(p) + "\n");
+			}
 			}
 		} catch (Exception e) {
 			this.traceMessage("[" + eolId + "] check future failed: " + e + "\n");

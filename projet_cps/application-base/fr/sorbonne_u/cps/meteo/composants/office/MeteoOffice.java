@@ -238,4 +238,28 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 		}
 		super.shutdown();
 	}
+
+	
+	public void asyncReceiveFromBroker(String channel, MessageI message) {
+		this.traceMessage("[ASYNC-IN] owner=" + this.getClass().getSimpleName()
+				+ " channel=" + channel + " one message\n");
+		if (this.receivingPlugin == null) {
+			this.traceMessage("[ASYNC-IN] receivingPlugin == null, message dropped on channel " + channel + "\n");
+			return;
+		}
+		this.receivingPlugin.receive(channel, message);
+	}
+
+	
+	public void asyncReceiveFromBroker(String channel, MessageI[] messages) {
+		int n = messages == null ? 0 : messages.length;
+		this.traceMessage("[ASYNC-IN] owner=" + this.getClass().getSimpleName()
+				+ " channel=" + channel + " batch=" + n + "\n");
+		if (this.receivingPlugin == null) {
+			this.traceMessage("[ASYNC-IN] receivingPlugin == null, batch dropped on channel " + channel + "\n");
+			return;
+		}
+		this.receivingPlugin.receive(channel, messages);
+	}
+
 }

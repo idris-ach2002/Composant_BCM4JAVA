@@ -4,7 +4,6 @@ import java.time.Instant;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import fr.sorbonne_u.components.AbstractComponent;
-import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
 import fr.sorbonne_u.components.utils.tests.TestScenario;
 import fr.sorbonne_u.cps.pubsub.exceptions.AlreadyExistingChannelException;
 import fr.sorbonne_u.cps.pubsub.exceptions.ChannelQuotaExceededException;
@@ -151,8 +150,5 @@ public class Administrator extends AbstractComponent {
 		super.finalise();
 	}
 
-	@Override
-	public synchronized void shutdown() throws ComponentShutdownException {
-		super.shutdown();
-	}
+
 }

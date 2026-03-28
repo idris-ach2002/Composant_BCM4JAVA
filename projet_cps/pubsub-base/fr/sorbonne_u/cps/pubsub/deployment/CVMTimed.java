@@ -166,6 +166,7 @@ public class CVMTimed extends AbstractCVM {
 		Instant tCheckFuture = start.plusSeconds(50);
 		Instant tSwitchFilter = start.plusSeconds(52);
 		Instant tWave2 = start.plusSeconds(55);
+		//Instant tCheckFuture2 = start.plusSeconds(57);
 		Instant tSouthUnsub = start.plusSeconds(58);
 		Instant tWave3 = start.plusSeconds(60);
 		Instant tSouthResub = start.plusSeconds(63);
