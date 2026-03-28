@@ -230,7 +230,7 @@ public class Eolienne extends AbstractComponent {
 			Future<MessageI> f = this.receivingPlugin.getNextMessage(this.windChannel);
 			synchronized (this.futuresLock) {
 				this.armedWindFutures.add(f);
-				this.traceMessage("[" + eolId + "] armed future #" + this.armedWindFutures.size() + " on " + this.windChannel + "\n");
+				this.traceMessage("[" + eolId + "] armed future " + this.armedWindFutures.size() + " on " + this.windChannel + "\n");
 			}
 		} catch (Exception e) {
 			this.traceMessage("[" + eolId + "] arm future failed: " + e + "\n");

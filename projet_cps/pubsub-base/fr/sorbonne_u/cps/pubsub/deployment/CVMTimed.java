@@ -39,7 +39,7 @@ public class CVMTimed extends AbstractCVM {
 
 	public static final long DELAY_TO_START = 4000L;
 	public static final long END_SLEEP_DURATION = 8000L;
-	public static final double ACCELERATION_FACTOR = 50.0;
+	public static final double ACCELERATION_FACTOR = 10.0;
 
 	public static final long EXECUTION_DURATION =
 			(long) (DELAY_TO_START + 1000L +
@@ -130,7 +130,7 @@ public class CVMTimed extends AbstractCVM {
 			VerboseException.PRINT_STACK_TRACE = false;
 
 			CVMTimed cvm = new CVMTimed();
-			cvm.startStandardLifeCycle(EXECUTION_DURATION);
+			cvm.startStandardLifeCycle(4000000);
 			Thread.sleep(END_SLEEP_DURATION);
 			System.exit(0);
 		} catch (Throwable e) {
@@ -166,7 +166,6 @@ public class CVMTimed extends AbstractCVM {
 		Instant tCheckFuture = start.plusSeconds(50);
 		Instant tSwitchFilter = start.plusSeconds(52);
 		Instant tWave2 = start.plusSeconds(55);
-		//Instant tCheckFuture2 = start.plusSeconds(57);
 		Instant tSouthUnsub = start.plusSeconds(58);
 		Instant tWave3 = start.plusSeconds(60);
 		Instant tSouthResub = start.plusSeconds(63);
@@ -175,8 +174,7 @@ public class CVMTimed extends AbstractCVM {
 		Instant tRedAlert = start.plusSeconds(75);
 		Instant tAfterRedWave = start.plusSeconds(80);
 		Instant tDestroyCoast = start.plusSeconds(86);
-		Instant tPublishAfterDestroy = start.plusSeconds(88);
-		Instant tAsyncNotifyAfterDestroy = start.plusSeconds(90);
+		Instant tAsyncNotifyAfterDestroy = start.plusSeconds(88);
 
 		return new TestScenario(
 				CLOCK_URI,
@@ -226,15 +224,17 @@ public class CVMTimed extends AbstractCVM {
 					new TestStep(CLOCK_URI, EOL_BACKUP_URI, tEolSub,
 							owner -> ((Eolienne) owner).doSubscribe()),
 					
-					
+					// Eolienne backup attend de compléter deux réservation (pas bloquant)
 					new TestStep(CLOCK_URI, EOL_BACKUP_URI, tBackupArmFuture1,
 							owner -> ((Eolienne) owner).doArmWindFuture()),
 					new TestStep(CLOCK_URI, EOL_BACKUP_URI, tBackupArmFuture2,
 							owner -> ((Eolienne) owner).doArmWindFuture()),
+					
+					// Eolienne coast attend de compléter sa réservation sous un certain timeout (pas bloquant)
 					new TestStep(CLOCK_URI, EOL_COAST_URI, tCoastTimedWait,
 							owner -> ((Eolienne) owner).doWaitForAlertTimeout(3000)),
 					
-					// Meteo stations register + installe publisgingPliugin
+					// Meteo stations register + installe publisgingPlugin
 					new TestStep(CLOCK_URI, MS_NORTH_URI, tStationsReg,
 							owner -> ((MeteoStation) owner).doRegisterFree()),
 					new TestStep(CLOCK_URI, MS_SOUTH_URI, tStationsReg,
@@ -248,7 +248,7 @@ public class CVMTimed extends AbstractCVM {
 					new TestStep(CLOCK_URI, MS_COAST_URI, tStationsPlug,
 							owner -> ((MeteoStation) owner).doInstallPublishingPlugin()),
 					
-					// Meteo office register + installe publisgingPliugin
+					// Meteo office register + installe publisgingPlugin
 					new TestStep(CLOCK_URI, MO_NORTH_URI, tOfficesReg,
 							owner -> ((MeteoOffice) owner).doRegisterFree()),
 					new TestStep(CLOCK_URI, MO_COAST_URI, tOfficesReg,
@@ -258,6 +258,9 @@ public class CVMTimed extends AbstractCVM {
 					new TestStep(CLOCK_URI, MO_COAST_URI, tOfficesPlug,
 							owner -> ((MeteoOffice) owner).doInstallPublishingPlugin()),
 					
+					
+					//===================== First wave =================
+
 					// Les 3 Meteo stations envoient des infos sur le vent 
 					new TestStep(CLOCK_URI, MS_NORTH_URI, tWave1,
 							owner -> ((MeteoStation) owner).doPublishBurst(new double[][] {
@@ -277,12 +280,19 @@ public class CVMTimed extends AbstractCVM {
 								{ 12.0, 280.0, 18.0 },
 								{ 25.0, 270.0, 45.0 }
 							})),
-
+					
+					// Eolienne backup vérifie que aux moins une de ses résevations soient complétées
 					new TestStep(CLOCK_URI, EOL_BACKUP_URI, tCheckFuture,
 							owner -> ((Eolienne) owner).doCheckWindFuture()),
+					
+					// Eolienne North modifie son filtre on passe vers des condition extrême du vent speed >= 20 force >= 35
 					new TestStep(CLOCK_URI, EOL_NORTH_URI, tSwitchFilter,
 							owner -> ((Eolienne) owner).doSwitchToExtremeWindFilter()),
-
+					
+					
+					//===================== Second wave =================
+					
+					// La meteo satations de north renvoie des infos sur le vent  
 					new TestStep(CLOCK_URI, MS_NORTH_URI, tWave2,
 							owner -> ((MeteoStation) owner).doPublishBurst(new double[][] {
 								{ 16.0, 40.0, 19.0 },
@@ -290,45 +300,57 @@ public class CVMTimed extends AbstractCVM {
 								{ 23.0, 2.0, 37.0 }
 							})),
 
+					// Eolienne South désabonne 
 					new TestStep(CLOCK_URI, EOL_SOUTH_URI, tSouthUnsub,
 							owner -> ((Eolienne) owner).doUnsubscribeWind()),
+					
+
+					//===================== third wave =================
+					
+					// La meteo satations de south renvoie des infos sur le vent  mais 
+					// éolienne south ne les recoit pas entre le désabonnement et le réabonnement 
 					new TestStep(CLOCK_URI, MS_SOUTH_URI, tWave3,
 							owner -> ((MeteoStation) owner).doPublishBurst(new double[][] {
 								{ 12.0, 140.0, 16.0 },
 								{ 15.0, 170.0, 20.0 }
 							})),
+					
+					// Eolienne South réabonne 
 					new TestStep(CLOCK_URI, EOL_SOUTH_URI, tSouthResub,
 							owner -> ((Eolienne) owner).doResubscribeWind()),
+					
+					//===================== Fourth wave =================
+					// La meteo satations de south renvoie des infos sur le vent
 					new TestStep(CLOCK_URI, MS_SOUTH_URI, tWave4,
 							owner -> ((MeteoStation) owner).doPublishBurst(new double[][] {
 								{ 13.0, 150.0, 18.0 },
 								{ 11.0, 100.0, 14.0 }
 							})),
-
+					
+					// Meteo office north et coast envoient des alertes oranges
 					new TestStep(CLOCK_URI, MO_COAST_URI, tOrangeAlerts,
 							owner -> ((MeteoOffice) owner).doPublishAlert(MeteoAlertI.AlertType.FLOODING,
 									MeteoAlertI.Level.ORANGE, 45)),
 					new TestStep(CLOCK_URI, MO_NORTH_URI, tOrangeAlerts,
 							owner -> ((MeteoOffice) owner).doPublishAlert(MeteoAlertI.AlertType.STORM,
 									MeteoAlertI.Level.ORANGE, 30)),
-
+					
+					// Meteo office north envoie des alerte rouge
 					new TestStep(CLOCK_URI, MO_NORTH_URI, tRedAlert,
 							owner -> ((MeteoOffice) owner).doPublishAlert(MeteoAlertI.AlertType.STORM,
 									MeteoAlertI.Level.RED, 60)),
-
+					
+					// Meteo station north envoie des infos sur le vent après l'alerte rouge
 					new TestStep(CLOCK_URI, MS_NORTH_URI, tAfterRedWave,
 							owner -> ((MeteoStation) owner).doPublishBurst(new double[][] {
 								{ 22.0, 10.0, 32.0 },
 								{ 26.0, 8.0, 40.0 }
 							})),
-
+					// admin tente de détruire le channel wind-coast en mode instantané
 					new TestStep(CLOCK_URI, ADMIN_URI, tDestroyCoast,
 							owner -> ((Administrator) owner).doDestroyChannelNow(WIND_COAST)),
-					new TestStep(CLOCK_URI, MS_COAST_URI, tPublishAfterDestroy,
-							owner -> ((MeteoStation) owner).doPublishBurst(new double[][] {
-								{ 25.0, 270.0, 45.0 },
-								{ 27.0, 260.0, 48.0 }
-							})),
+					
+					// Meteo station coast essaie d'envoyer des infos sur le vent sur le canal supprimé en instantané
 					new TestStep(CLOCK_URI, MS_COAST_URI, tAsyncNotifyAfterDestroy,
 							owner -> ((MeteoStation) owner).doAsyncPublishBurstAndNotify(new double[][] {
 								{ 29.0, 255.0, 52.0 }

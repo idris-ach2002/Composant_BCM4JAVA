@@ -160,7 +160,7 @@ public class Broker extends AbstractComponent {
 	protected final ReentrantLock lifecycleLock;
 	protected final ConcurrentHashMap<String, ClientInfo> registeredClients;
 	protected final ConcurrentHashMap<String, Channel> channels;
-	protected final ConcurrentHashMap<String, AtomicInteger> createdChannelCounts;
+	protected final ConcurrentHashMap<String, Integer> createdChannelCounts;
 
 	protected final BlockingQueue<PublishEnvelope> receptionQueue;
 	protected final BlockingQueue<PublishEnvelope> filteringQueue;
@@ -202,7 +202,7 @@ public class Broker extends AbstractComponent {
 		this.lifecycleLock = new ReentrantLock(true);
 		this.registeredClients = new ConcurrentHashMap<String, ClientInfo>();
 		this.channels = new ConcurrentHashMap<String, Channel>();
-		this.createdChannelCounts = new ConcurrentHashMap<String, AtomicInteger>();
+		this.createdChannelCounts = new ConcurrentHashMap<String, Integer>();
 
 		this.receptionQueue = new LinkedBlockingQueue<PublishEnvelope>();
 		this.filteringQueue = new LinkedBlockingQueue<PublishEnvelope>();
@@ -277,11 +277,11 @@ public class Broker extends AbstractComponent {
 		}
 	}
 
-	protected AtomicInteger counterFor(String receptionPortURI) {
-		AtomicInteger created = this.createdChannelCounts.get(receptionPortURI);
+	protected Integer counterFor(String receptionPortURI) {
+		Integer created = this.createdChannelCounts.get(receptionPortURI);
 		if (created == null) {
-			AtomicInteger fresh = new AtomicInteger(0);
-			AtomicInteger previous = this.createdChannelCounts.putIfAbsent(receptionPortURI, fresh);
+			Integer fresh = 0;
+			Integer previous = this.createdChannelCounts.putIfAbsent(receptionPortURI, fresh);
 			created = previous == null ? fresh : previous;
 		}
 		return created;
@@ -448,6 +448,7 @@ public class Broker extends AbstractComponent {
 			if (c.subscriptions.remove(receptionPortURI) == null) {
 				throw new NotSubscribedChannelException(channel);
 			}
+			this.traceMessage("Unsubscribed: " + receptionPortURI + " ( from channel => " + channel + ")");
 		} finally {
 			c.adminLock.writeLock().unlock();
 		}
@@ -501,7 +502,7 @@ public class Broker extends AbstractComponent {
 		if (quota <= 0) {
 			return true;
 		}
-		return this.counterFor(receptionPortURI).get() >= quota;
+		return this.counterFor(receptionPortURI) >= quota;
 	}
 
 	public void createChannel(String receptionPortURI, String channel, String authorisedUsers)
@@ -519,19 +520,19 @@ public class Broker extends AbstractComponent {
 			if (this.channels.containsKey(channel)) {
 				throw new AlreadyExistingChannelException(channel);
 			}
-			AtomicInteger created = this.counterFor(receptionPortURI);
+			Integer created = this.counterFor(receptionPortURI);
 			int quota = this.quotaFor(ci.rc);
-			if (quota > 0 && created.get() >= quota) {
+			if (quota > 0 && created >= quota) {
 				throw new ChannelQuotaExceededException(
 						"quota exceeded for " + receptionPortURI + " (" + ci.rc + "): "
-						+ created.get() + "/" + quota);
+						+ created + "/" + quota);
 			}
 			Channel fresh = new Channel(channel, receptionPortURI, authorisedUsers);
 			Channel previous = this.channels.putIfAbsent(channel, fresh);
 			if (previous != null) {
 				throw new AlreadyExistingChannelException(channel);
 			}
-			created.incrementAndGet();
+			this.createdChannelCounts.put(receptionPortURI, created + 1);
 		} finally {
 			this.lifecycleLock.unlock();
 		}
@@ -802,9 +803,11 @@ public class Broker extends AbstractComponent {
 				return;
 			}
 			if (removed.creatorReceptionPortURI != null) {
-				AtomicInteger current = this.createdChannelCounts.get(removed.creatorReceptionPortURI);
+				Integer current = this.createdChannelCounts.get(removed.creatorReceptionPortURI);
 				if (current != null) {
-					if (current.decrementAndGet() <= 0) {
+					this.createdChannelCounts.put(removed.creatorReceptionPortURI, current--);
+					current = this.createdChannelCounts.get(removed.creatorReceptionPortURI);
+					if (current <= 0) {
 						this.createdChannelCounts.remove(removed.creatorReceptionPortURI);
 					}
 				}
@@ -816,39 +819,10 @@ public class Broker extends AbstractComponent {
 	}
 
 
-	protected void awaitProcessingDrained(long timeoutMillis) {
-		long deadline = System.currentTimeMillis() + timeoutMillis;
-		while (System.currentTimeMillis() < deadline) {
-			boolean queuesEmpty = this.receptionQueue.isEmpty()
-					&& this.filteringQueue.isEmpty()
-					&& this.deliveryQueue.isEmpty();
-			boolean noPending = true;
-			for (Channel c : this.channels.values()) {
-				if (c.pendingMessages.get() > 0) {
-					noPending = false;
-					break;
-				}
-			}
-			if (queuesEmpty && noPending) {
-				return;
-			}
-			try {
-				Thread.sleep(50L);
-			} catch (InterruptedException e) {
-				Thread.currentThread().interrupt();
-				return;
-			}
-		}
-		this.traceMessage("Broker shutdown with residual work: reception=" + this.receptionQueue.size()
-				+ " filtering=" + this.filteringQueue.size()
-				+ " delivery=" + this.deliveryQueue.size() + "\n");
-	}
-
 	@Override
 	public synchronized void finalise() throws Exception {
 		this.acceptingInboundPublications = false;
 		this.running = false;
-		this.awaitProcessingDrained(3000L);
 		if (this.notificationPort.connected()) {
 			this.doPortDisconnection(this.notificationPort.getPortURI());
 		}
@@ -859,7 +833,6 @@ public class Broker extends AbstractComponent {
 	public synchronized void shutdown() throws fr.sorbonne_u.components.exceptions.ComponentShutdownException {
 		this.acceptingInboundPublications = false;
 		this.running = false;
-		this.awaitProcessingDrained(3000L);
 		try {
 			if (this.registrationIn != null && this.registrationIn.isPublished()) {
 				try { this.registrationIn.unpublishPort(); } catch (Exception ignore) { }
