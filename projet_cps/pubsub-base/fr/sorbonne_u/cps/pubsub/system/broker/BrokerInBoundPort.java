@@ -138,9 +138,9 @@ public class BrokerInBoundPort extends AbstractInboundPort implements Registrati
 	}
 
 	@Override
-	public boolean modifyFilter(String receptionPortURI, String channel, MessageFilterI filter) throws Exception {
+	public void modifyFilter(String receptionPortURI, String channel, MessageFilterI filter) throws Exception {
 		try {
-			return this.getOwner().handleRequest(
+			 this.getOwner().handleRequest(
 					o -> ((Broker) o).modifyFilter(receptionPortURI, channel, filter));
 		} catch (UnknownIdentifierException | UnknownChannelException
 				| UnauthorisedClientException | NotSubscribedChannelException e) {

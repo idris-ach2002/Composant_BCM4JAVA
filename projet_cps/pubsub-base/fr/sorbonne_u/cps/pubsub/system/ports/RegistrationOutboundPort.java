@@ -132,11 +132,11 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 	}
 
 	@Override
-	public boolean modifyFilter(String receptionPortURI, String channel, MessageFilterI filter)
+	public void modifyFilter(String receptionPortURI, String channel, MessageFilterI filter)
 			throws RemoteException, UnknownIdentifierException, UnknownChannelException,
 			UnauthorisedClientException, NotSubscribedChannelException {
 		try {
-			return ((RegistrationCI) this.getConnector()).modifyFilter(receptionPortURI, channel, filter);
+			 ((RegistrationCI) this.getConnector()).modifyFilter(receptionPortURI, channel, filter);
 		} catch (UnknownIdentifierException | UnknownChannelException
 				| UnauthorisedClientException | NotSubscribedChannelException e) {
 			throw e;

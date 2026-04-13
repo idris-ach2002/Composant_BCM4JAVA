@@ -13,6 +13,7 @@ import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
 import fr.sorbonne_u.cps.pubsub.plugins.PrivilegedClientPlugin;
 import fr.sorbonne_u.cps.pubsub.plugins.RegistrationPlugin;
 import fr.sorbonne_u.cps.pubsub.plugins.client.ReceivingPlugin;
+import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBrokerPortURIs;
 import fr.sorbonne_u.utils.aclocks.ClocksServer;
 
 /**
@@ -51,6 +52,7 @@ public class Administrator extends AbstractComponent {
 
 		// Plug-ins de base (toujours prêts avant le scénario)
 		this.regPlugin = new RegistrationPlugin();
+			this.regPlugin.setBrokerRegistrationInboundURI(DistributedBrokerPortURIs.localRegistrationPortURI());
 		this.regPlugin.setPluginURI(REG_PLUGIN_URI + "-" + id);
 		this.installPlugin(this.regPlugin);
 

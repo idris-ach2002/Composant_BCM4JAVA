@@ -74,7 +74,7 @@ public class Broker extends AbstractComponent {
 		final MessageI message;
 		final String abnormalNotificationInboundPortURI;
 
-		PublishEnvelope(String publisherReceptionPortURI, String channel, MessageI message,
+		public PublishEnvelope(String publisherReceptionPortURI, String channel, MessageI message,
 				String abnormalNotificationInboundPortURI) {
 			this.publisherReceptionPortURI = publisherReceptionPortURI;
 			this.channel = channel;
@@ -107,10 +107,10 @@ public class Broker extends AbstractComponent {
 
 	protected static final class ClientInfo {
 		final String clientReceivingInboundURI;
-		volatile RegistrationClass rc;
+		public volatile RegistrationClass rc;
 		final BrokerOutBoundPort toClient;
 
-		ClientInfo(String clientReceivingInboundURI, RegistrationClass rc, BrokerOutBoundPort toClient) {
+		public ClientInfo(String clientReceivingInboundURI, RegistrationClass rc, BrokerOutBoundPort toClient) {
 			this.clientReceivingInboundURI = clientReceivingInboundURI;
 			this.rc = rc;
 			this.toClient = toClient;
@@ -128,17 +128,17 @@ public class Broker extends AbstractComponent {
 	}
 
 	protected static final class Channel {
-		final String name;
-		final String creatorReceptionPortURI;
-		final ConcurrentHashMap<String, SubscriptionInfo> subscriptions;
-		final ReentrantReadWriteLock adminLock;
-		AtomicInteger pendingMessages;
-		volatile String authorisedUsersRegularExpression;
+		public final String name;
+		public final String creatorReceptionPortURI;
+		public final ConcurrentHashMap<String, SubscriptionInfo> subscriptions;
+		public final ReentrantReadWriteLock adminLock;
+		public AtomicInteger pendingMessages;
+		public volatile String authorisedUsersRegularExpression;
 		volatile Pattern authorisedUsersPattern;
-		volatile boolean acceptingPublications;
-		volatile boolean destroyWhenEmpty;
+		public volatile boolean acceptingPublications;
+		public volatile boolean destroyWhenEmpty;
 
-		Channel(String name, String creatorReceptionPortURI, String authorisedUsersRegularExpression) {
+		public Channel(String name, String creatorReceptionPortURI, String authorisedUsersRegularExpression) {
 			this.name = name;
 			this.creatorReceptionPortURI = creatorReceptionPortURI;
 			this.subscriptions = new ConcurrentHashMap<String, SubscriptionInfo>();
@@ -149,7 +149,7 @@ public class Broker extends AbstractComponent {
 			this.setAuthorisedUsers(authorisedUsersRegularExpression);
 		}
 
-		void setAuthorisedUsers(String regex) {
+		public void setAuthorisedUsers(String regex) {
 			this.authorisedUsersRegularExpression = (regex == null || regex.isEmpty()) ? ".*" : regex;
 			this.authorisedUsersPattern = Pattern.compile(this.authorisedUsersRegularExpression);
 		}
@@ -161,6 +161,11 @@ public class Broker extends AbstractComponent {
 			return this.authorisedUsersPattern.matcher(receptionPortURI).matches();
 		}
 	}
+
+	protected final String brokerId;
+	protected final String registrationInboundURI;
+	protected final String publishingInboundURI;
+	protected final String privilegedInboundURI;
 
 	protected final int standardChannelQuota;
 	protected final int premiumChannelQuota;
@@ -191,19 +196,38 @@ public class Broker extends AbstractComponent {
 	protected final AbnormalTerminationNotificationOutboundPort notificationPort;
 
 	protected Broker() throws Exception {
-		this(DEFAULT_STANDARD_QUOTA, DEFAULT_PREMIUM_QUOTA, DEFAULT_PUBLISH_THREADS, DEFAULT_FILTER_THREADS,
-				DEFAULT_RECEIVE_THREADS);
+		this("broker", BROKER_REG_URI, BROKER_PUB_URI, BROKER_PRIV_URI,
+				DEFAULT_STANDARD_QUOTA, DEFAULT_PREMIUM_QUOTA,
+				DEFAULT_PUBLISH_THREADS, DEFAULT_FILTER_THREADS, DEFAULT_RECEIVE_THREADS);
 	}
 
 	protected Broker(int stdChannelQuota, int premiumChannelQuota) throws Exception {
-		this(stdChannelQuota, premiumChannelQuota, DEFAULT_PUBLISH_THREADS, DEFAULT_FILTER_THREADS,
-				DEFAULT_RECEIVE_THREADS);
+		this("broker", BROKER_REG_URI, BROKER_PUB_URI, BROKER_PRIV_URI,
+				stdChannelQuota, premiumChannelQuota,
+				DEFAULT_PUBLISH_THREADS, DEFAULT_FILTER_THREADS, DEFAULT_RECEIVE_THREADS);
 	}
 
 	protected Broker(int stdChannelQuota, int premiumChannelQuota, int publishThreads, int filterThreads,
 			int receiveThreads) throws Exception {
-		super(1, 0);
+		this("broker", BROKER_REG_URI, BROKER_PUB_URI, BROKER_PRIV_URI,
+				stdChannelQuota, premiumChannelQuota, publishThreads, filterThreads, receiveThreads);
+	}
 
+	protected Broker(String brokerId,
+			String registrationInboundURI,
+			String publishingInboundURI,
+			String privilegedInboundURI,
+			int stdChannelQuota,
+			int premiumChannelQuota,
+			int publishThreads,
+			int filterThreads,
+			int receiveThreads) throws Exception {
+		super(2, 2);
+
+		this.brokerId = brokerId;
+		this.registrationInboundURI = registrationInboundURI;
+		this.publishingInboundURI = publishingInboundURI;
+		this.privilegedInboundURI = privilegedInboundURI;
 		this.standardChannelQuota = stdChannelQuota;
 		this.premiumChannelQuota = premiumChannelQuota;
 		this.acceptWorkerCount = DEFAULT_ACCEPT_THREADS;
@@ -219,17 +243,16 @@ public class Broker extends AbstractComponent {
 		this.filteringQueue = new LinkedBlockingQueue<PublishEnvelope>();
 		this.deliveryQueue = new LinkedBlockingQueue<DeliveryEnvelope>();
 
-		this.createNewExecutorService(POOL_ACCEPT_URI, this.acceptWorkerCount, false);
-		this.createNewExecutorService(POOL_PUBLISH_URI, publishThreads, false);
-		this.createNewExecutorService(POOL_FILTER_URI, filterThreads, false);
-		this.createNewExecutorService(POOL_RECEIVE_URI, receiveThreads, false);
-		this.acceptExecutorIndex = this.getExecutorServiceIndex(POOL_ACCEPT_URI);
-		this.publishExecutorIndex = this.getExecutorServiceIndex(POOL_PUBLISH_URI);
-		this.filterExecutorIndex = this.getExecutorServiceIndex(POOL_FILTER_URI);
-		this.receiveExecutorIndex = this.getExecutorServiceIndex(POOL_RECEIVE_URI);
+		this.createNewExecutorService(POOL_ACCEPT_URI + "-" + brokerId, this.acceptWorkerCount, false);
+		this.createNewExecutorService(POOL_PUBLISH_URI + "-" + brokerId, publishThreads, false);
+		this.createNewExecutorService(POOL_FILTER_URI + "-" + brokerId, filterThreads, false);
+		this.createNewExecutorService(POOL_RECEIVE_URI + "-" + brokerId, receiveThreads, false);
+		this.acceptExecutorIndex = this.getExecutorServiceIndex(POOL_ACCEPT_URI + "-" + brokerId);
+		this.publishExecutorIndex = this.getExecutorServiceIndex(POOL_PUBLISH_URI + "-" + brokerId);
+		this.filterExecutorIndex = this.getExecutorServiceIndex(POOL_FILTER_URI + "-" + brokerId);
+		this.receiveExecutorIndex = this.getExecutorServiceIndex(POOL_RECEIVE_URI + "-" + brokerId);
 
-		int parallelism = Runtime.getRuntime().availableProcessors(); // Automatiquement assigner le niv de parallel par
-																		// rapport aux res restantes
+		int parallelism = Runtime.getRuntime().availableProcessors();
 		this.filterParallelExecutor = Executors.newFixedThreadPool(parallelism);
 
 		for (int i = 0; i < NB_DEFAULT_CHANNELS; i++) {
@@ -240,22 +263,22 @@ public class Broker extends AbstractComponent {
 		this.notificationPort = new AbnormalTerminationNotificationOutboundPort(this);
 		this.notificationPort.publishPort();
 
-		this.registrationIn = new BrokerInBoundPort(BROKER_REG_URI, this);
+		this.registrationIn = new BrokerInBoundPort(this.registrationInboundURI, this);
 		this.registrationIn.publishPort();
 
-		this.publishingIn = new BrokerPublishingInboundPort(BROKER_PUB_URI, this.acceptExecutorIndex, this,
+		this.publishingIn = new BrokerPublishingInboundPort(this.publishingInboundURI, this.acceptExecutorIndex, this,
 				this.notificationPort);
 		this.publishingIn.publishPort();
 
-		this.privilegedIn = new BrokerPrivilegedInboundPort(BROKER_PRIV_URI, this.acceptExecutorIndex, this,
+		this.privilegedIn = new BrokerPrivilegedInboundPort(this.privilegedInboundURI, this.acceptExecutorIndex, this,
 				this.notificationPort);
 		this.privilegedIn.publishPort();
 
-		this.getTracer().setTitle(this.getClass().getSimpleName());
+		this.getTracer().setTitle(this.getClass().getSimpleName() + "<" + brokerId + ">");
 		this.getTracer().setRelativePosition(1, 0);
 		this.toggleTracing();
-		this.traceMessage(
-				"Broker started. Reg=" + BROKER_REG_URI + " Pub=" + BROKER_PUB_URI + " (Priv=" + BROKER_PRIV_URI + ")");
+		this.traceMessage("Broker started. id=" + brokerId + " Reg=" + this.registrationInboundURI + " Pub="
+				+ this.publishingInboundURI + " Priv=" + this.privilegedInboundURI + "\n");
 	}
 
 	/*
@@ -334,7 +357,7 @@ public class Broker extends AbstractComponent {
 			this.createdChannelCounts.computeIfAbsent(receptionPortURI, k -> new AtomicInteger(0));
 
 			this.traceMessage("Registered: " + receptionPortURI + " (" + rc + ")");
-			return rc == RegistrationClass.FREE ? BROKER_PUB_URI : BROKER_PRIV_URI;
+			return rc == RegistrationClass.FREE ? this.publishingInboundURI : this.privilegedInboundURI;
 
 		} catch (AlreadyRegisteredException e) {
 			throw e;
@@ -390,7 +413,7 @@ public class Broker extends AbstractComponent {
 			// Sinon la relancer
 			throw e;
 		}
-		return rc == RegistrationClass.FREE ? BROKER_PUB_URI : BROKER_PRIV_URI;
+		return rc == RegistrationClass.FREE ? this.publishingInboundURI : this.privilegedInboundURI;
 	}
 
 	public void unregister(String receptionPortURI) throws UnknownIdentifierException {

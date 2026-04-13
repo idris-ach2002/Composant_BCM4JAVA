@@ -1,0 +1,16 @@
+<deployment>
+  <hosts>
+    <host name="localhost" dir="."/>
+  </hosts>
+  <cyclicBarrier hostname="localhost" port="55253"/>
+  <globalRegistry hostname="localhost" port="55252"/>
+  <rmiRegistryPort no="55999"/>
+  <jvms2hostnames>
+    <jvm2hostname jvmuri="northjvm" hostname="localhost" rmiRegistryCreator="true"
+      mainclass="fr.sorbonne_u.cps.pubsub.deployment.DistributedCVM"/>
+    <jvm2hostname jvmuri="southjvm" hostname="localhost" rmiRegistryCreator="false"
+      mainclass="fr.sorbonne_u.cps.pubsub.deployment.DistributedCVM"/>
+    <jvm2hostname jvmuri="coastjvm" hostname="localhost" rmiRegistryCreator="false"
+      mainclass="fr.sorbonne_u.cps.pubsub.deployment.DistributedCVM"/>
+  </jvms2hostnames>
+</deployment>

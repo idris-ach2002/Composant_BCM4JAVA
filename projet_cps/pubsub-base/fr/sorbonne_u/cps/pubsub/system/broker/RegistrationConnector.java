@@ -57,7 +57,7 @@ public class RegistrationConnector extends AbstractConnector implements Registra
 	}
 
 	@Override
-	public boolean modifyFilter(String receptionPortURI, String channel, MessageFilterI filter) throws Exception {
-		return ((RegistrationCI) this.offering).modifyFilter(receptionPortURI, channel, filter);
+	public void modifyFilter(String receptionPortURI, String channel, MessageFilterI filter) throws Exception {
+		 ((RegistrationCI) this.offering).modifyFilter(receptionPortURI, channel, filter);
 	}
 }

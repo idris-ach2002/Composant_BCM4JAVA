@@ -40,7 +40,8 @@ import fr.sorbonne_u.cps.pubsub.exceptions.UnknownClientException;
 
 // -----------------------------------------------------------------------------
 /**
- * The class <code>ClientRegistrationI</code>
+ * The class <code>ClientRegistrationI</code> declares the signatures that a
+ * client plug-in in the publication/subscription system must implement.
  *
  * <p><strong>Description</strong></p>
  * 

@@ -10,6 +10,7 @@ import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
 import fr.sorbonne_u.cps.pubsub.plugins.interfaces.ClientRegistrationI;
 import fr.sorbonne_u.cps.pubsub.system.broker.Broker;
+import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBrokerPortURIs;
 import fr.sorbonne_u.cps.pubsub.system.broker.RegistrationConnector;
 import fr.sorbonne_u.cps.pubsub.system.ports.RegistrationOutboundPort;
 
@@ -29,6 +30,7 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	protected RegistrationClass currentClass;
 	protected boolean isRegistered;
 	protected String brokerPublishingInboundURI; // returned by broker on register/modify
+	protected String brokerRegistrationInboundURI;
 
 	// -------------------------------------------------------------------------
 	// Configuration helpers (component -> plug-in)
@@ -41,6 +43,14 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 
 	public String getReceptionPortURI() {
 		return this.receptionPortURI;
+	}
+
+	public void setBrokerRegistrationInboundURI(String brokerRegistrationInboundURI) {
+		this.brokerRegistrationInboundURI = brokerRegistrationInboundURI;
+	}
+
+	public String getBrokerRegistrationInboundURI() {
+		return this.brokerRegistrationInboundURI;
 	}
 
 	/** URI of broker PublishingCI inbound port returned by {@link #register}. */
@@ -69,8 +79,15 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 
 	@Override
 	public void initialise() throws Exception {
-		// Connect to broker registration inbound port.
-		this.getOwner().doPortConnection(this.regOut.getPortURI(), Broker.registrationPortURI(),
+		String regURI = this.brokerRegistrationInboundURI;
+		if (regURI == null || regURI.isEmpty()) {
+			regURI = DistributedBrokerPortURIs.localRegistrationPortURI();
+		}
+		if (regURI == null || regURI.isEmpty()) {
+			regURI = Broker.registrationPortURI();
+		}
+		this.brokerRegistrationInboundURI = regURI;
+		this.getOwner().doPortConnection(this.regOut.getPortURI(), regURI,
 				RegistrationConnector.class.getCanonicalName());
 		super.initialise();
 	}

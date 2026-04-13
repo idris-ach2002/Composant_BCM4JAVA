@@ -25,6 +25,7 @@ import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
 import fr.sorbonne_u.cps.pubsub.plugins.PublishingPlugin;
 import fr.sorbonne_u.cps.pubsub.plugins.RegistrationPlugin;
 import fr.sorbonne_u.cps.pubsub.plugins.client.ReceivingPlugin;
+import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBrokerPortURIs;
 import fr.sorbonne_u.cps.pubsub.system.Message;
 import fr.sorbonne_u.utils.aclocks.ClocksServer;
 
@@ -114,6 +115,7 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	private void installBasePluginsIfNeeded() throws Exception {
 		if (this.regPlugin == null) {
 			this.regPlugin = new RegistrationPlugin();
+			this.regPlugin.setBrokerRegistrationInboundURI(DistributedBrokerPortURIs.localRegistrationPortURI());
 			this.regPlugin.setPluginURI(REG_PLUGIN_URI);
 			this.installPlugin(this.regPlugin);
 		}

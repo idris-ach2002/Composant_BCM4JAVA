@@ -155,10 +155,10 @@ extends		PluginI
 	 * post	{@code !subscribed(channel)}
 	 * </pre>
 	 *
-	 * @param channel						name of an existing channel.
-	 * @throws UnknownClientException		when the component is not registered on the publication/subscription system yet.
-	 * @throws UnknownChannelException		when {@code channel} does not exist.
-	 * @throws UnauthorisedClientException	when the client is not authorised to use {@code channel}.
+	 * @param channel							name of an existing channel.
+	 * @throws UnknownClientException			when the component is not registered on the publication/subscription system yet.
+	 * @throws UnknownChannelException			when {@code channel} does not exist.
+	 * @throws UnauthorisedClientException		when the client is not authorised to use {@code channel}.
 	 * @throws NotSubscribedChannelException	when the client has not subscribed to {@code channel}.
 	 */
 	public void			unsubscribe(String channel)

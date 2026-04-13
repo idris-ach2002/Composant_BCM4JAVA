@@ -20,6 +20,7 @@ import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
 import fr.sorbonne_u.cps.pubsub.plugins.RegistrationPlugin;
 import fr.sorbonne_u.cps.pubsub.plugins.client.ReceivingPlugin;
+import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBrokerPortURIs;
 import fr.sorbonne_u.cps.pubsub.system.MessageFilter;
 import fr.sorbonne_u.cps.pubsub.system.MessageFilter.ComparableValueFilter;
 import fr.sorbonne_u.cps.pubsub.system.MessageFilter.ComparableValueFilter.Operator;
@@ -101,6 +102,7 @@ public class Eolienne extends AbstractComponent {
 	private void installBasePluginsIfNeeded() throws Exception {
 		if (this.regPlugin == null) {
 			this.regPlugin = new RegistrationPlugin();
+			this.regPlugin.setBrokerRegistrationInboundURI(DistributedBrokerPortURIs.localRegistrationPortURI());
 			this.regPlugin.setPluginURI(REG_PLUGIN_URI + "-" + eolId);
 			this.installPlugin(this.regPlugin);
 		}
