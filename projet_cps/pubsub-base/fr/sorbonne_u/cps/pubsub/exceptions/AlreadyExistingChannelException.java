@@ -40,27 +40,37 @@ import fr.sorbonne_u.components.exceptions.BCMException;
  * The class <code>AlreadyExistingChannelException</code> implements the
  * exception thrown when a new channel is created that already exists.
  *
- * <p><strong>Description</strong></p>
+ * <p>
+ * <strong>Description</strong>
+ * </p>
  * 
- * <p><strong>Implementation Invariants</strong></p>
- * 
- * <pre>
- * invariant	{@code true}	// no more invariant
- * </pre>
- * 
- * <p><strong>Invariants</strong></p>
+ * <p>
+ * <strong>Implementation Invariants</strong>
+ * </p>
  * 
  * <pre>
- * invariant	{@code true}	// no more invariant
+ * invariant	{@code
+ * true
+ * }	// no more invariant
  * </pre>
  * 
- * <p>Created on : 2026-01-20</p>
+ * <p>
+ * <strong>Invariants</strong>
+ * </p>
  * 
- * @author	<a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
+ * <pre>
+ * invariant	{@code
+ * true
+ * }	// no more invariant
+ * </pre>
+ * 
+ * <p>
+ * Created on : 2026-01-20
+ * </p>
+ * 
+ * @author <a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
  */
-public class			AlreadyExistingChannelException
-extends		BCMException
-{
+public class AlreadyExistingChannelException extends BCMException {
 	// -------------------------------------------------------------------------
 	// Constants and variables
 	// -------------------------------------------------------------------------
@@ -71,35 +81,23 @@ extends		BCMException
 	// Constructors
 	// -------------------------------------------------------------------------
 
-	public				AlreadyExistingChannelException()
-	{
+	public AlreadyExistingChannelException() {
 	}
 
-	public				AlreadyExistingChannelException(String message)
-	{
+	public AlreadyExistingChannelException(String message) {
 		super(message);
 	}
 
-	public				AlreadyExistingChannelException(Throwable cause)
-	{
+	public AlreadyExistingChannelException(Throwable cause) {
 		super(cause);
 	}
 
-	public				AlreadyExistingChannelException(
-		String message,
-		Throwable cause
-		)
-	{
+	public AlreadyExistingChannelException(String message, Throwable cause) {
 		super(message, cause);
 	}
 
-	public				AlreadyExistingChannelException(
-		String message,
-		Throwable cause,
-		boolean enableSuppression,
-		boolean writableStackTrace
-		)
-	{
+	public AlreadyExistingChannelException(String message, Throwable cause, boolean enableSuppression,
+			boolean writableStackTrace) {
 		super(message, cause, enableSuppression, writableStackTrace);
 	}
 }

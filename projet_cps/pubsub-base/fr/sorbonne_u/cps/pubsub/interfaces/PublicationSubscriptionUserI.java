@@ -41,23 +41,30 @@ import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
 // -----------------------------------------------------------------------------
 /**
  * The interface <code>PublicationSubscriptionUserI</code> declares the
- * signatures of methods to be implemented by a
- * publication/subscription system user plug-in. 
+ * signatures of methods to be implemented by a publication/subscription system
+ * user plug-in.
  *
- * <p><strong>Description</strong></p>
+ * <p>
+ * <strong>Description</strong>
+ * </p>
  * 
- * <p><strong>Invariants</strong></p>
+ * <p>
+ * <strong>Invariants</strong>
+ * </p>
  * 
  * <pre>
- * invariant	{@code true}	// no more invariant
+ * invariant	{@code
+ * true
+ * }	// no more invariant
  * </pre>
  * 
- * <p>Created on : 2026-01-20</p>
+ * <p>
+ * Created on : 2026-01-20
+ * </p>
  * 
- * @author	<a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
+ * @author <a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
  */
-public interface		PublicationSubscriptionUserI
-{
+public interface PublicationSubscriptionUserI {
 	// -------------------------------------------------------------------------
 	// Signature and default methods
 	// -------------------------------------------------------------------------
@@ -65,224 +72,331 @@ public interface		PublicationSubscriptionUserI
 	/**
 	 * return true if the component has already been registered, otherwise false.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code
+	 * true
+	 * }	// no precondition.
+	 * post	{@code
+	 * true
+	 * }	// no postcondition.
 	 * </pre>
 	 *
-	 * @return	true if the component has already been registered, otherwise false.
+	 * @return true if the component has already been registered, otherwise false.
 	 */
-	public boolean		registered();
+	public boolean registered();
 
 	/**
 	 * register on the publication/subscription system.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code !registered()}
-	 * post	{@code registered()}
+	 * pre	{@code
+	 * !registered()
+	 * }
+	 * post	{@code
+	 * registered()
+	 * }
 	 * </pre>
 	 *
 	 */
-	public void			register();
+	public void register();
 
 	/**
 	 * unregister from the publication/subscription system.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code registered()}
-	 * post	{@code !registered()}
+	 * pre	{@code
+	 * registered()
+	 * }
+	 * post	{@code
+	 * !registered()
+	 * }
 	 * </pre>
 	 *
 	 */
-	public void			unregister();
+	public void unregister();
 
 	/**
 	 * return true if {@code channel} exists, otherwise false.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code registered()}
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code
+	 * registered()
+	 * }
+	 * pre	{@code
+	 * channel != null && !channel.isEmpty()
+	 * }
+	 * post	{@code
+	 * true
+	 * }	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel	name of a potential channel.
-	 * @return			true if {@code channel} exists, otherwise false.
+	 * @param channel name of a potential channel.
+	 * @return true if {@code channel} exists, otherwise false.
 	 */
-	public boolean		channelExists(String channel);
+	public boolean channelExists(String channel);
 
 	/**
 	 * return true if this component already subscribed to {@code channel}.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code registered()}
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code
+	 * registered()
+	 * }
+	 * pre	{@code
+	 * channel != null && !channel.isEmpty()
+	 * }
+	 * post	{@code
+	 * true
+	 * }	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel					name of an existing channel.
-	 * @return							true if this component already subscribed to {@code channel}.
-	 * @throws UnknownChannelException	when {@code channel} does not exist.
+	 * @param channel name of an existing channel.
+	 * @return true if this component already subscribed to {@code channel}.
+	 * @throws UnknownChannelException when {@code channel} does not exist.
 	 */
-	public boolean		subscribed(String channel)
-	throws	UnknownChannelException;
+	public boolean subscribed(String channel) throws UnknownChannelException;
 
 	/**
 	 * subscribe to {@code channel} with {@code filter}.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code registered()}
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * pre	{@code !subscribed(channel)}
-	 * post	{@code subscribed(channel)}
+	 * pre	{@code
+	 * registered()
+	 * }
+	 * pre	{@code
+	 * channel != null && !channel.isEmpty()
+	 * }
+	 * pre	{@code
+	 * !subscribed(channel)
+	 * }
+	 * post	{@code
+	 * subscribed(channel)
+	 * }
 	 * </pre>
 	 *
-	 * @param channel					name of an existing channel.
-	 * @param filter					filter to be applied to messages to decide if this component must receive them.
-	 * @throws UnknownChannelException	when {@code channel} does not exist.
+	 * @param channel name of an existing channel.
+	 * @param filter  filter to be applied to messages to decide if this component
+	 *                must receive them.
+	 * @throws UnknownChannelException when {@code channel} does not exist.
 	 */
-	public void			subscribe(String channel, MessageFilterI filter)
-	throws	UnknownChannelException;
+	public void subscribe(String channel, MessageFilterI filter) throws UnknownChannelException;
 
 	/**
 	 * unsubscribe to {@code channel}.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code registered()}
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * pre	{@code subscribed(channel)}
-	 * post	{@code !subscribed(channel)}
+	 * pre	{@code
+	 * registered()
+	 * }
+	 * pre	{@code
+	 * channel != null && !channel.isEmpty()
+	 * }
+	 * pre	{@code
+	 * subscribed(channel)
+	 * }
+	 * post	{@code
+	 * !subscribed(channel)
+	 * }
 	 * </pre>
 	 *
-	 * @param channel					name of an existing channel.
-	 * @throws UnknownChannelException	when {@code channel} does not exist.
+	 * @param channel name of an existing channel.
+	 * @throws UnknownChannelException when {@code channel} does not exist.
 	 */
-	public void			unsubscribe(String channel)
-	throws	UnknownChannelException;
+	public void unsubscribe(String channel) throws UnknownChannelException;
 
 	/**
 	 * modify the filter associated to the subscription of this component to
 	 * {@code channel}.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code registered()}
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * pre	{@code subscribed(channel)}
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code
+	 * registered()
+	 * }
+	 * pre	{@code
+	 * channel != null && !channel.isEmpty()
+	 * }
+	 * pre	{@code
+	 * subscribed(channel)
+	 * }
+	 * post	{@code
+	 * true
+	 * }	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel					name of an existing channel.
-	 * @param filter					filter to be applied to messages to decide if this component must receive them.
-	 * @throws UnknownChannelException	when {@code channel} does not exist.
+	 * @param channel name of an existing channel.
+	 * @param filter  filter to be applied to messages to decide if this component
+	 *                must receive them.
+	 * @throws UnknownChannelException when {@code channel} does not exist.
 	 */
-	public void			modifyFilter(
-		String channel,
-		MessageFilterI filter
-		) throws UnknownChannelException;
+	public void modifyFilter(String channel, MessageFilterI filter) throws UnknownChannelException;
 
 	/**
 	 * publish {@code message} on {@code channel}.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code registered()}
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * pre	{@code subscribed(channel)}
-	 * pre	{@code message != null}
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code
+	 * registered()
+	 * }
+	 * pre	{@code
+	 * channel != null && !channel.isEmpty()
+	 * }
+	 * pre	{@code
+	 * subscribed(channel)
+	 * }
+	 * pre	{@code
+	 * message != null
+	 * }
+	 * post	{@code
+	 * true
+	 * }	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel					name of an existing channel.
-	 * @param message					message to be published on {@code channel}.
-	 * @throws UnknownChannelException	when {@code channel} does not exist.
+	 * @param channel name of an existing channel.
+	 * @param message message to be published on {@code channel}.
+	 * @throws UnknownChannelException when {@code channel} does not exist.
 	 */
-	public void			publish(String channel, MessageI message)
-	throws	UnknownChannelException;
+	public void publish(String channel, MessageI message) throws UnknownChannelException;
 
 	/**
 	 * 
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code registered()}
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code
+	 * registered()
+	 * }
+	 * pre	{@code
+	 * channel != null && !channel.isEmpty()
+	 * }
+	 * post	{@code
+	 * true
+	 * }	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel	name of an existing channel.
-	 * @param message	message to be received from {@code channel}.
+	 * @param channel name of an existing channel.
+	 * @param message message to be received from {@code channel}.
 	 */
-	public void			receive(String channel, MessageI message);
+	public void receive(String channel, MessageI message);
 
 	/**
 	 * wait for the next message received from {@code channel}.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code registered()}
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * pre	{@code subscribed(channel)}
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code
+	 * registered()
+	 * }
+	 * pre	{@code
+	 * channel != null && !channel.isEmpty()
+	 * }
+	 * pre	{@code
+	 * subscribed(channel)
+	 * }
+	 * post	{@code
+	 * true
+	 * }	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel	name of an existing channel.
-	 * @return			the next message received from {@code channel}.
+	 * @param channel name of an existing channel.
+	 * @return the next message received from {@code channel}.
 	 */
-	public MessageI		waitForNextMessage(String channel);
-
+	public MessageI waitForNextMessage(String channel);
 
 	/**
 	 * get a future on the next message received from {@code channel}.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code registered()}
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * pre	{@code subscribed(channel)}
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code
+	 * registered()
+	 * }
+	 * pre	{@code
+	 * channel != null && !channel.isEmpty()
+	 * }
+	 * pre	{@code
+	 * subscribed(channel)
+	 * }
+	 * post	{@code
+	 * true
+	 * }	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel	name of an existing channel.
-	 * @return			the next message received from {@code channel}.
+	 * @param channel name of an existing channel.
+	 * @return the next message received from {@code channel}.
 	 */
-	public Future<MessageI>	getNextMessage(String channel);
+	public Future<MessageI> getNextMessage(String channel);
 
 	/**
 	 * wait for the next message received from {@code channel} for a maximum
-	 * duration {@code d}, returning {@code null} if no message has been
-	 * received during the next {@code d}.
+	 * duration {@code d}, returning {@code null} if no message has been received
+	 * during the next {@code d}.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code registered()}
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code
+	 * registered()
+	 * }
+	 * pre	{@code
+	 * channel != null && !channel.isEmpty()
+	 * }
+	 * post	{@code
+	 * true
+	 * }	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel	name of an existing channel.
-	 * @param d			maximum duration of the wait.
-	 * @return			the next message received from {@code channel} or {@code null} if none.
+	 * @param channel name of an existing channel.
+	 * @param d       maximum duration of the wait.
+	 * @return the next message received from {@code channel} or {@code null} if
+	 *         none.
 	 */
-	public MessageI		waitForNextMessage(String channel, Duration d);
+	public MessageI waitForNextMessage(String channel, Duration d);
 }
 // -----------------------------------------------------------------------------

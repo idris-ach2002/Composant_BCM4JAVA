@@ -18,304 +18,270 @@ import fr.sorbonne_u.cps.pubsub.system.MessageFilter;
 
 public class MessageFilterTest {
 
-    // ===== SCÉNARIO 1 : EqualsValueFilter =====
-    @Test
-    void testEqualsValueFilter() {
-        ValueFilterI f = new MessageFilter.EqualsValueFilter(10);
+	// ===== SCÉNARIO 1 : EqualsValueFilter =====
+	@Test
+	void testEqualsValueFilter() {
+		ValueFilterI f = new MessageFilter.EqualsValueFilter(10);
 
-        assertTrue(f.match(10));
-        assertFalse(f.match(5));
-        assertFalse(f.match(null));
-    }
+		assertTrue(f.match(10));
+		assertFalse(f.match(5));
+		assertFalse(f.match(null));
+	}
 
-    // ComparableValueFilter
-    @Test
-    void testComparableGreaterOrEqual() {
-        ValueFilterI f =
-                new MessageFilter.GreaterOrEqualValueFilter<>(10);
+	// ComparableValueFilter
+	@Test
+	void testComparableGreaterOrEqual() {
+		ValueFilterI f = new MessageFilter.ComparableValueFilter<>(10,
+				MessageFilter.ComparableValueFilter.Operator.GREATER_OR_EQUAL);
 
-        assertTrue(f.match(10));
-        assertTrue(f.match(20));
-        assertFalse(f.match(5));
-    }
+		assertTrue(f.match(10));
+		assertTrue(f.match(20));
+		assertFalse(f.match(5));
+	}
 
-    // PropertyFilter
-    @Test
-    void testPropertyFilterMatch() {
-        Message m = new Message(null, Instant.now());
-        m.putProperty("x", 5);
+	// PropertyFilter
+	@Test
+	void testPropertyFilterMatch() {
+		Message m = new Message(null, Instant.now());
+		m.putProperty("x", 5);
 
-        PropertyFilterI pf =
-                new MessageFilter.PropertyFilter(
-                        "x",
-                        new MessageFilter.EqualsValueFilter(5));
+		PropertyFilterI pf = new MessageFilter.PropertyFilter("x", new MessageFilter.EqualsValueFilter(5));
 
-        assertTrue(pf.match(m.getProperties()[0]));
-    }
+		assertTrue(pf.match(m.getProperties()[0]));
+	}
 
- // PropertiesFilter (multi-valeurs)
-    @Test
-    void testPropertiesFilterMissingProperty() {
+	// PropertiesFilter (multi-valeurs)
+	@Test
+	void testPropertiesFilterMissingProperty() {
 
-        MessageFilter.MultiValuesFilter mvf =
-                new MessageFilter.MultiValuesFilter("a", "b") {
-                    @Override
-                    public boolean match(Serializable... values) {
-                        return true;
-                    }
-                };
+		MessageFilter enclosing = new MessageFilter(null, null, null);
 
-        PropertiesFilterI pf = new MessageFilter.PropertiesFilter(mvf);
+		MessageFilter.MultiValuesFilter mvf = enclosing.new MultiValuesFilter("a", "b") {
+			@Override
+			public boolean match(Serializable... values) {
+				return true;
+			}
+		};
 
-        Message m = new Message(null, Instant.now());
-        m.putProperty("a", 1);
+		PropertiesFilterI pf = new MessageFilter.PropertiesFilter(mvf);
 
-        assertFalse(pf.match(m.getProperties()));
-    }
+		Message m = new Message(null, Instant.now());
+		m.putProperty("a", 1);
 
+		assertFalse(pf.match(m.getProperties()));
+	}
 
-    // TimeFilter
-    @Test
-    void testIntervalTimeFilter() {
-        Instant start = Instant.now();
-        Instant end = start.plusSeconds(10);
+	// TimeFilter
+	@Test
+	void testIntervalTimeFilter() {
+		Instant start = Instant.now();
+		Instant end = start.plusSeconds(10);
 
-        TimeFilterI tf = new MessageFilter.IntervalTimeFilter(start, end);
+		TimeFilterI tf = new MessageFilter.IntervalTimeFilter(start, end);
 
-        assertTrue(tf.match(start));
-        assertTrue(tf.match(start.plusSeconds(5)));
-        assertFalse(tf.match(start.minusSeconds(1)));
-        assertFalse(tf.match(end.plusSeconds(1)));
-    }
+		assertTrue(tf.match(start));
+		assertTrue(tf.match(start.plusSeconds(5)));
+		assertFalse(tf.match(start.minusSeconds(1)));
+		assertFalse(tf.match(end.plusSeconds(1)));
+	}
 
-    // MessageFilter filtre accepté
-    @Test
-    void testMessageFilterMatchAll() {
-        Message m = new Message(null, Instant.now());
-        m.putProperty("x", 10);
+	// MessageFilter filtre accepté
+	@Test
+	void testMessageFilterMatchAll() {
+		Message m = new Message(null, Instant.now());
+		m.putProperty("x", 10);
 
-        MessageFilter filter = new MessageFilter(
-                new PropertyFilterI[]{
-                        new MessageFilter.PropertyFilter(
-                                "x",
-                                new MessageFilter.EqualsValueFilter(10))
-                },
-                null,
-                null
-        );
+		MessageFilter filter = new MessageFilter(new PropertyFilterI[] {
+				new MessageFilter.PropertyFilter("x", new MessageFilter.EqualsValueFilter(10)) }, null, null);
 
-        assertTrue(filter.match(m));
-    }
+		assertTrue(filter.match(m));
+	}
 
-    // MessageFilter filtre rejeté
-    @Test
-    void testMessageFilterReject() {
-        Message m = new Message(null, Instant.now());
-        m.putProperty("x", 5);
+	// MessageFilter filtre rejeté
+	@Test
+	void testMessageFilterReject() {
+		Message m = new Message(null, Instant.now());
+		m.putProperty("x", 5);
 
-        MessageFilter filter = new MessageFilter(
-                new PropertyFilterI[]{
-                        new MessageFilter.PropertyFilter(
-                                "x",
-                                new MessageFilter.EqualsValueFilter(10))
-                },
-                null,
-                null
-        );
+		MessageFilter filter = new MessageFilter(new PropertyFilterI[] {
+				new MessageFilter.PropertyFilter("x", new MessageFilter.EqualsValueFilter(10)) }, null, null);
 
-        assertFalse(filter.match(m));
-    }
+		assertFalse(filter.match(m));
+	}
 
-    // filtres null (joker total)
-    @Test
-    void testMessageFilterWithAllNullFilters() {
-        Message m = new Message(null, Instant.now());
+	// filtres null (joker total)
+	@Test
+	void testMessageFilterWithAllNullFilters() {
+		Message m = new Message(null, Instant.now());
 
-        MessageFilter filter = new MessageFilter(null, null, null);
+		MessageFilter filter = new MessageFilter(null, null, null);
 
-        assertTrue(filter.match(m));
-    }
-    
-    // Le reste des test c'est pour avoir une couverture totale de la classe MessageFilter
-    
-    
-    @Test
-    void testComparableValueFilterAllOperators() {
-        ValueFilterI lt =
-            new MessageFilter.LessThanValueFilter<>(10);
+		assertTrue(filter.match(m));
+	}
 
-        ValueFilterI le =
-            new MessageFilter.LessOrEqualValueFilter<>(10);
+	// Le reste des test c'est pour avoir une couverture totale de la classe
+	// MessageFilter
 
-        ValueFilterI gt =
-            new MessageFilter.GreaterThanValueFilter<>(10);
+	@Test
+	void testComparableValueFilterAllOperators() {
+		ValueFilterI lt = new MessageFilter.ComparableValueFilter<>(10,
+				MessageFilter.ComparableValueFilter.Operator.LESS_THAN);
 
-        ValueFilterI ge =
-            new MessageFilter.GreaterOrEqualValueFilter<>(10);
+		ValueFilterI le = new MessageFilter.ComparableValueFilter<>(10,
+				MessageFilter.ComparableValueFilter.Operator.LESS_OR_EQUAL);
 
+		ValueFilterI gt = new MessageFilter.ComparableValueFilter<>(10,
+				MessageFilter.ComparableValueFilter.Operator.GREATER_THAN);
 
-        assertTrue(lt.match(5));
-        assertFalse(lt.match(10));
+		ValueFilterI ge = new MessageFilter.ComparableValueFilter<>(10,
+				MessageFilter.ComparableValueFilter.Operator.GREATER_OR_EQUAL);
 
-        assertTrue(le.match(10));
-        assertFalse(le.match(20));
+		assertTrue(lt.match(5));
+		assertFalse(lt.match(10));
 
-        assertTrue(gt.match(20));
-        assertFalse(gt.match(10));
+		assertTrue(le.match(10));
+		assertFalse(le.match(20));
 
-        assertTrue(ge.match(10));
-        assertFalse(ge.match(5));
-                
-        assertFalse(lt.match(null));     
-     }
-    
-    
-    @Test
-    void testPropertyFilterMatchTrueAndFalse() {
-        Message m = new Message(null, Instant.now());
-        m.putProperty("x", 10);
+		assertTrue(gt.match(20));
+		assertFalse(gt.match(10));
 
-        PropertyFilterI pf =
-            new MessageFilter.PropertyFilter(
-                "x",
-                new MessageFilter.EqualsValueFilter(10));
+		assertTrue(ge.match(10));
+		assertFalse(ge.match(5));
 
-        PropertyFilterI pfFail =
-            new MessageFilter.PropertyFilter(
-                "x",
-                new MessageFilter.EqualsValueFilter(5));
+		assertFalse(lt.match(null));
+	}
 
-        assertTrue(pf.match(m.getProperties()[0]));
-        assertFalse(pfFail.match(m.getProperties()[0]));
-    }
+	@Test
+	void testPropertyFilterMatchTrueAndFalse() {
+		Message m = new Message(null, Instant.now());
+		m.putProperty("x", 10);
 
-    @Test
-    void testAnyValueFilterAlwaysTrue() {
-        ValueFilterI f = new MessageFilter.AnyValueFilter();
+		PropertyFilterI pf = new MessageFilter.PropertyFilter("x", new MessageFilter.EqualsValueFilter(10));
 
-        assertTrue(f.match(null));
-        assertTrue(f.match(123));
-        assertTrue(f.match("test"));
-    }
+		PropertyFilterI pfFail = new MessageFilter.PropertyFilter("x", new MessageFilter.EqualsValueFilter(5));
 
-    @Test
-    void testPropertiesFilterFinalMatchLine() {
+		assertTrue(pf.match(m.getProperties()[0]));
+		assertFalse(pfFail.match(m.getProperties()[0]));
+	}
 
-        MessageFilter.MultiValuesFilter mvf =
-            new MessageFilter.MultiValuesFilter("a", "b") {
-                @Override
-                public boolean match(Serializable... values) {
-                    return values[0].equals(1) && values[1].equals(2);
-                }
-            };
+	@Test
+	void testAnyValueFilterAlwaysTrue() {
+		ValueFilterI f = new MessageFilter.AnyValueFilter();
 
-        PropertiesFilterI pf = new MessageFilter.PropertiesFilter(mvf);
+		assertTrue(f.match(null));
+		assertTrue(f.match(123));
+		assertTrue(f.match("test"));
+	}
 
-        Message m = new Message(null, Instant.now());
-        m.putProperty("a", 1);
-        m.putProperty("b", 2);
+	@Test
+	void testPropertiesFilterFinalMatchLine() {
 
-        assertTrue(pf.match(m.getProperties()));
-    }
-    
-    @Test
-    void testAfterTimeFilterBranches() {
-        Instant limit = Instant.now();
-        TimeFilterI tf = new MessageFilter.AfterTimeFilter(limit);
+		MessageFilter enclosing = new MessageFilter(null, null, null);
 
-        assertTrue(tf.match(limit));
-        assertTrue(tf.match(limit.plusSeconds(1)));
-        assertFalse(tf.match(limit.minusSeconds(1)));
-    }
+		MessageFilter.MultiValuesFilter mvf = enclosing.new MultiValuesFilter("a", "b") {
+			@Override
+			public boolean match(Serializable... values) {
+				return values[0].equals(1) && values[1].equals(2);
+			}
+		};
 
-    
-    @Test
-    void testBeforeTimeFilterBranches() {
-        Instant limit = Instant.now();
-        TimeFilterI tf = new MessageFilter.BeforeTimeFilter(limit);
+		PropertiesFilterI pf = new MessageFilter.PropertiesFilter(mvf);
 
-        assertTrue(tf.match(limit));
-        assertTrue(tf.match(limit.minusSeconds(1)));
-        assertFalse(tf.match(limit.plusSeconds(1)));
-    }
+		Message m = new Message(null, Instant.now());
+		m.putProperty("a", 1);
+		m.putProperty("b", 2);
 
-    
-    @Test
-    void testAnyTimeFilterAlwaysTrue() {
-        TimeFilterI tf = new MessageFilter.AnyTimeFilter();
+		assertTrue(pf.match(m.getProperties()));
+	}
 
-        assertTrue(tf.match(Instant.now()));
-        assertTrue(tf.match(Instant.EPOCH));
-    }
-    
-    @Test
-    void testMessageFilterGetters() {
-        PropertyFilterI[] pfs = new PropertyFilterI[0];
-        PropertiesFilterI[] pfs2 = new PropertiesFilterI[0];
-        TimeFilterI tf = new MessageFilter.AnyTimeFilter();
+	@Test
+	void testAfterTimeFilterBranches() {
+		Instant limit = Instant.now();
+		TimeFilterI tf = new MessageFilter.AfterTimeFilter(limit);
 
-        MessageFilter mf = new MessageFilter(pfs, pfs2, tf);
+		assertTrue(tf.match(limit));
+		assertTrue(tf.match(limit.plusSeconds(1)));
+		assertFalse(tf.match(limit.minusSeconds(1)));
+	}
 
-        assertSame(pfs, mf.getPropertyFilters());
-        assertSame(pfs2, mf.getPropertiesFilters());
-        assertSame(tf, mf.getTimeFilter());
-    }
+	@Test
+	void testBeforeTimeFilterBranches() {
+		Instant limit = Instant.now();
+		TimeFilterI tf = new MessageFilter.BeforeTimeFilter(limit);
 
-    @Test
-    void testGetMultiValuesFilter() {
+		assertTrue(tf.match(limit));
+		assertTrue(tf.match(limit.minusSeconds(1)));
+		assertFalse(tf.match(limit.plusSeconds(1)));
+	}
 
-        MessageFilter.MultiValuesFilter mvf =
-            new MessageFilter.MultiValuesFilter("a") {
-                @Override
-                public boolean match(Serializable... values) {
-                    return true;
-                }
-            };
+	@Test
+	void testAnyTimeFilterAlwaysTrue() {
+		TimeFilterI tf = new MessageFilter.AnyTimeFilter();
 
-        MessageFilter.PropertiesFilter pf =
-            new MessageFilter.PropertiesFilter(mvf);
+		assertTrue(tf.match(Instant.now()));
+		assertTrue(tf.match(Instant.EPOCH));
+	}
 
-        assertSame(mvf, pf.getMultiValuesFilter());
-    }
-    
-    
-    @Test
-    void testMessageFilterTimeFilterRejects() {
-        Instant limit = Instant.now();
+	@Test
+	void testMessageFilterGetters() {
+		PropertyFilterI[] pfs = new PropertyFilterI[0];
+		PropertiesFilterI[] pfs2 = new PropertiesFilterI[0];
+		TimeFilterI tf = new MessageFilter.AnyTimeFilter();
 
-        MessageFilter mf = new MessageFilter(
-            null,
-            null,
-            new MessageFilter.AfterTimeFilter(limit)
-        );
+		MessageFilter mf = new MessageFilter(pfs, pfs2, tf);
 
-        Message m = new Message(null, limit.minusSeconds(1));
+		assertSame(pfs, mf.getPropertyFilters());
+		assertSame(pfs2, mf.getPropertiesFilters());
+		assertSame(tf, mf.getTimeFilter());
+	}
 
-        assertFalse(mf.match(m));
-    }
-    
-    @Test
-    void testMessageFilterPropertiesFilterRejects() {
+	@Test
+	void testGetMultiValuesFilter() {
+		MessageFilter enclosing = new MessageFilter(null, null, null);
 
-        MessageFilter.MultiValuesFilter mvf =
-            new MessageFilter.MultiValuesFilter("x") {
-                @Override
-                public boolean match(Serializable... values) {
-                    return false; 
-                }
-            };
+		MessageFilter.MultiValuesFilter mvf = enclosing.new MultiValuesFilter("a") {
+			@Override
+			public boolean match(Serializable... values) {
+				return true;
+			}
+		};
 
-        PropertiesFilterI pf = new MessageFilter.PropertiesFilter(mvf);
+		MessageFilter.PropertiesFilter pf = new MessageFilter.PropertiesFilter(mvf);
 
-        MessageFilter mf =
-            new MessageFilter(null, new PropertiesFilterI[]{pf}, null);
+		assertSame(mvf, pf.getMultiValuesFilter());
+	}
 
-        Message m = new Message(null, Instant.now());
-        m.putProperty("x", 10);
+	@Test
+	void testMessageFilterTimeFilterRejects() {
+		Instant limit = Instant.now();
 
-        assertFalse(mf.match(m));
-    }
+		MessageFilter mf = new MessageFilter(null, null, new MessageFilter.AfterTimeFilter(limit));
 
+		Message m = new Message(null, limit.minusSeconds(1));
 
-    
+		assertFalse(mf.match(m));
+	}
+
+	@Test
+	void testMessageFilterPropertiesFilterRejects() {
+
+		MessageFilter enclosing = new MessageFilter(null, null, null);
+
+		MessageFilter.MultiValuesFilter mvf = enclosing.new MultiValuesFilter("x") {
+			@Override
+			public boolean match(Serializable... values) {
+				return false;
+			}
+		};
+
+		PropertiesFilterI pf = new MessageFilter.PropertiesFilter(mvf);
+
+		MessageFilter mf = new MessageFilter(null, new PropertiesFilterI[] { pf }, null);
+
+		Message m = new Message(null, Instant.now());
+		m.putProperty("x", 10);
+
+		assertFalse(mf.match(m));
+	}
+
 }

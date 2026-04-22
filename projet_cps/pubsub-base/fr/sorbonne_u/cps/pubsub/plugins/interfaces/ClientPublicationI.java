@@ -45,21 +45,27 @@ import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
  * The interface <code>ClientPublicationI</code> declares the signatures of
  * methods that a client publication plug-in must implement.
  *
- * <p><strong>Description</strong></p>
+ * <p>
+ * <strong>Description</strong>
+ * </p>
  * 
- * <p><strong>Invariants</strong></p>
+ * <p>
+ * <strong>Invariants</strong>
+ * </p>
  * 
  * <pre>
- * invariant	{@code true}	// no more invariant
+ * invariant	{@code
+ * true
+ * }	// no more invariant
  * </pre>
  * 
- * <p>Created on : 2026-02-04</p>
+ * <p>
+ * Created on : 2026-02-04
+ * </p>
  * 
- * @author	<a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
+ * @author <a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
  */
-public interface		ClientPublicationI
-extends		PluginI
-{
+public interface ClientPublicationI extends PluginI {
 	// -------------------------------------------------------------------------
 	// Signature and default methods
 	// -------------------------------------------------------------------------
@@ -67,136 +73,186 @@ extends		PluginI
 	/**
 	 * return true if {@code channel} exists, otherwise false.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code
+	 * channel != null && !channel.isEmpty()
+	 * }
+	 * post	{@code
+	 * true
+	 * }	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel	name of a potential channel.
-	 * @return			true if {@code channel} exists, otherwise false.
+	 * @param channel name of a potential channel.
+	 * @return true if {@code channel} exists, otherwise false.
 	 */
-	public boolean		channelExist(String channel);
+	public boolean channelExist(String channel);
 
 	/**
 	 * return true if the use of {@code channel} is authorised for the component,
 	 * otherwise false.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code
+	 * channel != null && !channel.isEmpty()
+	 * }
+	 * post	{@code
+	 * true
+	 * }	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel					name of a potential channel.
-	 * @return							true if the use of {@code channel} is authorised for {@code receptionPortURI}, otherwise false.
-	 * @throws UnknownClientException	when the component is not registered on the publication/subscription system yet.
-	 * @throws UnknownChannelException	when {@code channel} does not exist.
+	 * @param channel name of a potential channel.
+	 * @return true if the use of {@code channel} is authorised for
+	 *         {@code receptionPortURI}, otherwise false.
+	 * @throws UnknownClientException  when the component is not registered on the
+	 *                                 publication/subscription system yet.
+	 * @throws UnknownChannelException when {@code channel} does not exist.
 	 */
-	public boolean		channelAuthorised(String channel)
-	throws	UnknownClientException,
-			UnknownChannelException;
+	public boolean channelAuthorised(String channel) throws UnknownClientException, UnknownChannelException;
 
 	/**
 	 * asynchronously publish {@code message} on {@code channel}.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * pre	{@code message != null}
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code
+	 * channel != null && !channel.isEmpty()
+	 * }
+	 * pre	{@code
+	 * message != null
+	 * }
+	 * post	{@code
+	 * true
+	 * }	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel						name of an existing channel.
-	 * @param message						message to be published on {@code channel}.
-	 * @throws UnknownClientException		when the component is not registered on the publication/subscription system yet.
-	 * @throws UnknownChannelException		when {@code channel} does not exist.
-	 * @throws UnauthorisedClientException	when the client is not authorised to publish on {@code channel}.
+	 * @param channel name of an existing channel.
+	 * @param message message to be published on {@code channel}.
+	 * @throws UnknownClientException      when the component is not registered on
+	 *                                     the publication/subscription system yet.
+	 * @throws UnknownChannelException     when {@code channel} does not exist.
+	 * @throws UnauthorisedClientException when the client is not authorised to
+	 *                                     publish on {@code channel}.
 	 */
-	public void			publish(String channel, MessageI message)
-	throws	UnknownClientException,
-			UnknownChannelException,
-			UnauthorisedClientException;
+	public void publish(String channel, MessageI message)
+			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException;
 
 	/**
 	 * asynchronously publish all of the {@code messages} on {@code channel}.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * pre	{@code messages != null && messages.size() > 0}
-	 * pre	{@code Stream.of(messages).allMatch(m -> m != null)}
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code
+	 * channel != null && !channel.isEmpty()
+	 * }
+	 * pre	{@code
+	 * messages != null && messages.size() > 0
+	 * }
+	 * pre	{@code
+	 * Stream.of(messages).allMatch(m -> m != null)
+	 * }
+	 * post	{@code
+	 * true
+	 * }	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel						name of the channel on which {@code message} must be published.
-	 * @param messages						list of messages to be published on {@code channel}.
-	 * @throws UnknownClientException		when the component is not registered on the publication/subscription system yet.
-	 * @throws UnknownChannelException		when {@code channel} does not exist.
-	 * @throws UnauthorisedClientException	when the client is not authorised to publish on {@code channel}.
+	 * @param channel  name of the channel on which {@code message} must be
+	 *                 published.
+	 * @param messages list of messages to be published on {@code channel}.
+	 * @throws UnknownClientException      when the component is not registered on
+	 *                                     the publication/subscription system yet.
+	 * @throws UnknownChannelException     when {@code channel} does not exist.
+	 * @throws UnauthorisedClientException when the client is not authorised to
+	 *                                     publish on {@code channel}.
 	 */
-	public void			publish(String channel, ArrayList<MessageI> messages)
-	throws	UnknownClientException,
-			UnknownChannelException,
-			UnauthorisedClientException;
+	public void publish(String channel, ArrayList<MessageI> messages)
+			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException;
 
 	/**
 	 * asynchronously publish {@code message} on {@code channel}.
 	 * 
-	 * <p><strong>Contract</strong></p>
-	 * 
-	 * <pre>
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * pre	{@code message != null}
-	 * post	{@code true}	// no postcondition.
-	 * </pre>
-	 *
-	 * <p><strong>Exception notification</strong></p>
-	 * 
 	 * <p>
-	 * UnknownClientException		when the component is not registered on the publication/subscription system yet.
-	 * UnknownChannelException		when {@code channel} does not exist.
-	 * UnauthorisedClientException	when the client is not authorised to publish on {@code channel}.
+	 * <strong>Contract</strong>
 	 * </p>
 	 * 
-	 * @param channel	name of an existing channel.
-	 * @param message	message to be published on {@code channel}.
+	 * <pre>
+	 * pre	{@code
+	 * channel != null && !channel.isEmpty()
+	 * }
+	 * pre	{@code
+	 * message != null
+	 * }
+	 * post	{@code
+	 * true
+	 * }	// no postcondition.
+	 * </pre>
+	 *
+	 * <p>
+	 * <strong>Exception notification</strong>
+	 * </p>
+	 * 
+	 * <p>
+	 * UnknownClientException when the component is not registered on the
+	 * publication/subscription system yet. UnknownChannelException when
+	 * {@code channel} does not exist. UnauthorisedClientException when the client
+	 * is not authorised to publish on {@code channel}.
+	 * </p>
+	 * 
+	 * @param channel name of an existing channel.
+	 * @param message message to be published on {@code channel}.
 	 */
-	public void			asyncPublishAndNotify(
-		String channel,
-		MessageI message
-		);
+	public void asyncPublishAndNotify(String channel, MessageI message);
 
 	/**
 	 * asynchronously publish all of the {@code messages} on {@code channel}.
 	 * 
-	 * <p><strong>Contract</strong></p>
-	 * 
-	 * <pre>
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * pre	{@code messages != null && messages.size() > 0}
-	 * pre	{@code Stream.of(messages).allMatch(m -> m != null)}
-	 * post	{@code true}	// no postcondition.
-	 * </pre>
-	 *
-	 * <p><strong>Exception notification</strong></p>
-	 * 
 	 * <p>
-	 * UnknownClientException		when the component is not registered on the publication/subscription system yet.
-	 * UnknownChannelException		when {@code channel} does not exist.
-	 * UnauthorisedClientException	when the client is not authorised to publish on {@code channel}.
+	 * <strong>Contract</strong>
 	 * </p>
 	 * 
-	 * @param channel		name of the channel on which {@code message} must be published.
-	 * @param messages		list of messages to be published on {@code channel}.
+	 * <pre>
+	 * pre	{@code
+	 * channel != null && !channel.isEmpty()
+	 * }
+	 * pre	{@code
+	 * messages != null && messages.size() > 0
+	 * }
+	 * pre	{@code
+	 * Stream.of(messages).allMatch(m -> m != null)
+	 * }
+	 * post	{@code
+	 * true
+	 * }	// no postcondition.
+	 * </pre>
+	 *
+	 * <p>
+	 * <strong>Exception notification</strong>
+	 * </p>
+	 * 
+	 * <p>
+	 * UnknownClientException when the component is not registered on the
+	 * publication/subscription system yet. UnknownChannelException when
+	 * {@code channel} does not exist. UnauthorisedClientException when the client
+	 * is not authorised to publish on {@code channel}.
+	 * </p>
+	 * 
+	 * @param channel  name of the channel on which {@code message} must be
+	 *                 published.
+	 * @param messages list of messages to be published on {@code channel}.
 	 */
-	public void			asyncPublishAndNotify(
-		String channel,
-		ArrayList<MessageI> messages
-		);
+	public void asyncPublishAndNotify(String channel, ArrayList<MessageI> messages);
 }
 // -----------------------------------------------------------------------------

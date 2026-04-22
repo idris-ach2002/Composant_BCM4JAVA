@@ -3,9 +3,13 @@ package fr.sorbonne_u.cps.pubsub.system.distributed;
 import fr.sorbonne_u.components.cvm.AbstractCVM;
 import fr.sorbonne_u.cps.pubsub.system.broker.Broker;
 
-/** Utility methods to build stable, globally unique port URIs for distributed brokers. */
+/**
+ * Utility methods to build stable, globally unique port URIs for distributed
+ * brokers.
+ */
 public final class DistributedBrokerPortURIs {
-	private DistributedBrokerPortURIs() {}
+	private DistributedBrokerPortURIs() {
+	}
 
 	public static String registrationPortURI(String brokerId) {
 		return "broker-registration-" + brokerId;
@@ -32,6 +36,22 @@ public final class DistributedBrokerPortURIs {
 			return registrationPortURI(AbstractCVM.getThisJVMURI());
 		} catch (Throwable t) {
 			return Broker.registrationPortURI();
+		}
+	}
+
+	public static String localPublishingPortURI() {
+		try {
+			return publishingPortURI(AbstractCVM.getThisJVMURI());
+		} catch (Throwable t) {
+			return Broker.publishingPortURI();
+		}
+	}
+
+	public static String localPrivilegedPortURI() {
+		try {
+			return privilegedPortURI(AbstractCVM.getThisJVMURI());
+		} catch (Throwable t) {
+			return Broker.privilegedPortURI();
 		}
 	}
 }

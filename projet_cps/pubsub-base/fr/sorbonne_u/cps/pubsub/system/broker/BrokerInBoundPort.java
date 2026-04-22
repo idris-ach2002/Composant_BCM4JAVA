@@ -88,8 +88,7 @@ public class BrokerInBoundPort extends AbstractInboundPort implements Registrati
 	@Override
 	public boolean channelAuthorised(String receptionPortURI, String channel) throws Exception {
 		try {
-			return this.getOwner().handleRequest(
-					o -> ((Broker) o).channelAuthorised(receptionPortURI, channel));
+			return this.getOwner().handleRequest(o -> ((Broker) o).channelAuthorised(receptionPortURI, channel));
 		} catch (UnknownIdentifierException | UnknownChannelException e) {
 			throw e;
 		} catch (Exception e) {
@@ -129,8 +128,8 @@ public class BrokerInBoundPort extends AbstractInboundPort implements Registrati
 				((Broker) o).unsubscribe(receptionPortURI, channel);
 				return null;
 			});
-		} catch (UnknownIdentifierException | UnknownChannelException
-				| UnauthorisedClientException | NotSubscribedChannelException e) {
+		} catch (UnknownIdentifierException | UnknownChannelException | UnauthorisedClientException
+				| NotSubscribedChannelException e) {
 			throw e;
 		} catch (Exception e) {
 			throw new RemoteException(e.getMessage(), e);
@@ -140,10 +139,9 @@ public class BrokerInBoundPort extends AbstractInboundPort implements Registrati
 	@Override
 	public void modifyFilter(String receptionPortURI, String channel, MessageFilterI filter) throws Exception {
 		try {
-			 this.getOwner().handleRequest(
-					o -> ((Broker) o).modifyFilter(receptionPortURI, channel, filter));
-		} catch (UnknownIdentifierException | UnknownChannelException
-				| UnauthorisedClientException | NotSubscribedChannelException e) {
+			this.getOwner().handleRequest(o -> ((Broker) o).modifyFilter(receptionPortURI, channel, filter));
+		} catch (UnknownIdentifierException | UnknownChannelException | UnauthorisedClientException
+				| NotSubscribedChannelException e) {
 			throw e;
 		} catch (Exception e) {
 			throw new RemoteException(e.getMessage(), e);

@@ -43,21 +43,27 @@ import fr.sorbonne_u.cps.pubsub.exceptions.UnknownClientException;
  * The class <code>ClientRegistrationI</code> declares the signatures that a
  * client plug-in in the publication/subscription system must implement.
  *
- * <p><strong>Description</strong></p>
+ * <p>
+ * <strong>Description</strong>
+ * </p>
  * 
- * <p><strong>Invariants</strong></p>
+ * <p>
+ * <strong>Invariants</strong>
+ * </p>
  * 
  * <pre>
- * invariant	{@code true}	// no more invariant
+ * invariant	{@code
+ * true
+ * }	// no more invariant
  * </pre>
  * 
- * <p>Created on : 2026-02-04</p>
+ * <p>
+ * Created on : 2026-02-04
+ * </p>
  * 
- * @author	<a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
+ * @author <a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
  */
-public interface		ClientRegistrationI
-extends		PluginI
-{
+public interface ClientRegistrationI extends PluginI {
 	// -------------------------------------------------------------------------
 	// Signature and default methods
 	// -------------------------------------------------------------------------
@@ -65,84 +71,111 @@ extends		PluginI
 	/**
 	 * return true if the component has already been registered, otherwise false.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code
+	 * true
+	 * }	// no precondition.
+	 * post	{@code
+	 * true
+	 * }	// no postcondition.
 	 * </pre>
 	 *
-	 * @return	true if the component has already been registered, otherwise false.
+	 * @return true if the component has already been registered, otherwise false.
 	 */
-	public boolean		registered();
+	public boolean registered();
 
 	/**
-	 * return true if the component has already been registered with service
-	 * class {@code rc}, otherwise false.
+	 * return true if the component has already been registered with service class
+	 * {@code rc}, otherwise false.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code rc != null}
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code
+	 * rc != null
+	 * }
+	 * post	{@code
+	 * true
+	 * }	// no postcondition.
 	 * </pre>
 	 *
-	 * @param rc						the registration class.
-	 * @return							true if {@code receptionPortURI} has already been registered with service class {@code rc}, otherwise false.
-	 * @throws UnknownClientException	when the component is not registered yet.
+	 * @param rc the registration class.
+	 * @return true if {@code receptionPortURI} has already been registered with
+	 *         service class {@code rc}, otherwise false.
+	 * @throws UnknownClientException when the component is not registered yet.
 	 */
-	public boolean		registered(RegistrationClass rc)
-	throws	UnknownClientException;
+	public boolean registered(RegistrationClass rc) throws UnknownClientException;
 
 	/**
-	 * register on the publication/subscription system with service
-	 * class {@code rc}.
+	 * register on the publication/subscription system with service class
+	 * {@code rc}.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code rc != null}
-	 * post	{@code registered(rc)}
+	 * pre	{@code
+	 * rc != null
+	 * }
+	 * post	{@code
+	 * registered(rc)
+	 * }
 	 * </pre>
 	 *
-	 * @param rc							the required registration class.
-	 * @throws AlreadyRegisteredException	when the component is already registered.
+	 * @param rc the required registration class.
+	 * @throws AlreadyRegisteredException when the component is already registered.
 	 */
-	public void			register(RegistrationClass rc)
-	throws AlreadyRegisteredException;
+	public void register(RegistrationClass rc) throws AlreadyRegisteredException;
 
 	/**
-	 * upgrade or degrade the registration to the class {@code rc}, returning
-	 * a new URI of an inbound port offering the component interface
-	 * {@code PublishingCI}.
+	 * upgrade or degrade the registration to the class {@code rc}, returning a new
+	 * URI of an inbound port offering the component interface {@code PublishingCI}.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code rc != null}
-	 * post	{@code registered(rc)}
+	 * pre	{@code
+	 * rc != null
+	 * }
+	 * post	{@code
+	 * registered(rc)
+	 * }
 	 * </pre>
 	 *
-	 * @param rc							the required registration class.
-	 * @throws UnknownClientException		when the component is not registered yet.
-	 * @throws AlreadyRegisteredException	when the component is already registered with the service class {@code rc}.
+	 * @param rc the required registration class.
+	 * @throws UnknownClientException     when the component is not registered yet.
+	 * @throws AlreadyRegisteredException when the component is already registered
+	 *                                    with the service class {@code rc}.
 	 */
-	public void			modifyServiceClass(RegistrationClass rc)
-	throws	UnknownClientException,
-			AlreadyRegisteredException;
+	public void modifyServiceClass(RegistrationClass rc) throws UnknownClientException, AlreadyRegisteredException;
 
 	/**
 	 * unregister from the publication/subscription system.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code !registered()}
+	 * pre	{@code
+	 * true
+	 * }	// no precondition.
+	 * post	{@code
+	 * !registered()
+	 * }
 	 * </pre>
 	 *
-	 * @throws UnknownClientException	when the component is not registered yet.
+	 * @throws UnknownClientException when the component is not registered yet.
 	 */
-	public void			unregister() throws UnknownClientException;
+	public void unregister() throws UnknownClientException;
 }
 // -----------------------------------------------------------------------------

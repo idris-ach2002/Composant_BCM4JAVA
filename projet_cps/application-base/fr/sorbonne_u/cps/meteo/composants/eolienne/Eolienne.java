@@ -14,7 +14,6 @@ import fr.sorbonne_u.cps.meteo.interfaces.MeteoAlertI;
 import fr.sorbonne_u.cps.meteo.interfaces.PositionI;
 import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
 import fr.sorbonne_u.cps.meteo.system.Position;
-import fr.sorbonne_u.cps.meteo.system.MeteoMessageProperties;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI.MultiValuesFilterI;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
@@ -23,6 +22,8 @@ import fr.sorbonne_u.cps.pubsub.plugins.RegistrationPlugin;
 import fr.sorbonne_u.cps.pubsub.plugins.client.ReceivingPlugin;
 import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBrokerPortURIs;
 import fr.sorbonne_u.cps.pubsub.system.MessageFilter;
+import fr.sorbonne_u.cps.pubsub.system.MessageFilter.ComparableValueFilter;
+import fr.sorbonne_u.cps.pubsub.system.MessageFilter.ComparableValueFilter.Operator;
 import fr.sorbonne_u.utils.aclocks.ClocksServer;
 
 /**
@@ -112,7 +113,7 @@ public class Eolienne extends AbstractComponent {
 		}
 
 		this.regPlugin.setReceptionPortURI(this.receivingPlugin.getReceptionPortURI());
-		this.receivingPlugin.setRegistrationServicesReference(this.regPlugin.getRegistrationServicesReference());
+		this.receivingPlugin.setRegistrationPlugin(this.regPlugin);
 
 		this.receivingPlugin.setMessageHandler((channel, msg) -> {
 			Object payload = (msg == null ? null : msg.getPayload());
@@ -192,12 +193,12 @@ public class Eolienne extends AbstractComponent {
 
 		this.regPlugin.register(RegistrationClass.FREE);
 		MessageFilterI filter = new MessageFilter(
-				new MessageFilter.PropertyFilterI[] { new MessageFilter.PropertyFilter(MeteoMessageProperties.LEVEL,
+				new MessageFilter.PropertyFilterI[] { new MessageFilter.PropertyFilter("level",
 						new MessageFilter.EqualsValueFilter(MeteoAlertI.Level.ORANGE)) },
 				null, null);
 
 		this.receivingPlugin.subscribe("channel1", filter);
-		this.receivingPlugin.subscribe("channel0", new MessageFilter(new MessageFilter.PropertyFilterI[0], new MessageFilter.PropertiesFilterI[0], new MessageFilter.AnyTimeFilter()));
+		this.receivingPlugin.subscribe("channel0", new MessageFilter(null, null, null));
 
 		Thread.sleep(6000);
 	}
@@ -304,10 +305,11 @@ public class Eolienne extends AbstractComponent {
 	protected MessageFilterI buildAlertFilter() {
 		return new MessageFilter(
 				new MessageFilter.PropertyFilterI[] {
-						new MessageFilter.PropertyFilter(MeteoMessageProperties.KIND, new MessageFilter.EqualsValueFilter(MeteoMessageProperties.ALERT_KIND)),
-						new MessageFilter.PropertyFilter(MeteoMessageProperties.REGION, new MessageFilter.EqualsValueFilter(region)),
-						new MessageFilter.PropertyFilter(MeteoMessageProperties.LEVEL,
-								new MessageFilter.GreaterOrEqualValueFilter<MeteoAlertI.Level>(MeteoAlertI.Level.ORANGE)) },
+						new MessageFilter.PropertyFilter("kind", new MessageFilter.EqualsValueFilter("alert")),
+						new MessageFilter.PropertyFilter("region", new MessageFilter.EqualsValueFilter(region)),
+						new MessageFilter.PropertyFilter("level",
+								new MessageFilter.ComparableValueFilter<MeteoAlertI.Level>(
+										MeteoAlertI.Level.ORANGE, Operator.GREATER_OR_EQUAL)) },
 				null, null);
 	}
 
@@ -315,8 +317,8 @@ public class Eolienne extends AbstractComponent {
 		MultiValuesFilterI mv = new WindExtremeMultiFilter(20.0, 35.0);
 		return new MessageFilter(
 				new MessageFilter.PropertyFilterI[] {
-						new MessageFilter.PropertyFilter(MeteoMessageProperties.KIND, new MessageFilter.EqualsValueFilter(MeteoMessageProperties.WIND_KIND)),
-						new MessageFilter.PropertyFilter(MeteoMessageProperties.REGION, new MessageFilter.EqualsValueFilter(region)) },
+						new MessageFilter.PropertyFilter("kind", new MessageFilter.EqualsValueFilter("wind")),
+						new MessageFilter.PropertyFilter("region", new MessageFilter.EqualsValueFilter(region)) },
 				new MessageFilter.PropertiesFilterI[] { new MessageFilter.PropertiesFilter(mv) },
 				null);
 	}
@@ -325,35 +327,35 @@ public class Eolienne extends AbstractComponent {
 		switch (this.filterProfile) {
 		case 0:
 			return new MessageFilter(new MessageFilter.PropertyFilterI[] {
-					new MessageFilter.PropertyFilter(MeteoMessageProperties.KIND, new MessageFilter.EqualsValueFilter(MeteoMessageProperties.WIND_KIND)),
-					new MessageFilter.PropertyFilter(MeteoMessageProperties.REGION, new MessageFilter.EqualsValueFilter("NORTH")),
-					new MessageFilter.PropertyFilter(MeteoMessageProperties.WIND_SPEED,
-							new MessageFilter.GreaterOrEqualValueFilter<Double>(12.0)) },
+					new MessageFilter.PropertyFilter("kind", new MessageFilter.EqualsValueFilter("wind")),
+					new MessageFilter.PropertyFilter("region", new MessageFilter.EqualsValueFilter("NORTH")),
+					new MessageFilter.PropertyFilter("windSpeed",
+							new ComparableValueFilter<Double>(12.0, Operator.GREATER_OR_EQUAL)) },
 					null, null);
 		case 1:
 			return new MessageFilter(new MessageFilter.PropertyFilterI[] {
-					new MessageFilter.PropertyFilter(MeteoMessageProperties.KIND, new MessageFilter.EqualsValueFilter(MeteoMessageProperties.WIND_KIND)),
-					new MessageFilter.PropertyFilter(MeteoMessageProperties.REGION, new MessageFilter.EqualsValueFilter("SOUTH")),
-					new MessageFilter.PropertyFilter(MeteoMessageProperties.WIND_SPEED,
-							new MessageFilter.GreaterOrEqualValueFilter<Double>(8.0)),
-					new MessageFilter.PropertyFilter(MeteoMessageProperties.DIRECTION_DEG,
-							new MessageFilter.GreaterOrEqualValueFilter<Double>(90.0)),
-					new MessageFilter.PropertyFilter(MeteoMessageProperties.DIRECTION_DEG,
-							new MessageFilter.LessOrEqualValueFilter<Double>(180.0)) },
+					new MessageFilter.PropertyFilter("kind", new MessageFilter.EqualsValueFilter("wind")),
+					new MessageFilter.PropertyFilter("region", new MessageFilter.EqualsValueFilter("SOUTH")),
+					new MessageFilter.PropertyFilter("windSpeed",
+							new ComparableValueFilter<Double>(8.0, Operator.GREATER_OR_EQUAL)),
+					new MessageFilter.PropertyFilter("directionDeg",
+							new ComparableValueFilter<Double>(90.0, Operator.GREATER_OR_EQUAL)),
+					new MessageFilter.PropertyFilter("directionDeg",
+							new ComparableValueFilter<Double>(180.0, Operator.LESS_OR_EQUAL)) },
 					null, null);
 		case 2:
 			return new MessageFilter(new MessageFilter.PropertyFilterI[] {
-					new MessageFilter.PropertyFilter(MeteoMessageProperties.KIND, new MessageFilter.EqualsValueFilter(MeteoMessageProperties.WIND_KIND)),
-					new MessageFilter.PropertyFilter(MeteoMessageProperties.REGION, new MessageFilter.EqualsValueFilter("COAST")),
-					new MessageFilter.PropertyFilter(MeteoMessageProperties.GUST,
-							new MessageFilter.GreaterOrEqualValueFilter<Double>(25.0)) },
+					new MessageFilter.PropertyFilter("kind", new MessageFilter.EqualsValueFilter("wind")),
+					new MessageFilter.PropertyFilter("region", new MessageFilter.EqualsValueFilter("COAST")),
+					new MessageFilter.PropertyFilter("gust",
+							new ComparableValueFilter<Double>(25.0, Operator.GREATER_OR_EQUAL)) },
 					null, null);
 		default:
 			MultiValuesFilterI mv = new WindExtremeMultiFilter(20.0, 35.0);
 			return new MessageFilter(
 					new MessageFilter.PropertyFilterI[] {
-							new MessageFilter.PropertyFilter(MeteoMessageProperties.KIND, new MessageFilter.EqualsValueFilter(MeteoMessageProperties.WIND_KIND)),
-							new MessageFilter.PropertyFilter(MeteoMessageProperties.REGION, new MessageFilter.EqualsValueFilter("NORTH")) },
+							new MessageFilter.PropertyFilter("kind", new MessageFilter.EqualsValueFilter("wind")),
+							new MessageFilter.PropertyFilter("region", new MessageFilter.EqualsValueFilter("NORTH")) },
 					new MessageFilter.PropertiesFilterI[] { new MessageFilter.PropertiesFilter(mv) },
 					null);
 		}
@@ -371,7 +373,7 @@ public class Eolienne extends AbstractComponent {
 
 		@Override
 		public String[] getNames() {
-			return new String[] { MeteoMessageProperties.WIND_SPEED, MeteoMessageProperties.GUST };
+			return new String[] { "windSpeed", "gust" };
 		}
 
 		@Override

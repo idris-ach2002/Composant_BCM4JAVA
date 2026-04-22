@@ -37,31 +37,40 @@ import fr.sorbonne_u.components.exceptions.BCMException;
 
 // -----------------------------------------------------------------------------
 /**
- * The class <code>NotSubscribedChannelException</code> implements the
- * exception thrown when a user tries to use a channel that it did not subscribe
- * to.
+ * The class <code>NotSubscribedChannelException</code> implements the exception
+ * thrown when a user tries to use a channel that it did not subscribe to.
  *
- * <p><strong>Description</strong></p>
+ * <p>
+ * <strong>Description</strong>
+ * </p>
  * 
- * <p><strong>Implementation Invariants</strong></p>
- * 
- * <pre>
- * invariant	{@code true}	// no more invariant
- * </pre>
- * 
- * <p><strong>Invariants</strong></p>
+ * <p>
+ * <strong>Implementation Invariants</strong>
+ * </p>
  * 
  * <pre>
- * invariant	{@code true}	// no more invariant
+ * invariant	{@code
+ * true
+ * }	// no more invariant
  * </pre>
  * 
- * <p>Created on : 2026-01-20</p>
+ * <p>
+ * <strong>Invariants</strong>
+ * </p>
  * 
- * @author	<a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
+ * <pre>
+ * invariant	{@code
+ * true
+ * }	// no more invariant
+ * </pre>
+ * 
+ * <p>
+ * Created on : 2026-01-20
+ * </p>
+ * 
+ * @author <a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
  */
-public class			NotSubscribedChannelException
-extends		BCMException
-{
+public class NotSubscribedChannelException extends BCMException {
 	// -------------------------------------------------------------------------
 	// Constants and variables
 	// -------------------------------------------------------------------------
@@ -72,35 +81,23 @@ extends		BCMException
 	// Constructors
 	// -------------------------------------------------------------------------
 
-	public				NotSubscribedChannelException()
-	{
+	public NotSubscribedChannelException() {
 	}
 
-	public				NotSubscribedChannelException(String message)
-	{
+	public NotSubscribedChannelException(String message) {
 		super(message);
 	}
 
-	public				NotSubscribedChannelException(Throwable cause)
-	{
+	public NotSubscribedChannelException(Throwable cause) {
 		super(cause);
 	}
 
-	public				NotSubscribedChannelException(
-		String message,
-		Throwable cause
-		)
-	{
+	public NotSubscribedChannelException(String message, Throwable cause) {
 		super(message, cause);
 	}
 
-	public				NotSubscribedChannelException(
-		String message,
-		Throwable cause,
-		boolean enableSuppression,
-		boolean writableStackTrace
-		)
-	{
+	public NotSubscribedChannelException(String message, Throwable cause, boolean enableSuppression,
+			boolean writableStackTrace) {
 		super(message, cause, enableSuppression, writableStackTrace);
 	}
 }

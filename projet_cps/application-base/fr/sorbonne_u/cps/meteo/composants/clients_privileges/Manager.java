@@ -61,7 +61,7 @@ public class Manager extends AbstractComponent {
 		this.installPlugin(this.receivingPlugin);
 
 		this.regPlugin.setReceptionPortURI(this.receivingPlugin.getReceptionPortURI());
-		this.receivingPlugin.setRegistrationServicesReference(this.regPlugin.getRegistrationServicesReference());
+		this.receivingPlugin.setRegistrationPlugin(this.regPlugin);
 
 		this.receivingPlugin.setMessageHandler((channel, msg) -> {
 			Object p = (msg == null ? null : msg.getPayload());
@@ -89,12 +89,10 @@ public class Manager extends AbstractComponent {
 
 	public void doInstallPrivilegedPlugin() {
 		try {
-			String brokerPrivURI = this.regPlugin.getBrokerPublishingInboundURI();
 			this.privPlugin = new PrivilegedClientPlugin();
 			this.privPlugin.setPluginURI(PRIV_PLUGIN_URI + "-" + id);
-			this.privPlugin.setBrokerPrivilegedInboundURI(brokerPrivURI);
 			this.privPlugin.setReceptionPortURI(this.receivingPlugin.getReceptionPortURI());
-			this.privPlugin.setRegistrationServicesReference(this.regPlugin.getRegistrationServicesReference());
+			this.privPlugin.setRegistrationPlugin(this.regPlugin);
 			this.installPlugin(this.privPlugin);
 			this.traceMessage("[MANAGER] PrivilegedClientPlugin installed.\n");
 		} catch (Exception e) {

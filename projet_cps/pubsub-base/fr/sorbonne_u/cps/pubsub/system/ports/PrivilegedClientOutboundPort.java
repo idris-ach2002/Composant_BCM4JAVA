@@ -29,15 +29,10 @@ public class PrivilegedClientOutboundPort extends AbstractOutboundPort implement
 		((PrivilegedClientCI) this.getConnector()).createChannel(receptionPortURI, channel, autorisedUsers);
 	}
 
-
-
 	@Override
-	public void modifyAuthorisedUsers(String receptionPortURI, String channel, String autorisedUsers)
-	throws Exception {
+	public void modifyAuthorisedUsers(String receptionPortURI, String channel, String autorisedUsers) throws Exception {
 		((PrivilegedClientCI) this.getConnector()).modifyAuthorisedUsers(receptionPortURI, channel, autorisedUsers);
 	}
-
-
 
 	@Override
 	public void destroyChannel(String receptionPortURI, String channel) throws Exception {
@@ -60,28 +55,16 @@ public class PrivilegedClientOutboundPort extends AbstractOutboundPort implement
 	}
 
 	@Override
-	public void asyncPublishAndNotify(
-			String receptionPortURI,
-			String channel,
-			MessageI message,
+	public void asyncPublishAndNotify(String receptionPortURI, String channel, MessageI message,
 			String notificationInbounhdPortURI) throws Exception {
-		((PrivilegedClientCI) this.getConnector()).asyncPublishAndNotify(
-				receptionPortURI,
-				channel,
-				message,
+		((PrivilegedClientCI) this.getConnector()).asyncPublishAndNotify(receptionPortURI, channel, message,
 				notificationInbounhdPortURI);
 	}
 
 	@Override
-	public void asyncPublishAndNotify(
-			String receptionPortURI,
-			String channel,
-			ArrayList<MessageI> messages,
+	public void asyncPublishAndNotify(String receptionPortURI, String channel, ArrayList<MessageI> messages,
 			String notificationInbounhdPortURI) throws Exception {
-		((PrivilegedClientCI) this.getConnector()).asyncPublishAndNotify(
-				receptionPortURI,
-				channel,
-				messages,
+		((PrivilegedClientCI) this.getConnector()).asyncPublishAndNotify(receptionPortURI, channel, messages,
 				notificationInbounhdPortURI);
 	}
 }

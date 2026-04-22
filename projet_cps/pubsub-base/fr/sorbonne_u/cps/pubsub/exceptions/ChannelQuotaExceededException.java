@@ -37,31 +37,40 @@ import fr.sorbonne_u.components.exceptions.BCMException;
 
 // -----------------------------------------------------------------------------
 /**
- * The class <code>ChannelQuotaExceededException</code> implements the
- * exception thrown when a new channel is created but the user quota has been
- * reached.
+ * The class <code>ChannelQuotaExceededException</code> implements the exception
+ * thrown when a new channel is created but the user quota has been reached.
  *
- * <p><strong>Description</strong></p>
+ * <p>
+ * <strong>Description</strong>
+ * </p>
  * 
- * <p><strong>Implementation Invariants</strong></p>
- * 
- * <pre>
- * invariant	{@code true}	// no more invariant
- * </pre>
- * 
- * <p><strong>Invariants</strong></p>
+ * <p>
+ * <strong>Implementation Invariants</strong>
+ * </p>
  * 
  * <pre>
- * invariant	{@code true}	// no more invariant
+ * invariant	{@code
+ * true
+ * }	// no more invariant
  * </pre>
  * 
- * <p>Created on : 2026-01-23</p>
+ * <p>
+ * <strong>Invariants</strong>
+ * </p>
  * 
- * @author	<a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
+ * <pre>
+ * invariant	{@code
+ * true
+ * }	// no more invariant
+ * </pre>
+ * 
+ * <p>
+ * Created on : 2026-01-23
+ * </p>
+ * 
+ * @author <a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
  */
-public class			ChannelQuotaExceededException
-extends		BCMException
-{
+public class ChannelQuotaExceededException extends BCMException {
 	// -------------------------------------------------------------------------
 	// Constants and variables
 	// -------------------------------------------------------------------------
@@ -72,35 +81,23 @@ extends		BCMException
 	// Constructors
 	// -------------------------------------------------------------------------
 
-	public				ChannelQuotaExceededException()
-	{
+	public ChannelQuotaExceededException() {
 	}
 
-	public				ChannelQuotaExceededException(String message)
-	{
+	public ChannelQuotaExceededException(String message) {
 		super(message);
 	}
 
-	public				ChannelQuotaExceededException(Throwable cause)
-	{
+	public ChannelQuotaExceededException(Throwable cause) {
 		super(cause);
 	}
 
-	public				ChannelQuotaExceededException(
-		String message,
-		Throwable cause
-		)
-	{
+	public ChannelQuotaExceededException(String message, Throwable cause) {
 		super(message, cause);
 	}
 
-	public				ChannelQuotaExceededException(
-		String message,
-		Throwable cause,
-		boolean enableSuppression,
-		boolean writableStackTrace
-		)
-	{
+	public ChannelQuotaExceededException(String message, Throwable cause, boolean enableSuppression,
+			boolean writableStackTrace) {
 		super(message, cause, enableSuppression, writableStackTrace);
 	}
 }

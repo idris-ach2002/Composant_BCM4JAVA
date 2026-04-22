@@ -37,31 +37,41 @@ import fr.sorbonne_u.components.exceptions.BCMException;
 
 // -----------------------------------------------------------------------------
 /**
- * The class <code>UnknownIdentifierException</code> implements the
- * exception thrown when a user tries to use an identifier that has not been
- * registered in the system.
+ * The class <code>UnknownIdentifierException</code> implements the exception
+ * thrown when a user tries to use an identifier that has not been registered in
+ * the system.
  *
- * <p><strong>Description</strong></p>
+ * <p>
+ * <strong>Description</strong>
+ * </p>
  * 
- * <p><strong>Implementation Invariants</strong></p>
- * 
- * <pre>
- * invariant	{@code true}	// no more invariant
- * </pre>
- * 
- * <p><strong>Invariants</strong></p>
+ * <p>
+ * <strong>Implementation Invariants</strong>
+ * </p>
  * 
  * <pre>
- * invariant	{@code true}	// no more invariant
+ * invariant	{@code
+ * true
+ * }	// no more invariant
  * </pre>
  * 
- * <p>Created on : 2026-01-20</p>
+ * <p>
+ * <strong>Invariants</strong>
+ * </p>
  * 
- * @author	<a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
+ * <pre>
+ * invariant	{@code
+ * true
+ * }	// no more invariant
+ * </pre>
+ * 
+ * <p>
+ * Created on : 2026-01-20
+ * </p>
+ * 
+ * @author <a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
  */
-public class			UnknownIdentifierException
-extends		BCMException
-{
+public class UnknownIdentifierException extends BCMException {
 	// -------------------------------------------------------------------------
 	// Constants and variables
 	// -------------------------------------------------------------------------
@@ -72,35 +82,23 @@ extends		BCMException
 	// Constructors
 	// -------------------------------------------------------------------------
 
-	public				UnknownIdentifierException()
-	{
+	public UnknownIdentifierException() {
 	}
 
-	public				UnknownIdentifierException(String message)
-	{
+	public UnknownIdentifierException(String message) {
 		super(message);
 	}
 
-	public				UnknownIdentifierException(Throwable cause)
-	{
+	public UnknownIdentifierException(Throwable cause) {
 		super(cause);
 	}
 
-	public				UnknownIdentifierException(
-		String message,
-		Throwable cause
-		)
-	{
+	public UnknownIdentifierException(String message, Throwable cause) {
 		super(message, cause);
 	}
 
-	public				UnknownIdentifierException(
-		String message,
-		Throwable cause,
-		boolean enableSuppression,
-		boolean writableStackTrace
-		)
-	{
+	public UnknownIdentifierException(String message, Throwable cause, boolean enableSuppression,
+			boolean writableStackTrace) {
 		super(message, cause, enableSuppression, writableStackTrace);
 	}
 }

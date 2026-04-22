@@ -18,7 +18,6 @@ import fr.sorbonne_u.components.utils.tests.TestScenario;
 import fr.sorbonne_u.cps.meteo.interfaces.MeteoAlertI;
 import fr.sorbonne_u.cps.meteo.interfaces.RegionI;
 import fr.sorbonne_u.cps.meteo.system.MeteoAlert;
-import fr.sorbonne_u.cps.meteo.system.MeteoMessageProperties;
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
@@ -94,7 +93,7 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 			this.installPlugin(this.receivingPlugin);
 		}
 		this.regPlugin.setReceptionPortURI(this.receivingPlugin.getReceptionPortURI());
-		this.receivingPlugin.setRegistrationServicesReference(this.regPlugin.getRegistrationServicesReference());
+		this.receivingPlugin.setRegistrationPlugin(this.regPlugin);
 	}
 
 	private MessageI makeAlertMessage(MeteoAlertI.AlertType type, MeteoAlertI.Level level, long durationMinutes) {
@@ -112,11 +111,11 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 				Duration.ofMinutes(durationMinutes));
 
 		Hashtable<String, java.io.Serializable> props = new Hashtable<String, java.io.Serializable>();
-		props.put(MeteoMessageProperties.KIND, MeteoMessageProperties.ALERT_KIND);
-		props.put(MeteoMessageProperties.OFFICE_ID, this.officeId);
-		props.put(MeteoMessageProperties.REGION, this.region);
-		props.put(MeteoMessageProperties.LEVEL, level);
-		props.put(MeteoMessageProperties.ALERT_TYPE, type);
+		props.put("kind", "alert");
+		props.put("officeId", this.officeId);
+		props.put("region", this.region);
+		props.put("level", level);
+		props.put("alertType", type);
 
 		return new Message((java.io.Serializable) alert, props, Instant.now());
 	}
@@ -133,13 +132,11 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 		}
 
 		this.regPlugin.register(RegistrationClass.FREE);
-		String brokerPubURI = this.regPlugin.getBrokerPublishingInboundURI();
 
 		this.pubPlugin = new PublishingPlugin();
 		this.pubPlugin.setPluginURI(PUB_PLUGIN_URI);
-		this.pubPlugin.setBrokerPublishingInboundURI(brokerPubURI);
 		this.pubPlugin.setReceptionPortURI(this.receivingPlugin.getReceptionPortURI());
-		this.pubPlugin.setRegistrationServicesReference(this.regPlugin.getRegistrationServicesReference());
+		this.pubPlugin.setRegistrationPlugin(this.regPlugin);
 		this.pubPlugin.setAbnormalTerminationNotificationInboundPortURI(this.notificationInboundPort.getPortURI());
 		this.installPlugin(this.pubPlugin);
 
@@ -159,12 +156,10 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 
 	public void doInstallPublishingPlugin() {
 		try {
-			String brokerPubURI = this.regPlugin.getBrokerPublishingInboundURI();
 			this.pubPlugin = new PublishingPlugin();
 			this.pubPlugin.setPluginURI(PUB_PLUGIN_URI);
-			this.pubPlugin.setBrokerPublishingInboundURI(brokerPubURI);
 			this.pubPlugin.setReceptionPortURI(this.receivingPlugin.getReceptionPortURI());
-			this.pubPlugin.setRegistrationServicesReference(this.regPlugin.getRegistrationServicesReference());
+			this.pubPlugin.setRegistrationPlugin(this.regPlugin);
 			this.pubPlugin.setAbnormalTerminationNotificationInboundPortURI(this.notificationInboundPort.getPortURI());
 			this.installPlugin(this.pubPlugin);
 			this.traceMessage("[" + officeId + "] PublishingPlugin installed (channel=" + alertChannel + ")");

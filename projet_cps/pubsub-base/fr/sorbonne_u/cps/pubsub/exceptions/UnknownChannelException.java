@@ -37,30 +37,40 @@ import fr.sorbonne_u.components.exceptions.BCMException;
 
 // -----------------------------------------------------------------------------
 /**
- * The class <code>UnknownChannelException</code> implements the
- * exception thrown when a user tries to use a channel that does not exist.
+ * The class <code>UnknownChannelException</code> implements the exception
+ * thrown when a user tries to use a channel that does not exist.
  *
- * <p><strong>Description</strong></p>
+ * <p>
+ * <strong>Description</strong>
+ * </p>
  * 
- * <p><strong>Implementation Invariants</strong></p>
- * 
- * <pre>
- * invariant	{@code true}	// no more invariant
- * </pre>
- * 
- * <p><strong>Invariants</strong></p>
+ * <p>
+ * <strong>Implementation Invariants</strong>
+ * </p>
  * 
  * <pre>
- * invariant	{@code true}	// no more invariant
+ * invariant	{@code
+ * true
+ * }	// no more invariant
  * </pre>
  * 
- * <p>Created on : 2026-01-20</p>
+ * <p>
+ * <strong>Invariants</strong>
+ * </p>
  * 
- * @author	<a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
+ * <pre>
+ * invariant	{@code
+ * true
+ * }	// no more invariant
+ * </pre>
+ * 
+ * <p>
+ * Created on : 2026-01-20
+ * </p>
+ * 
+ * @author <a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
  */
-public class			UnknownChannelException
-extends		BCMException
-{
+public class UnknownChannelException extends BCMException {
 	// -------------------------------------------------------------------------
 	// Constants and variables
 	// -------------------------------------------------------------------------
@@ -71,35 +81,23 @@ extends		BCMException
 	// Constructors
 	// -------------------------------------------------------------------------
 
-	public				UnknownChannelException()
-	{
+	public UnknownChannelException() {
 	}
 
-	public				UnknownChannelException(String message)
-	{
+	public UnknownChannelException(String message) {
 		super(message);
 	}
 
-	public				UnknownChannelException(Throwable cause)
-	{
+	public UnknownChannelException(Throwable cause) {
 		super(cause);
 	}
 
-	public				UnknownChannelException(
-		String message,
-		Throwable cause
-		)
-	{
+	public UnknownChannelException(String message, Throwable cause) {
 		super(message, cause);
 	}
 
-	public				UnknownChannelException(
-		String message,
-		Throwable cause,
-		boolean enableSuppression,
-		boolean writableStackTrace
-		)
-	{
+	public UnknownChannelException(String message, Throwable cause, boolean enableSuppression,
+			boolean writableStackTrace) {
 		super(message, cause, enableSuppression, writableStackTrace);
 	}
 }

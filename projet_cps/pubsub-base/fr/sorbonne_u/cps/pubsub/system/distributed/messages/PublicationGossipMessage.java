@@ -13,7 +13,8 @@ public class PublicationGossipMessage extends AbstractDistributedGossipMessage {
 	public final String channel;
 	public final MessageI message;
 
-	public PublicationGossipMessage(String emitterURI, String publisherReceptionPortURI, String channel, MessageI message) {
+	public PublicationGossipMessage(String emitterURI, String publisherReceptionPortURI, String channel,
+			MessageI message) {
 		super(emitterURI);
 		this.publisherReceptionPortURI = publisherReceptionPortURI;
 		this.channel = channel;
@@ -27,11 +28,11 @@ public class PublicationGossipMessage extends AbstractDistributedGossipMessage {
 		this.channel = channel;
 		this.message = message;
 	}
-	
+
 	@Override
-    public void accept(DistributedBroker visitor) {
-        visitor.dispatchGossipMessage(this);
-    }
+	public void accept(DistributedBroker visitor) {
+		visitor.dispatchGossipMessage(this);
+	}
 
 	@Override
 	public GossipMessageI copyWithNewEmitterURI(String newGossipEmitterURI) {

@@ -8,8 +8,8 @@ import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.ReceivingCI;
 
 /**
- * Simple inbound port for ReceivingCI that prints received messages.
- * Used by publishers (stations/office) just to be able to register.
+ * Simple inbound port for ReceivingCI that prints received messages. Used by
+ * publishers (stations/office) just to be able to register.
  */
 public class PrintingReceivingInboundPort extends AbstractInboundPort implements ReceivingCI {
 	private static final long serialVersionUID = 1L;

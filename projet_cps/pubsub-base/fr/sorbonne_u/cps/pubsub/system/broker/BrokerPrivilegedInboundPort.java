@@ -17,10 +17,7 @@ public class BrokerPrivilegedInboundPort extends AbstractInboundPort implements 
 	protected final int publishExecutorIndex;
 	protected final AbnormalTerminationNotificationOutboundPort notificationPort;
 
-	public BrokerPrivilegedInboundPort(
-			String uri,
-			int publishExecutorIndex,
-			ComponentI owner,
+	public BrokerPrivilegedInboundPort(String uri, int publishExecutorIndex, ComponentI owner,
 			AbnormalTerminationNotificationOutboundPort notificationPort) throws Exception {
 		super(uri, PrivilegedClientCI.class, owner);
 		this.publishExecutorIndex = publishExecutorIndex;
@@ -33,7 +30,8 @@ public class BrokerPrivilegedInboundPort extends AbstractInboundPort implements 
 		try {
 			return this.getOwner().handleRequest(o -> ((Broker) o).hasCreatedChannel(receptionPortURI, channel));
 		} catch (Exception e) {
-			if (e instanceof RemoteException) throw e;
+			if (e instanceof RemoteException)
+				throw e;
 			throw new RemoteException(e.getMessage(), e);
 		}
 	}
@@ -43,7 +41,8 @@ public class BrokerPrivilegedInboundPort extends AbstractInboundPort implements 
 		try {
 			return this.getOwner().handleRequest(o -> ((Broker) o).channelQuotaReached(receptionPortURI));
 		} catch (Exception e) {
-			if (e instanceof RemoteException) throw e;
+			if (e instanceof RemoteException)
+				throw e;
 			throw new RemoteException(e.getMessage(), e);
 		}
 	}
@@ -56,7 +55,8 @@ public class BrokerPrivilegedInboundPort extends AbstractInboundPort implements 
 				return null;
 			});
 		} catch (Exception e) {
-			if (e instanceof RemoteException) throw e;
+			if (e instanceof RemoteException)
+				throw e;
 			throw new RemoteException(e.getMessage(), e);
 		}
 	}
@@ -69,7 +69,8 @@ public class BrokerPrivilegedInboundPort extends AbstractInboundPort implements 
 				return null;
 			});
 		} catch (Exception e) {
-			if (e instanceof RemoteException) throw e;
+			if (e instanceof RemoteException)
+				throw e;
 			throw new RemoteException(e.getMessage(), e);
 		}
 	}
@@ -82,7 +83,8 @@ public class BrokerPrivilegedInboundPort extends AbstractInboundPort implements 
 				return null;
 			});
 		} catch (Exception e) {
-			if (e instanceof RemoteException) throw e;
+			if (e instanceof RemoteException)
+				throw e;
 			throw new RemoteException(e.getMessage(), e);
 		}
 	}
@@ -95,7 +97,8 @@ public class BrokerPrivilegedInboundPort extends AbstractInboundPort implements 
 				return null;
 			});
 		} catch (Exception e) {
-			if (e instanceof RemoteException) throw e;
+			if (e instanceof RemoteException)
+				throw e;
 			throw new RemoteException(e.getMessage(), e);
 		}
 	}
@@ -105,7 +108,8 @@ public class BrokerPrivilegedInboundPort extends AbstractInboundPort implements 
 		try {
 			this.getOwner().runTask(this.publishExecutorIndex, o -> {
 				try {
-					((Broker) o).traceMessage("[BrokerPrivilegedInboundPort] inbound publish one channel=" + channel + "\n");
+					((Broker) o).traceMessage(
+							"[BrokerPrivilegedInboundPort] inbound publish one channel=" + channel + "\n");
 					((Broker) o).publish(receptionPortURI, channel, message);
 				} catch (Exception e) {
 					e.printStackTrace();
@@ -121,7 +125,8 @@ public class BrokerPrivilegedInboundPort extends AbstractInboundPort implements 
 		try {
 			this.getOwner().runTask(this.publishExecutorIndex, o -> {
 				try {
-					((Broker) o).traceMessage("[BrokerPrivilegedInboundPort] inbound publish batch channel=" + channel + " size=" + (messages == null ? 0 : messages.size()) + "\n");
+					((Broker) o).traceMessage("[BrokerPrivilegedInboundPort] inbound publish batch channel=" + channel
+							+ " size=" + (messages == null ? 0 : messages.size()) + "\n");
 					((Broker) o).publish(receptionPortURI, channel, messages);
 				} catch (Exception e) {
 					e.printStackTrace();
@@ -133,23 +138,17 @@ public class BrokerPrivilegedInboundPort extends AbstractInboundPort implements 
 	}
 
 	@Override
-	public void asyncPublishAndNotify(
-			String receptionPortURI,
-			String channel,
-			MessageI message,
+	public void asyncPublishAndNotify(String receptionPortURI, String channel, MessageI message,
 			String notificationInbounhdPortURI) throws Exception {
 		try {
 			final String portURI = this.getPortURI();
 			this.getOwner().runTask(this.publishExecutorIndex, o -> {
 				try {
-					((BCM4JavaComponentThread) Thread.currentThread()).setServiceInvocationInfo(
-							this.notificationPort,
-							notificationInbounhdPortURI,
-							PrivilegedClientCI.class,
-							portURI,
-							"asyncPublishAndNotify",
+					((BCM4JavaComponentThread) Thread.currentThread()).setServiceInvocationInfo(this.notificationPort,
+							notificationInbounhdPortURI, PrivilegedClientCI.class, portURI, "asyncPublishAndNotify",
 							new Serializable[] { receptionPortURI, channel, message });
-					((Broker) o).traceMessage("[BrokerPrivilegedInboundPort] inbound async publish one channel=" + channel + "\n");
+					((Broker) o).traceMessage(
+							"[BrokerPrivilegedInboundPort] inbound async publish one channel=" + channel + "\n");
 					((Broker) o).asyncPublishAndNotify(receptionPortURI, channel, message, notificationInbounhdPortURI);
 				} catch (Exception e) {
 					throw new BCMRuntimeException(e);
@@ -161,24 +160,19 @@ public class BrokerPrivilegedInboundPort extends AbstractInboundPort implements 
 	}
 
 	@Override
-	public void asyncPublishAndNotify(
-			String receptionPortURI,
-			String channel,
-			ArrayList<MessageI> messages,
+	public void asyncPublishAndNotify(String receptionPortURI, String channel, ArrayList<MessageI> messages,
 			String notificationInbounhdPortURI) throws Exception {
 		try {
 			final String portURI = this.getPortURI();
 			this.getOwner().runTask(this.publishExecutorIndex, o -> {
 				try {
-					((BCM4JavaComponentThread) Thread.currentThread()).setServiceInvocationInfo(
-							this.notificationPort,
-							notificationInbounhdPortURI,
-							PrivilegedClientCI.class,
-							portURI,
-							"asyncPublishAndNotify",
+					((BCM4JavaComponentThread) Thread.currentThread()).setServiceInvocationInfo(this.notificationPort,
+							notificationInbounhdPortURI, PrivilegedClientCI.class, portURI, "asyncPublishAndNotify",
 							new Serializable[] { receptionPortURI, channel, messages });
-					((Broker) o).traceMessage("[BrokerPrivilegedInboundPort] inbound async publish batch channel=" + channel + " size=" + (messages == null ? 0 : messages.size()) + "\n");
-					((Broker) o).asyncPublishAndNotify(receptionPortURI, channel, messages, notificationInbounhdPortURI);
+					((Broker) o).traceMessage("[BrokerPrivilegedInboundPort] inbound async publish batch channel="
+							+ channel + " size=" + (messages == null ? 0 : messages.size()) + "\n");
+					((Broker) o).asyncPublishAndNotify(receptionPortURI, channel, messages,
+							notificationInbounhdPortURI);
 				} catch (Exception e) {
 					throw new BCMRuntimeException(e);
 				}

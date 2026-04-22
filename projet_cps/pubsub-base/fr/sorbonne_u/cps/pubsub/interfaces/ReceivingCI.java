@@ -41,22 +41,27 @@ import fr.sorbonne_u.components.interfaces.RequiredCI;
  * The component interface <code>ReceivingCI</code> is offered by the
  * publication/subscription system to receive messages.
  *
- * <p><strong>Description</strong></p>
+ * <p>
+ * <strong>Description</strong>
+ * </p>
  * 
- * <p><strong>Invariants</strong></p>
+ * <p>
+ * <strong>Invariants</strong>
+ * </p>
  * 
  * <pre>
- * invariant	{@code true}	// no more invariant
+ * invariant	{@code
+ * true
+ * }	// no more invariant
  * </pre>
  * 
- * <p>Created on : 2026-01-20</p>
+ * <p>
+ * Created on : 2026-01-20
+ * </p>
  * 
- * @author	<a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
+ * @author <a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
  */
-public interface		ReceivingCI
-extends		OfferedCI,
-			RequiredCI
-{
+public interface ReceivingCI extends OfferedCI, RequiredCI {
 	// -------------------------------------------------------------------------
 	// Signature and default methods
 	// -------------------------------------------------------------------------
@@ -66,40 +71,56 @@ extends		OfferedCI,
 	 * asynchronously to free the client component thread as soon as the
 	 * corresponding task is submitted to the receiver.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * pre	{@code message != null}
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code
+	 * channel != null && !channel.isEmpty()
+	 * }
+	 * pre	{@code
+	 * message != null
+	 * }
+	 * post	{@code
+	 * true
+	 * }	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel		name of the channel from which {@code messsage} is received.
-	 * @param message		message received by the component.
-	 * @throws Exception	<i>to do</i>.
+	 * @param channel name of the channel from which {@code messsage} is received.
+	 * @param message message received by the component.
+	 * @throws Exception <i>to do</i>.
 	 */
-	public void			receive(String channel, MessageI message)
-	throws Exception;
+	public void receive(String channel, MessageI message) throws Exception;
 
 	/**
 	 * receive {@code messages} from {@code channel}; the call is executed
 	 * asynchronously to free the client component thread as soon as the
 	 * corresponding task is submitted to the receiver.
 	 * 
-	 * <p><strong>Contract</strong></p>
+	 * <p>
+	 * <strong>Contract</strong>
+	 * </p>
 	 * 
 	 * <pre>
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * pre	{@code messages != null && messages.size() > 0}
-	 * pre	{@code Stream.of(messages).allMatch(m -> m != null)}
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code
+	 * channel != null && !channel.isEmpty()
+	 * }
+	 * pre	{@code
+	 * messages != null && messages.size() > 0
+	 * }
+	 * pre	{@code
+	 * Stream.of(messages).allMatch(m -> m != null)
+	 * }
+	 * post	{@code
+	 * true
+	 * }	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel		name of the channel from which {@code messsage} is received.
-	 * @param messages		array of messages received by the component.
-	 * @throws Exception	<i>to do</i>.
+	 * @param channel  name of the channel from which {@code messsage} is received.
+	 * @param messages array of messages received by the component.
+	 * @throws Exception <i>to do</i>.
 	 */
-	public void			receive(String channel, MessageI[] messages)
-	throws Exception;
+	public void receive(String channel, MessageI[] messages) throws Exception;
 }
 // -----------------------------------------------------------------------------

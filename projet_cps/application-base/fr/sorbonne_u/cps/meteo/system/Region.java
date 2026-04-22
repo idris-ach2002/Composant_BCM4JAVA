@@ -1,57 +1,61 @@
 package fr.sorbonne_u.cps.meteo.system;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
 import fr.sorbonne_u.cps.meteo.interfaces.PositionI;
 import fr.sorbonne_u.cps.meteo.interfaces.RegionI;
 
-public class Region implements RegionI {
-	private static final long serialVersionUID = 1L;
-	private final List<PositionI> positions;
+public class Region implements RegionI, Serializable {
 
-	public Region() {
-		this.positions = new ArrayList<PositionI>();
-	}
+    private static final long serialVersionUID = 1L;
+    private final List<PositionI> positions;
 
-	public Region(List<PositionI> initialPositions) {
-		this.positions = new ArrayList<PositionI>(initialPositions == null ? new ArrayList<PositionI>() : initialPositions);
-	}
+    public Region() {
+        this.positions = new ArrayList<>();
+    }
 
-	public void addPosition(PositionI p) {
-		if (p != null && !this.positions.contains(p)) {
-			this.positions.add(p);
-		}
-	}
+    public Region(List<PositionI> initialPositions) {
+        this.positions = new ArrayList<>(initialPositions);
+    }
 
-	public List<PositionI> getPositions() {
-		return new ArrayList<PositionI>(this.positions);
-	}
+    public void addPosition(PositionI p) {
+        if (!positions.contains(p)) {
+            positions.add(p);
+        }
+    }
 
-	@Override
-	public boolean in(PositionI p) {
-		if (p == null || this.positions.size() < 3) {
-			return false;
-		}
+    public List<PositionI> getPositions() {
+        return new ArrayList<>(positions);
+    }
 
-		Position point = Position.requirePosition(p);
-		boolean positive = false;
-		boolean negative = false;
-		int n = this.positions.size();
+    @Override
+    public boolean in(PositionI p) {
+        int n = positions.size();
+        if (n < 3) return false; // pas de polygone
 
-		for (int i = 0; i < n; i++) {
-			Position a = Position.requirePosition(this.positions.get(i));
-			Position b = Position.requirePosition(this.positions.get((i + 1) % n));
-			int cross = a.crossProduct(b, point);
-			if (cross > 0) {
-				positive = true;
-			} else if (cross < 0) {
-				negative = true;
-			}
-			if (positive && negative) {
-				return false;
-			}
-		}
-		return true;
-	}
+        boolean positive = false;
+        boolean negative = false;
+
+        int px = ((Position) p).getX();
+        int py = ((Position) p).getY();
+
+        for (int i = 0; i < n; i++) {
+            PositionI a = positions.get(i);
+            PositionI b = positions.get((i + 1) % n);
+
+            int ax = ((Position) a).getX();
+            int ay = ((Position) a).getY();
+            int bx = ((Position) b).getX();
+            int by = ((Position) b).getY();
+
+            int cross = (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+            if (cross > 0) positive = true;
+            else if (cross < 0) negative = true;
+
+            if (positive && negative) return false; // signe mixte donc à l'extérieur
+        }
+        return true;
+    }
 }
