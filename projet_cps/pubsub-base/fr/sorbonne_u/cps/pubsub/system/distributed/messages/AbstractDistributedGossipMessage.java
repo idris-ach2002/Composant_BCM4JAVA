@@ -36,6 +36,6 @@ public abstract class AbstractDistributedGossipMessage implements GossipMessageI
 	public String emitterURI() {
 		return this.emitterURI;
 	}
-
+	
 	public abstract void accept(DistributedBroker visitor);
 }

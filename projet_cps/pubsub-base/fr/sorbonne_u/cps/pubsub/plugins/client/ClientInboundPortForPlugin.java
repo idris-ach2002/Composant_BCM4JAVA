@@ -17,7 +17,10 @@ public class ClientInboundPortForPlugin extends AbstractInboundPort implements R
 	protected final ReceivingPlugin receivingPlugin;
 	protected final int executorIndex;
 
-	public ClientInboundPortForPlugin(ComponentI owner, String pluginURI, ReceivingPlugin receivingPlugin,
+	public ClientInboundPortForPlugin(
+			ComponentI owner,
+			String pluginURI,
+			ReceivingPlugin receivingPlugin,
 			int executorIndex) throws Exception {
 		super(ReceivingCI.class, owner, pluginURI, null);
 		assert owner.isInstalled(pluginURI);
@@ -25,7 +28,11 @@ public class ClientInboundPortForPlugin extends AbstractInboundPort implements R
 		this.executorIndex = executorIndex;
 	}
 
-	public ClientInboundPortForPlugin(String uri, ComponentI owner, String pluginURI, ReceivingPlugin receivingPlugin,
+	public ClientInboundPortForPlugin(
+			String uri,
+			ComponentI owner,
+			String pluginURI,
+			ReceivingPlugin receivingPlugin,
 			int executorIndex) throws Exception {
 		super(uri, ReceivingCI.class, owner, pluginURI, null);
 		assert owner.isInstalled(pluginURI);

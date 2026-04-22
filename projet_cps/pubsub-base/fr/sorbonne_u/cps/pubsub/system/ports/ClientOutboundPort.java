@@ -25,16 +25,28 @@ public class ClientOutboundPort extends AbstractOutboundPort implements Publishi
 	}
 
 	@Override
-	public void asyncPublishAndNotify(String receptionPortURI, String channel, MessageI message,
+	public void asyncPublishAndNotify(
+			String receptionPortURI,
+			String channel,
+			MessageI message,
 			String notificationInbounhdPortURI) throws Exception {
-		((PublishingCI) this.getConnector()).asyncPublishAndNotify(receptionPortURI, channel, message,
+		((PublishingCI) this.getConnector()).asyncPublishAndNotify(
+				receptionPortURI,
+				channel,
+				message,
 				notificationInbounhdPortURI);
 	}
 
 	@Override
-	public void asyncPublishAndNotify(String receptionPortURI, String channel, ArrayList<MessageI> messages,
+	public void asyncPublishAndNotify(
+			String receptionPortURI,
+			String channel,
+			ArrayList<MessageI> messages,
 			String notificationInbounhdPortURI) throws Exception {
-		((PublishingCI) this.getConnector()).asyncPublishAndNotify(receptionPortURI, channel, messages,
+		((PublishingCI) this.getConnector()).asyncPublishAndNotify(
+				receptionPortURI,
+				channel,
+				messages,
 				notificationInbounhdPortURI);
 	}
 }

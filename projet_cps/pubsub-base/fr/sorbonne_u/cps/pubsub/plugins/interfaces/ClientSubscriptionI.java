@@ -48,27 +48,21 @@ import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
  * The interface <code>ClientSubscriptionI</code> declares the signatures of
  * methods that a client subscription plug-in must implement.
  *
- * <p>
- * <strong>Description</strong>
- * </p>
+ * <p><strong>Description</strong></p>
  * 
- * <p>
- * <strong>Invariants</strong>
- * </p>
+ * <p><strong>Invariants</strong></p>
  * 
  * <pre>
- * invariant	{@code
- * true
- * }	// no more invariant
+ * invariant	{@code true}	// no more invariant
  * </pre>
  * 
- * <p>
- * Created on : 2026-02-04
- * </p>
+ * <p>Created on : 2026-02-04</p>
  * 
- * @author <a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
+ * @author	<a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
  */
-public interface ClientSubscriptionI extends PluginI {
+public interface		ClientSubscriptionI
+extends		PluginI
+{
 	// -------------------------------------------------------------------------
 	// Signature and default methods
 	// -------------------------------------------------------------------------
@@ -78,321 +72,244 @@ public interface ClientSubscriptionI extends PluginI {
 	/**
 	 * return true if {@code channel} exists, otherwise false.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel name of a potential channel.
-	 * @return true if {@code channel} exists, otherwise false.
+	 * @param channel	name of a potential channel.
+	 * @return			true if {@code channel} exists, otherwise false.
 	 */
-	public boolean channelExist(String channel);
+	public boolean		channelExist(String channel);
 
 	/**
 	 * return true if the use of {@code channel} is authorised for the component,
 	 * otherwise false.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel name of an existing channel.
-	 * @return true if the use of {@code channel} is authorised for the component,
-	 *         otherwise false.
-	 * @throws UnknownClientException  when the component is not registered on the
-	 *                                 publication/subscription system yet.
-	 * @throws UnknownChannelException when {@code channel} does not exist.
+	 * @param channel					name of an existing channel.
+	 * @return							true if the use of {@code channel} is authorised for the component, otherwise false.
+	 * @throws UnknownClientException	when the component is not registered on the publication/subscription system yet.
+	 * @throws UnknownChannelException	when {@code channel} does not exist.
 	 */
-	public boolean channelAuthorised(String channel) throws UnknownClientException, UnknownChannelException;
+	public boolean		channelAuthorised(String channel)
+	throws	UnknownClientException,
+			UnknownChannelException;
 
 	/**
 	 * return true if this component already subscribed to {@code channel}.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel name of an existing channel.
-	 * @return true if this component already subscribed to {@code channel}.
-	 * @throws UnknownClientException  when the component is not registered on the
-	 *                                 publication/subscription system yet.
-	 * @throws UnknownChannelException when {@code channel} does not exist.
+	 * @param channel					name of an existing channel.
+	 * @return							true if this component already subscribed to {@code channel}.
+	 * @throws UnknownClientException	when the component is not registered on the publication/subscription system yet.
+	 * @throws UnknownChannelException	when {@code channel} does not exist.
 	 */
-	public boolean subscribed(String channel) throws UnknownClientException, UnknownChannelException;
+	public boolean		subscribed(String channel)
+	throws	UnknownClientException,
+			UnknownChannelException;
 
 	/**
 	 * subscribe to {@code channel} with {@code filter}.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * pre	{@code
-	 * filter != null
-	 * }
-	 * post	{@code
-	 * subscribed(channel)
-	 * }
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code filter != null}
+	 * post	{@code subscribed(channel)}
 	 * </pre>
 	 *
-	 * @param channel name of an existing channel.
-	 * @param filter  filter to be applied to messages to decide if this component
-	 *                must receive them.
-	 * @throws UnknownClientException      when the component is not registered on
-	 *                                     the publication/subscription system yet.
-	 * @throws UnknownChannelException     when {@code channel} does not exist.
-	 * @throws UnauthorisedClientException when the client is not authorised to
-	 *                                     subscribe to {@code channel}.
+	 * @param channel						name of an existing channel.
+	 * @param filter						filter to be applied to messages to decide if this component must receive them.
+	 * @throws UnknownClientException		when the component is not registered on the publication/subscription system yet.
+	 * @throws UnknownChannelException		when {@code channel} does not exist.
+	 * @throws UnauthorisedClientException	when the client is not authorised to subscribe to {@code channel}.
 	 */
-	public void subscribe(String channel, MessageFilterI filter)
-			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException;
+	public void			subscribe(String channel, MessageFilterI filter)
+	throws	UnknownClientException,
+			UnknownChannelException,
+			UnauthorisedClientException;
 
 	/**
 	 * unsubscribe to {@code channel}.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * post	{@code
-	 * !subscribed(channel)
-	 * }
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code !subscribed(channel)}
 	 * </pre>
 	 *
-	 * @param channel name of an existing channel.
-	 * @throws UnknownClientException        when the component is not registered on
-	 *                                       the publication/subscription system
-	 *                                       yet.
-	 * @throws UnknownChannelException       when {@code channel} does not exist.
-	 * @throws UnauthorisedClientException   when the client is not authorised to
-	 *                                       use {@code channel}.
-	 * @throws NotSubscribedChannelException when the client has not subscribed to
-	 *                                       {@code channel}.
+	 * @param channel							name of an existing channel.
+	 * @throws UnknownClientException			when the component is not registered on the publication/subscription system yet.
+	 * @throws UnknownChannelException			when {@code channel} does not exist.
+	 * @throws UnauthorisedClientException		when the client is not authorised to use {@code channel}.
+	 * @throws NotSubscribedChannelException	when the client has not subscribed to {@code channel}.
 	 */
-	public void unsubscribe(String channel) throws UnknownClientException, UnknownChannelException,
-			UnauthorisedClientException, NotSubscribedChannelException;
+	public void			unsubscribe(String channel)
+	throws	UnknownClientException,
+			UnknownChannelException,
+			UnauthorisedClientException,
+			NotSubscribedChannelException;
 
 	/**
 	 * modify the filter associated to the subscription of this component to
 	 * {@code channel}.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel name of an existing channel.
-	 * @param filter  filter to be applied to messages to decide if this component
-	 *                must receive them.
-	 * @throws UnknownClientException        when the component is not registered on
-	 *                                       the publication/subscription system
-	 *                                       yet.
-	 * @throws UnknownChannelException       when {@code channel} does not exist.
-	 * @throws UnauthorisedClientException   when the client is not authorised to
-	 *                                       use {@code channel}.
-	 * @throws NotSubscribedChannelException when the client has not subscribed to
-	 *                                       {@code channel}.
+	 * @param channel							name of an existing channel.
+	 * @param filter							filter to be applied to messages to decide if this component must receive them.
+	 * @throws UnknownClientException			when the component is not registered on the publication/subscription system yet.
+	 * @throws UnknownChannelException			when {@code channel} does not exist.
+	 * @throws UnauthorisedClientException		when the client is not authorised to use {@code channel}.
+	 * @throws NotSubscribedChannelException	when the client has not subscribed to {@code channel}.
 	 */
-	public void modifyFilter(String channel, MessageFilterI filter) throws UnknownClientException,
-			UnknownChannelException, UnauthorisedClientException, NotSubscribedChannelException;
+	public void			modifyFilter(
+		String channel,
+		MessageFilterI filter
+		) throws	UnknownClientException,
+					UnknownChannelException,
+					UnauthorisedClientException,
+					NotSubscribedChannelException;
 
 	// Signatures that are called by the broker
 
 	/**
-	 * receive passively {@code message} from {@code channel}; the call is executed
-	 * asynchronously to free the client component thread as soon as the
-	 * corresponding task is submitted to the receiver.
+	 * receive passively {@code message} from {@code channel}; the call is
+	 * executed asynchronously to free the client component thread as soon as
+	 * the corresponding task is submitted to the receiver.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel name of an existing channel.
-	 * @param message message to be received from {@code channel}.
+	 * @param channel	name of an existing channel.
+	 * @param message	message to be received from {@code channel}.
 	 */
-	public void receive(String channel, MessageI message);
+	public void			receive(String channel, MessageI message);
 
 	/**
-	 * receive passively {@code messages} from {@code channel}; the call is executed
-	 * asynchronously to free the client component thread as soon as the
-	 * corresponding task is submitted to the receiver.
+	 * receive passively {@code messages} from {@code channel}; the call is
+	 * executed asynchronously to free the client component thread as soon as
+	 * the corresponding task is submitted to the receiver.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * pre	{@code
-	 * messages != null && messages.size() > 0
-	 * }
-	 * pre	{@code
-	 * Stream.of(messages).allMatch(m -> m != null)
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null && messages.size() > 0}
+	 * pre	{@code Stream.of(messages).allMatch(m -> m != null)}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel  name of the channel from which {@code messsage} is received.
-	 * @param messages array of messages received by the component.
+	 * @param channel		name of the channel from which {@code messsage} is received.
+	 * @param messages		array of messages received by the component.
 	 */
-	public void receive(String channel, MessageI[] messages);
+	public void			receive(String channel, MessageI[] messages);
 
 	// Signatures that are called by the owner component and that offer it
 	// more publish/subscribe operations but implemented locally
 
 	/**
-	 * wait for the next message received from {@code channel}, the caller thread
-	 * being blocked until such a message is delivered from {@code channel}.
+	 * wait for the next message received from {@code channel}, the caller
+	 * thread being blocked until such a message is delivered from
+	 * {@code channel}.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
+	 * pre	{@code channel != null && !channel.isEmpty()}
 	 * post	{@code return != null}
 	 * </pre>
 	 *
-	 * @param channel name of an existing channel.
-	 * @return the next message received from {@code channel}.
-	 * @throws UnknownClientException        when the component is not registered on
-	 *                                       the publication/subscription system
-	 *                                       yet.
-	 * @throws UnknownChannelException       when {@code channel} does not exist.
-	 * @throws UnauthorisedClientException   when the client is not authorised to
-	 *                                       use {@code channel}.
-	 * @throws NotSubscribedChannelException when the client has not subscribed to
-	 *                                       {@code channel}.
+	 * @param channel							name of an existing channel.
+	 * @return									the next message received from {@code channel}.
+	 * @throws UnknownClientException			when the component is not registered on the publication/subscription system yet.
+	 * @throws UnknownChannelException			when {@code channel} does not exist.
+	 * @throws UnauthorisedClientException		when the client is not authorised to use {@code channel}.
+	 * @throws NotSubscribedChannelException	when the client has not subscribed to {@code channel}.
 	 */
-	public MessageI waitForNextMessage(String channel) throws UnknownClientException, UnknownChannelException,
-			UnauthorisedClientException, NotSubscribedChannelException;
+	public MessageI		waitForNextMessage(String channel)
+	throws	UnknownClientException,
+			UnknownChannelException,
+			UnauthorisedClientException,
+			NotSubscribedChannelException;
 
 	/**
-	 * wait for the next message received from {@code channel}, the caller thread
-	 * being blocked for a maximum duration {@code d}, returning {@code null} if no
-	 * message has been received during the next {@code d} period of time.
+	 * wait for the next message received from {@code channel}, the caller
+	 * thread being blocked for a maximum duration {@code d}, returning
+	 * {@code null} if no message has been received during the next {@code d}
+	 * period of time.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * pre	{@code
-	 * d != null
-	 * }
-	 * pre	{@code
-	 * !d.isZero()
-	 * }
-	 * pre	{@code
-	 * !d.isNegative()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code d != null}
+	 * pre	{@code !d.isZero()}
+	 * pre	{@code !d.isNegative()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel name of an existing channel.
-	 * @param d       maximum duration of the wait.
-	 * @return the next message received from {@code channel} or {@code null} if
-	 *         none.
-	 * @throws UnknownClientException        when the component is not registered on
-	 *                                       the publication/subscription system
-	 *                                       yet.
-	 * @throws UnknownChannelException       when {@code channel} does not exist.
-	 * @throws UnauthorisedClientException   when the client is not authorised to
-	 *                                       use {@code channel}.
-	 * @throws NotSubscribedChannelException when the client has not subscribed to
-	 *                                       {@code channel}.
+	 * @param channel							name of an existing channel.
+	 * @param d									maximum duration of the wait.
+	 * @return									the next message received from {@code channel} or {@code null} if none.
+	 * @throws UnknownClientException			when the component is not registered on the publication/subscription system yet.
+	 * @throws UnknownChannelException			when {@code channel} does not exist.
+	 * @throws UnauthorisedClientException		when the client is not authorised to use {@code channel}.
+	 * @throws NotSubscribedChannelException	when the client has not subscribed to {@code channel}.
 	 */
-	public MessageI waitForNextMessage(String channel, Duration d) throws UnknownClientException,
-			UnknownChannelException, UnauthorisedClientException, NotSubscribedChannelException;
+	public MessageI		waitForNextMessage(String channel, Duration d)
+	throws	UnknownClientException,
+			UnknownChannelException,
+			UnauthorisedClientException,
+			NotSubscribedChannelException;
 
 	/**
 	 * get a future on the next message received from {@code channel}.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
+	 * pre	{@code channel != null && !channel.isEmpty()}
 	 * post	{@code return != null}
 	 * </pre>
 	 *
-	 * @param channel name of an existing channel.
-	 * @return the next message received from {@code channel}.
-	 * @throws UnknownClientException        when the component is not registered on
-	 *                                       the publication/subscription system
-	 *                                       yet.
-	 * @throws UnknownChannelException       when {@code channel} does not exist.
-	 * @throws UnauthorisedClientException   when the client is not authorised to
-	 *                                       use {@code channel}.
-	 * @throws NotSubscribedChannelException when the client has not subscribed to
-	 *                                       {@code channel}.
+	 * @param channel							name of an existing channel.
+	 * @return									the next message received from {@code channel}.
+	 * @throws UnknownClientException			when the component is not registered on the publication/subscription system yet.
+	 * @throws UnknownChannelException			when {@code channel} does not exist.
+	 * @throws UnauthorisedClientException		when the client is not authorised to use {@code channel}.
+	 * @throws NotSubscribedChannelException	when the client has not subscribed to {@code channel}.
 	 */
-	public Future<MessageI> getNextMessage(String channel) throws UnknownClientException, UnknownChannelException,
-			UnauthorisedClientException, NotSubscribedChannelException;
+	public Future<MessageI>	getNextMessage(String channel)
+	throws	UnknownClientException,
+			UnknownChannelException,
+			UnauthorisedClientException,
+			NotSubscribedChannelException;
 }
 // -----------------------------------------------------------------------------

@@ -18,7 +18,8 @@ import fr.sorbonne_u.cps.pubsub.exceptions.UnknownClientException;
  * the client on the publication/subscription system.
  * </p>
  */
-public interface PrivilegedClientI extends PluginI {
+public interface PrivilegedClientI extends PluginI
+{
 	/** Return true if {@code channel} exists, otherwise false. */
 	public boolean channelExist(String channel);
 
@@ -27,11 +28,17 @@ public interface PrivilegedClientI extends PluginI {
 
 	/** Create a channel. */
 	public void createChannel(String channel)
-			throws UnknownClientException, AlreadyExistingChannelException, ChannelQuotaExceededException;
+	throws UnknownClientException,
+		   AlreadyExistingChannelException,
+		   ChannelQuotaExceededException;
 
 	/** Destroy a channel once it has no more pending messages. */
-	public void destroyChannel(String channel) throws UnknownClientException, UnknownChannelException;
+	public void destroyChannel(String channel)
+	throws UnknownClientException,
+		   UnknownChannelException;
 
 	/** Destroy a channel immediately. */
-	public void destroyChannelNow(String channel) throws UnknownClientException, UnknownChannelException;
+	public void destroyChannelNow(String channel)
+	throws UnknownClientException,
+		   UnknownChannelException;
 }

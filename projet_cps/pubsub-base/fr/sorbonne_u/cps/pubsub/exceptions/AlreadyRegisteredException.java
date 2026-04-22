@@ -37,41 +37,31 @@ import fr.sorbonne_u.components.exceptions.BCMException;
 
 // -----------------------------------------------------------------------------
 /**
- * The class <code>AlreadyRegisteredException</code> implements the exception
- * thrown when a component tries to register to the system but the provided
- * identifier has already been registered on the system.
+ * The class <code>AlreadyRegisteredException</code> implements the
+ * exception thrown when a component tries to register to the system but the
+ * provided identifier has already been registered on the system.
  *
- * <p>
- * <strong>Description</strong>
- * </p>
+ * <p><strong>Description</strong></p>
  * 
- * <p>
- * <strong>Implementation Invariants</strong>
- * </p>
+ * <p><strong>Implementation Invariants</strong></p>
  * 
  * <pre>
- * invariant	{@code
- * true
- * }	// no more invariant
+ * invariant	{@code true}	// no more invariant
  * </pre>
  * 
- * <p>
- * <strong>Invariants</strong>
- * </p>
+ * <p><strong>Invariants</strong></p>
  * 
  * <pre>
- * invariant	{@code
- * true
- * }	// no more invariant
+ * invariant	{@code true}	// no more invariant
  * </pre>
  * 
- * <p>
- * Created on : 2026-01-20
- * </p>
+ * <p>Created on : 2026-01-20</p>
  * 
- * @author <a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
+ * @author	<a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
  */
-public class AlreadyRegisteredException extends BCMException {
+public class			AlreadyRegisteredException
+extends		BCMException
+{
 	// -------------------------------------------------------------------------
 	// Constants and variables
 	// -------------------------------------------------------------------------
@@ -82,23 +72,35 @@ public class AlreadyRegisteredException extends BCMException {
 	// Constructors
 	// -------------------------------------------------------------------------
 
-	public AlreadyRegisteredException() {
+	public				AlreadyRegisteredException()
+	{
 	}
 
-	public AlreadyRegisteredException(String message) {
+	public				AlreadyRegisteredException(String message)
+	{
 		super(message);
 	}
 
-	public AlreadyRegisteredException(Throwable cause) {
+	public				AlreadyRegisteredException(Throwable cause)
+	{
 		super(cause);
 	}
 
-	public AlreadyRegisteredException(String message, Throwable cause) {
+	public				AlreadyRegisteredException(
+		String message,
+		Throwable cause
+		)
+	{
 		super(message, cause);
 	}
 
-	public AlreadyRegisteredException(String message, Throwable cause, boolean enableSuppression,
-			boolean writableStackTrace) {
+	public				AlreadyRegisteredException(
+		String message,
+		Throwable cause,
+		boolean enableSuppression,
+		boolean writableStackTrace
+		)
+	{
 		super(message, cause, enableSuppression, writableStackTrace);
 	}
 }

@@ -43,30 +43,23 @@ import fr.sorbonne_u.cps.pubsub.exceptions.UnknownIdentifierException;
 // -----------------------------------------------------------------------------
 /**
  * The interface <code>AdministrationI</code> declares the method signatures
- * used by a publication/subscription system administrator to manage the system;
- * it is also implemented by an administrator plug-in.
+ * used by a publication/subscription system administrator to manage the
+ * system; it is also implemented by an administrator plug-in.
  *
- * <p>
- * <strong>Description</strong>
- * </p>
+ * <p><strong>Description</strong></p>
  * 
- * <p>
- * <strong>Invariants</strong>
- * </p>
+ * <p><strong>Invariants</strong></p>
  * 
  * <pre>
- * invariant	{@code
- * true
- * }	// no more invariant
+ * invariant	{@code true}	// no more invariant
  * </pre>
  * 
- * <p>
- * Created on : 2026-01-20
- * </p>
+ * <p>Created on : 2026-01-20</p>
  * 
- * @author <a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
+ * @author	<a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
  */
-public interface AdministrationI {
+public interface		AdministrationI
+{
 	// -------------------------------------------------------------------------
 	// Signature and default methods
 	// -------------------------------------------------------------------------
@@ -74,147 +67,109 @@ public interface AdministrationI {
 	/**
 	 * return true if {@code channel} currently exists, otherwise false.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel name of the channel to be created.
-	 * @return true if {@code channel} currently exists, otherwise false.
-	 * @throws RemoteException when an RMI error occurs.
+	 * @param channel			name of the channel to be created.
+	 * @return					true if {@code channel} currently exists, otherwise false.
+	 * @throws RemoteException	when an RMI error occurs.
 	 */
-	public boolean channelExists(String channel) throws RemoteException;
+	public boolean		channelExists(String channel)
+	throws	RemoteException;
 
 	/**
 	 * 
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * receptionPortURI != null && !receptionPortURI.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param receptionPortURI URI of the inbound port offering the component
-	 *                         interface {@code ReceivingCI}.
-	 * @return true if the component registered under {@code receptionPortURI} has
-	 *         reached its channel quota.
-	 * @throws RemoteException            when an RMI error occurs.
-	 * @throws UnknownIdentifierException when {@code receptionPortURI} does not
-	 *                                    correspond to a registered component.
+	 * @param receptionPortURI				URI of the inbound port offering the component interface {@code ReceivingCI}.
+	 * @return								true if the component registered under {@code receptionPortURI} has reached its channel quota.
+	 * @throws RemoteException				when an RMI error occurs.
+	 * @throws UnknownIdentifierException	when {@code receptionPortURI} does not correspond to a registered component.
 	 */
-	public boolean channelQuotaReached(String receptionPortURI) throws RemoteException, UnknownIdentifierException;
+	public boolean		channelQuotaReached(String receptionPortURI)
+	throws	RemoteException,
+			UnknownIdentifierException;
 
 	/**
 	 * create a new channel of the given name.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * receptionPortURI != null && !receptionPortURI.isEmpty()
-	 * }
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param receptionPortURI URI of the inbound port offering the component
-	 *                         interface {@code ReceivingCI}.
-	 * @param channel          name of the channel to be created.
-	 * @throws RemoteException                 when an RMI error occurs.
-	 * @throws UnknownIdentifierException      when {@code receptionPortURI} does
-	 *                                         not correspond to a registered
-	 *                                         component.
-	 * @throws AlreadyExistingChannelException when the channel to be created
-	 *                                         already exists.
-	 * @throws ChannelQuotaExceededException   whe, the user tries to exceed its
-	 *                                         channel quota.
+	 * @param receptionPortURI					URI of the inbound port offering the component interface {@code ReceivingCI}.
+	 * @param channel							name of the channel to be created.
+	 * @throws RemoteException					when an RMI error occurs.
+	 * @throws UnknownIdentifierException		when {@code receptionPortURI} does not correspond to a registered component.
+	 * @throws AlreadyExistingChannelException	when the channel to be created already exists.
+	 * @throws ChannelQuotaExceededException	whe, the user tries to exceed its channel quota.
 	 */
-	public void createChannel(String receptionPortURI, String channel) throws RemoteException,
-			UnknownIdentifierException, AlreadyExistingChannelException, ChannelQuotaExceededException;
+	public void			createChannel(String receptionPortURI, String channel)
+	throws	RemoteException,
+			UnknownIdentifierException,
+			AlreadyExistingChannelException,
+			ChannelQuotaExceededException;
 
 	/**
-	 * destroy the given channel when no more messages are currently waiting to be
-	 * transmitted.
+	 * destroy the given channel when no more messages are currently waiting
+	 * to be transmitted.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * receptionPortURI != null && !receptionPortURI.isEmpty()
-	 * }
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param receptionPortURI URI of the inbound port offering the component
-	 *                         interface {@code ReceivingCI}.
-	 * @param channel          name of the channel to be destroyed.
-	 * @throws RemoteException            when an RMI error occurs.
-	 * @throws UnknownIdentifierException when {@code receptionPortURI} does not
-	 *                                    correspond to a registered component.
-	 * @throws UnknownChannelException    when the channel to be destroyed does not
-	 *                                    exist.
+	 * @param receptionPortURI				URI of the inbound port offering the component interface {@code ReceivingCI}.
+	 * @param channel						name of the channel to be destroyed.
+	 * @throws RemoteException				when an RMI error occurs.
+	 * @throws UnknownIdentifierException	when {@code receptionPortURI} does not correspond to a registered component.
+	 * @throws UnknownChannelException		when the channel to be destroyed does not exist.
 	 */
-	public void destroyChannel(String receptionPortURI, String channel)
-			throws RemoteException, UnknownIdentifierException, UnknownChannelException;
+	public void			destroyChannel(String receptionPortURI, String channel)
+	throws	RemoteException,
+			UnknownIdentifierException,
+			UnknownChannelException;
 
 	/**
-	 * destroy the given channel immediately, even if the channel has still messages
-	 * to be transmitted..
+	 * destroy the given channel immediately, even if the channel has still
+	 * messages to be transmitted..
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * receptionPortURI != null && !receptionPortURI.isEmpty()
-	 * }
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param receptionPortURI URI of the inbound port offering the component
-	 *                         interface {@code ReceivingCI}.
-	 * @param channel          name of the channel to be destroyed.
-	 * @throws RemoteException            when an RMI error occurs.
-	 * @throws UnknownIdentifierException when {@code receptionPortURI} does not
-	 *                                    correspond to a registered component.
-	 * @throws UnknownChannelException    when the channel to be destroyed does not
-	 *                                    exist.
+	 * @param receptionPortURI				URI of the inbound port offering the component interface {@code ReceivingCI}.
+	 * @param channel						name of the channel to be destroyed.
+	 * @throws RemoteException				when an RMI error occurs.
+	 * @throws UnknownIdentifierException	when {@code receptionPortURI} does not correspond to a registered component.
+	 * @throws UnknownChannelException		when the channel to be destroyed does not exist.
 	 */
-	public void destroyChannelNow(String receptionPortURI, String channel)
-			throws RemoteException, UnknownIdentifierException, UnknownChannelException;
+	public void			destroyChannelNow(
+		String receptionPortURI,
+		String channel
+		) throws	RemoteException,
+					UnknownIdentifierException,
+					UnknownChannelException;
 }
 // -----------------------------------------------------------------------------

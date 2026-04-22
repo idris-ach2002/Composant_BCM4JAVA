@@ -39,37 +39,27 @@ import fr.sorbonne_u.components.exceptions.BCMException;
 /**
  * The class <code>UnauthrorisedClientException</code>
  *
- * <p>
- * <strong>Description</strong>
- * </p>
+ * <p><strong>Description</strong></p>
  * 
- * <p>
- * <strong>Implementation Invariants</strong>
- * </p>
+ * <p><strong>Implementation Invariants</strong></p>
  * 
  * <pre>
- * invariant	{@code
- * true
- * }	// TODO	// no more invariant
+ * invariant	{@code true}	// TODO	// no more invariant
  * </pre>
  * 
- * <p>
- * <strong>Invariants</strong>
- * </p>
+ * <p><strong>Invariants</strong></p>
  * 
  * <pre>
- * invariant	{@code
- * true
- * }	// TODO	// no more invariant
+ * invariant	{@code true}	// TODO	// no more invariant
  * </pre>
  * 
- * <p>
- * Created on : 2026-02-04
- * </p>
+ * <p>Created on : 2026-02-04</p>
  * 
- * @author <a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
+ * @author	<a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
  */
-public class UnauthorisedClientException extends BCMException {
+public class			UnauthorisedClientException
+extends		BCMException
+{
 	// -------------------------------------------------------------------------
 	// Constants and variables
 	// -------------------------------------------------------------------------
@@ -80,23 +70,35 @@ public class UnauthorisedClientException extends BCMException {
 	// Constructors
 	// -------------------------------------------------------------------------
 
-	public UnauthorisedClientException() {
+	public				UnauthorisedClientException()
+	{
 	}
 
-	public UnauthorisedClientException(String message) {
+	public				UnauthorisedClientException(String message)
+	{
 		super(message);
 	}
 
-	public UnauthorisedClientException(Throwable cause) {
+	public				UnauthorisedClientException(Throwable cause)
+	{
 		super(cause);
 	}
 
-	public UnauthorisedClientException(String message, Throwable cause) {
+	public				UnauthorisedClientException(
+		String message,
+		Throwable cause
+		)
+	{
 		super(message, cause);
 	}
 
-	public UnauthorisedClientException(String message, Throwable cause, boolean enableSuppression,
-			boolean writableStackTrace) {
+	public				UnauthorisedClientException(
+		String message,
+		Throwable cause,
+		boolean enableSuppression,
+		boolean writableStackTrace
+		)
+	{
 		super(message, cause, enableSuppression, writableStackTrace);
 	}
 }

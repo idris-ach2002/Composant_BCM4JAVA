@@ -39,27 +39,21 @@ package fr.sorbonne_u.cps.pubsub.interfaces;
  * to be offered by a publication/subscription system to its privileged clients
  * to manage the channels.
  *
- * <p>
- * <strong>Description</strong>
- * </p>
+ * <p><strong>Description</strong></p>
  * 
- * <p>
- * <strong>Invariants</strong>
- * </p>
+ * <p><strong>Invariants</strong></p>
  * 
  * <pre>
- * invariant	{@code
- * true
- * }	// no more invariant
+ * invariant	{@code true}	// no more invariant
  * </pre>
  * 
- * <p>
- * Created on : 2026-01-20
- * </p>
+ * <p>Created on : 2026-01-20</p>
  * 
- * @author <a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
+ * @author	<a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
  */
-public interface PrivilegedClientCI extends PublishingCI {
+public interface		PrivilegedClientCI
+extends		PublishingCI
+{
 	// -------------------------------------------------------------------------
 	// Signature and default methods
 	// -------------------------------------------------------------------------
@@ -67,174 +61,127 @@ public interface PrivilegedClientCI extends PublishingCI {
 	/**
 	 * return true if the component has created {@code channel}.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * receptionPortURI != null && !receptionPortURI.isEmpty()
-	 * }
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param receptionPortURI URI of the inbound port offering the component
-	 *                         interface {@code ReceivingCI}.
-	 * @param channel          channel to be tested.
-	 * @return true if the component has created {@code channel}.
-	 * @throws Exception <i>to do</i>.
+	 * @param receptionPortURI	URI of the inbound port offering the component interface {@code ReceivingCI}.
+	 * @param channel			channel to be tested.
+	 * @return					true if the component has created {@code channel}.
+	 * @throws Exception		<i>to do</i>.
 	 */
-	public boolean hasCreatedChannel(String receptionPortURI, String channel) throws Exception;
+	public boolean		hasCreatedChannel(
+		String receptionPortURI,
+		String channel
+		) throws Exception;
+			
+	/**
+	 * return true if the component registered under {@code receptionPortURI}
+	 * has reached its channel quota.
+	 * 
+	 * <p><strong>Contract</strong></p>
+	 * 
+	 * <pre>
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	URI of the inbound port offering the component interface {@code ReceivingCI}.
+	 * @return					true if the component registered under {@code receptionPortURI} has reached its channel quota.
+	 * @throws Exception		<i>to do</i>.
+	 */
+	public boolean		channelQuotaReached(String receptionPortURI)
+	throws	Exception;
 
 	/**
-	 * return true if the component registered under {@code receptionPortURI} has
-	 * reached its channel quota.
+	 * create a new channel of the given name with a set of users authorised to
+	 * use it.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * receptionPortURI != null && !receptionPortURI.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code autorisedUsers == null || !autorisedUsers.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param receptionPortURI URI of the inbound port offering the component
-	 *                         interface {@code ReceivingCI}.
-	 * @return true if the component registered under {@code receptionPortURI} has
-	 *         reached its channel quota.
-	 * @throws Exception <i>to do</i>.
+	 * @param receptionPortURI	identifier of the requesting component <i>i.e.</i>, URI of its inbound port offering the component interface {@code ReceivingCI}.
+	 * @param channel			name of the channel to be created.
+	 * @param autorisedUsers	regular expression that matches the URIs of components that must be authorised to use the new channel.
+	 * @throws Exception		<i>to do</i>.
 	 */
-	public boolean channelQuotaReached(String receptionPortURI) throws Exception;
-
-	/**
-	 * create a new channel of the given name with a set of users authorised to use
-	 * it.
-	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
-	 * 
-	 * <pre>
-	 * pre	{@code
-	 * receptionPortURI != null && !receptionPortURI.isEmpty()
-	 * }
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * pre	{@code
-	 * autorisedUsers == null || !autorisedUsers.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
-	 * </pre>
-	 *
-	 * @param receptionPortURI identifier of the requesting component <i>i.e.</i>,
-	 *                         URI of its inbound port offering the component
-	 *                         interface {@code ReceivingCI}.
-	 * @param channel          name of the channel to be created.
-	 * @param autorisedUsers   regular expression that matches the URIs of
-	 *                         components that must be authorised to use the new
-	 *                         channel.
-	 * @throws Exception <i>to do</i>.
-	 */
-	public void createChannel(String receptionPortURI, String channel, String autorisedUsers) throws Exception;
+	public void			createChannel(
+		String receptionPortURI,
+		String channel,
+		String autorisedUsers
+		) throws Exception;
 
 	/**
 	 * replace the users authorised to use {@code channel}.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * receptionPortURI != null && !receptionPortURI.isEmpty()
-	 * }
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * pre	{@code
-	 * autorisedUsers != null && !autorisedUsers.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code autorisedUsers != null && !autorisedUsers.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param receptionPortURI identifier of the requesting component <i>i.e.</i>,
-	 *                         URI of its inbound port offering the component
-	 *                         interface {@code ReceivingCI}.
-	 * @param channel          name of the channel.
-	 * @param autorisedUsers   regular expression that matches the URIs of
-	 *                         components that must be authorised to use the new
-	 *                         channel.
-	 * @throws Exception <i>to do</i>.
+	 * @param receptionPortURI	identifier of the requesting component <i>i.e.</i>, URI of its inbound port offering the component interface {@code ReceivingCI}.
+	 * @param channel			name of the channel.
+	 * @param autorisedUsers	regular expression that matches the URIs of components that must be authorised to use the new channel.
+	 * @throws Exception		<i>to do</i>.
 	 */
-	public void modifyAuthorisedUsers(String receptionPortURI, String channel, String autorisedUsers) throws Exception;
+	public void			modifyAuthorisedUsers(
+		String receptionPortURI,
+		String channel,
+		String autorisedUsers
+		) throws Exception;
 
 	/**
-	 * destroy the given channel when no more messages are currently waiting to be
-	 * transmitted.
+	 * destroy the given channel when no more messages are currently waiting
+	 * to be transmitted.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * receptionPortURI != null && !receptionPortURI.isEmpty()
-	 * }
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param receptionPortURI URI of the inbound port offering the component
-	 *                         interface {@code ReceivingCI}.
-	 * @param channel          name of the channel to be destroyed.
-	 * @throws Exception <i>to do</i>.
+	 * @param receptionPortURI				URI of the inbound port offering the component interface {@code ReceivingCI}.
+	 * @param channel						name of the channel to be destroyed.
+	 * @throws Exception					<i>to do</i>.
 	 */
-	public void destroyChannel(String receptionPortURI, String channel) throws Exception;
+	public void			destroyChannel(String receptionPortURI, String channel)
+	throws Exception;
 
 	/**
-	 * destroy the given channel immediately, even if the channel has still messages
-	 * to be transmitted..
+	 * destroy the given channel immediately, even if the channel has still
+	 * messages to be transmitted..
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * receptionPortURI != null && !receptionPortURI.isEmpty()
-	 * }
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param receptionPortURI URI of the inbound port offering the component
-	 *                         interface {@code ReceivingCI}.
-	 * @param channel          name of the channel to be destroyed.
-	 * @throws Exception <i>to do</i>.
+	 * @param receptionPortURI				URI of the inbound port offering the component interface {@code ReceivingCI}.
+	 * @param channel						name of the channel to be destroyed.
+	 * @throws Exception					<i>to do</i>.
 	 */
-	public void destroyChannelNow(String receptionPortURI, String channel) throws Exception;
+	public void			destroyChannelNow(
+		String receptionPortURI,
+		String channel
+		) throws Exception;
 }
 // -----------------------------------------------------------------------------

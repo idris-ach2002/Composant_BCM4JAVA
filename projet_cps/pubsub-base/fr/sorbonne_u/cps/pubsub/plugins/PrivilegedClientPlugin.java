@@ -29,7 +29,8 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	protected static Throwable peel(Throwable t) {
 		Throwable cur = t;
 		while (cur != null) {
-			if (cur instanceof java.util.concurrent.ExecutionException || cur instanceof java.rmi.RemoteException
+			if (cur instanceof java.util.concurrent.ExecutionException
+					|| cur instanceof java.rmi.RemoteException
 					|| cur instanceof RuntimeException) {
 				Throwable next = cur.getCause();
 				if (next != null && next != cur) {
@@ -145,7 +146,9 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 				}
 				this.getOwner().doPortDisconnection(this.privOut.getPortURI());
 			}
-			this.getOwner().doPortConnection(this.privOut.getPortURI(), targetURI,
+			this.getOwner().doPortConnection(
+					this.privOut.getPortURI(),
+					targetURI,
 					PrivilegedClientConnector.class.getCanonicalName());
 			this.brokerPrivilegedInboundURI = targetURI;
 		} catch (Exception e) {
@@ -173,8 +176,7 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 		} catch (Exception e) {
 			Throwable root = peel(e);
 			UnknownIdentifierException uie = findCause(root, UnknownIdentifierException.class);
-			if (uie != null)
-				throw new UnknownClientException(uie);
+			if (uie != null) throw new UnknownClientException(uie);
 			throw new RuntimeException(root);
 		}
 	}
@@ -191,23 +193,21 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 		} catch (Exception e) {
 			Throwable root = peel(e);
 			UnknownChannelException uce = findCause(root, UnknownChannelException.class);
-			if (uce != null)
-				throw uce;
+			if (uce != null) throw uce;
 			UnknownIdentifierException uie = findCause(root, UnknownIdentifierException.class);
-			if (uie != null)
-				throw new UnknownClientException(uie);
+			if (uie != null) throw new UnknownClientException(uie);
 			throw new RuntimeException(root);
 		}
 	}
 
 	@Override
 	public void createChannel(String channel)
-			throws UnknownClientException, AlreadyExistingChannelException, ChannelQuotaExceededException {
+	throws UnknownClientException, AlreadyExistingChannelException, ChannelQuotaExceededException {
 		this.createChannel(channel, ".*");
 	}
 
 	public void createChannel(String channel, String authorisedUsers)
-			throws UnknownClientException, AlreadyExistingChannelException, ChannelQuotaExceededException {
+	throws UnknownClientException, AlreadyExistingChannelException, ChannelQuotaExceededException {
 		this.ensureRegistered();
 		this.ensureConnected();
 		try {
@@ -219,20 +219,17 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 		} catch (Exception e) {
 			Throwable root = peel(e);
 			AlreadyExistingChannelException aec = findCause(root, AlreadyExistingChannelException.class);
-			if (aec != null)
-				throw aec;
+			if (aec != null) throw aec;
 			ChannelQuotaExceededException cqe = findCause(root, ChannelQuotaExceededException.class);
-			if (cqe != null)
-				throw cqe;
+			if (cqe != null) throw cqe;
 			UnknownIdentifierException uie = findCause(root, UnknownIdentifierException.class);
-			if (uie != null)
-				throw new UnknownClientException(uie);
+			if (uie != null) throw new UnknownClientException(uie);
 			throw new RuntimeException(root);
 		}
 	}
 
 	public void modifyAuthorisedUsers(String channel, String authorisedUsers)
-			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
+	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
 		this.ensureRegistered();
 		this.ensureConnected();
 		try {
@@ -246,14 +243,11 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 		} catch (Exception e) {
 			Throwable root = peel(e);
 			UnknownChannelException uce = findCause(root, UnknownChannelException.class);
-			if (uce != null)
-				throw uce;
+			if (uce != null) throw uce;
 			UnauthorisedClientException uae = findCause(root, UnauthorisedClientException.class);
-			if (uae != null)
-				throw uae;
+			if (uae != null) throw uae;
 			UnknownIdentifierException uie = findCause(root, UnknownIdentifierException.class);
-			if (uie != null)
-				throw new UnknownClientException(uie);
+			if (uie != null) throw new UnknownClientException(uie);
 			throw new RuntimeException(root);
 		}
 	}
@@ -271,11 +265,9 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 		} catch (Exception e) {
 			Throwable root = peel(e);
 			UnknownChannelException uce = findCause(root, UnknownChannelException.class);
-			if (uce != null)
-				throw uce;
+			if (uce != null) throw uce;
 			UnknownIdentifierException uie = findCause(root, UnknownIdentifierException.class);
-			if (uie != null)
-				throw new UnknownClientException(uie);
+			if (uie != null) throw new UnknownClientException(uie);
 			throw new RuntimeException(root);
 		}
 	}
@@ -293,17 +285,15 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 		} catch (Exception e) {
 			Throwable root = peel(e);
 			UnknownChannelException uce = findCause(root, UnknownChannelException.class);
-			if (uce != null)
-				throw uce;
+			if (uce != null) throw uce;
 			UnknownIdentifierException uie = findCause(root, UnknownIdentifierException.class);
-			if (uie != null)
-				throw new UnknownClientException(uie);
+			if (uie != null) throw new UnknownClientException(uie);
 			throw new RuntimeException(root);
 		}
 	}
 
 	public void publish(String channel, MessageI message)
-			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
+	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
 		this.ensureRegistered();
 		this.ensureConnected();
 		try {
@@ -320,20 +310,17 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 		} catch (Exception e) {
 			Throwable root = peel(e);
 			UnknownChannelException uce = findCause(root, UnknownChannelException.class);
-			if (uce != null)
-				throw uce;
+			if (uce != null) throw uce;
 			UnauthorisedClientException uae = findCause(root, UnauthorisedClientException.class);
-			if (uae != null)
-				throw uae;
+			if (uae != null) throw uae;
 			UnknownIdentifierException uie = findCause(root, UnknownIdentifierException.class);
-			if (uie != null)
-				throw new UnknownClientException(uie);
+			if (uie != null) throw new UnknownClientException(uie);
 			throw new RuntimeException(root);
 		}
 	}
 
 	public void publish(String channel, ArrayList<MessageI> messages)
-			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
+	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
 		this.ensureRegistered();
 		this.ensureConnected();
 		try {
@@ -350,14 +337,11 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 		} catch (Exception e) {
 			Throwable root = peel(e);
 			UnknownChannelException uce = findCause(root, UnknownChannelException.class);
-			if (uce != null)
-				throw uce;
+			if (uce != null) throw uce;
 			UnauthorisedClientException uae = findCause(root, UnauthorisedClientException.class);
-			if (uae != null)
-				throw uae;
+			if (uae != null) throw uae;
 			UnknownIdentifierException uie = findCause(root, UnknownIdentifierException.class);
-			if (uie != null)
-				throw new UnknownClientException(uie);
+			if (uie != null) throw new UnknownClientException(uie);
 			throw new RuntimeException(root);
 		}
 	}

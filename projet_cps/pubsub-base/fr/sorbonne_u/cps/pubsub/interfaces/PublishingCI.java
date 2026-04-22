@@ -42,27 +42,22 @@ import java.util.ArrayList;
  * The component interface <code>PublishingCI</code> is offered by the
  * publication/subscription system to allow users to publish heir messages.
  *
- * <p>
- * <strong>Description</strong>
- * </p>
+ * <p><strong>Description</strong></p>
  * 
- * <p>
- * <strong>Invariants</strong>
- * </p>
+ * <p><strong>Invariants</strong></p>
  * 
  * <pre>
- * invariant	{@code
- * true
- * }	// no more invariant
+ * invariant	{@code true}	// no more invariant
  * </pre>
  * 
- * <p>
- * Created on : 2026-01-20
- * </p>
+ * <p>Created on : 2026-01-20</p>
  * 
- * @author <a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
+ * @author	<a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
  */
-public interface PublishingCI extends OfferedCI, RequiredCI {
+public interface		PublishingCI
+extends		OfferedCI,
+			RequiredCI
+{
 	// -------------------------------------------------------------------------
 	// Signature and default methods
 	// -------------------------------------------------------------------------
@@ -70,141 +65,102 @@ public interface PublishingCI extends OfferedCI, RequiredCI {
 	/**
 	 * asynchronously publish {@code message} on {@code channel}.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * receptionPortURI != null && !receptionPortURI.isEmpty()
-	 * }
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * pre	{@code
-	 * message != null
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param receptionPortURI URI of the inbound port offering the component
-	 *                         interface {@code ReceivingCI}.
-	 * @param channel          name of the channel on which {@code message} must be
-	 *                         published.
-	 * @param message          message to be published to {@code channel}.
-	 * @throws Exception <i>to do</i>.
+	 * @param receptionPortURI	URI of the inbound port offering the component interface {@code ReceivingCI}.
+	 * @param channel			name of the channel on which {@code message} must be published.
+	 * @param message			message to be published to {@code channel}.
+	 * @throws Exception		<i>to do</i>.
 	 */
-	public void publish(String receptionPortURI, String channel, MessageI message) throws Exception;
+	public void			publish(
+		String receptionPortURI,
+		String channel,
+		MessageI message
+		) throws Exception;
 
 	/**
 	 * asynchronously publish all of the {@code messages} on {@code channel}.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * receptionPortURI != null && !receptionPortURI.isEmpty()
-	 * }
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * pre	{@code
-	 * messages != null && messages.size() > 0
-	 * }
-	 * pre	{@code
-	 * Stream.of(messages).allMatch(m -> m != null)
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null && messages.size() > 0}
+	 * pre	{@code Stream.of(messages).allMatch(m -> m != null)}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param receptionPortURI URI of the inbound port offering the component
-	 *                         interface {@code ReceivingCI}.
-	 * @param channel          name of the channel on which {@code message} must be
-	 *                         published.
-	 * @param messages         list of messages to be published on {@code channel}.
-	 * @throws Exception <i>to do</i>.
+	 * @param receptionPortURI	URI of the inbound port offering the component interface {@code ReceivingCI}.
+	 * @param channel			name of the channel on which {@code message} must be published.
+	 * @param messages			list of messages to be published on {@code channel}.
+	 * @throws Exception		<i>to do</i>.
 	 */
-	public void publish(String receptionPortURI, String channel, ArrayList<MessageI> messages) throws Exception;
+	public void			publish(
+		String receptionPortURI,
+		String channel,
+		ArrayList<MessageI> messages
+		) throws Exception;
 
 	/**
 	 * asynchronously publish {@code message} on {@code channel} and notify the
 	 * client component if an abnormal termination condition occurred.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * receptionPortURI != null && !receptionPortURI.isEmpty()
-	 * }
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * pre	{@code
-	 * message != null
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param receptionPortURI            URI of the inbound port offering the
-	 *                                    component interface {@code ReceivingCI}.
-	 * @param channel                     name of the channel on which
-	 *                                    {@code message} must be published.
-	 * @param message                     message to be published to
-	 *                                    {@code channel}.
-	 * @param notificationInbounhdPortURI URI of an inbound port offering
-	 *                                    {@code AbnormalTerminationNotificationCI}.
-	 * @throws Exception <i>to do</i>.
+	 * @param receptionPortURI				URI of the inbound port offering the component interface {@code ReceivingCI}.
+	 * @param channel						name of the channel on which {@code message} must be published.
+	 * @param message						message to be published to {@code channel}.
+	 * @param notificationInbounhdPortURI	URI of an inbound port offering {@code AbnormalTerminationNotificationCI}.
+	 * @throws Exception					<i>to do</i>.
 	 */
-	public void asyncPublishAndNotify(String receptionPortURI, String channel, MessageI message,
-			String notificationInbounhdPortURI) throws Exception;
+	public void			asyncPublishAndNotify(
+		String receptionPortURI,
+		String channel,
+		MessageI message,
+		String notificationInbounhdPortURI
+		) throws Exception;
 
 	/**
-	 * asynchronously publish all of the {@code messages} on {@code channel} and
-	 * notify the client component if an abnormal termination condition occurred.
+	 * asynchronously publish all of the {@code messages} on {@code channel}
+	 * and notify the client component if an abnormal termination condition
+	 * occurred.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * receptionPortURI != null && !receptionPortURI.isEmpty()
-	 * }
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * pre	{@code
-	 * messages != null && messages.size() > 0
-	 * }
-	 * pre	{@code
-	 * Stream.of(messages).allMatch(m -> m != null)
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null && messages.size() > 0}
+	 * pre	{@code Stream.of(messages).allMatch(m -> m != null)}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param receptionPortURI            URI of the inbound port offering the
-	 *                                    component interface {@code ReceivingCI}.
-	 * @param channel                     name of the channel on which
-	 *                                    {@code message} must be published.
-	 * @param messages                    list of messages to be published on
-	 *                                    {@code channel}.
-	 * @param notificationInbounhdPortURI URI of an inbound port offering
-	 *                                    {@code AbnormalTerminationNotificationCI}.
-	 * @throws Exception <i>to do</i>.
+	 * @param receptionPortURI				URI of the inbound port offering the component interface {@code ReceivingCI}.
+	 * @param channel						name of the channel on which {@code message} must be published.
+	 * @param messages						list of messages to be published on {@code channel}.
+	 * @param notificationInbounhdPortURI	URI of an inbound port offering {@code AbnormalTerminationNotificationCI}.
+	 * @throws Exception					<i>to do</i>.
 	 */
-	public void asyncPublishAndNotify(String receptionPortURI, String channel, ArrayList<MessageI> messages,
-			String notificationInbounhdPortURI) throws Exception;
+	public void			asyncPublishAndNotify(
+		String receptionPortURI,
+		String channel,
+		ArrayList<MessageI> messages,
+		String notificationInbounhdPortURI
+		) throws Exception;
 }
 // -----------------------------------------------------------------------------

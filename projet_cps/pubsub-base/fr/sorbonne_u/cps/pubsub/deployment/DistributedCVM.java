@@ -18,8 +18,8 @@ import fr.sorbonne_u.exceptions.VerboseException;
 import fr.sorbonne_u.utils.aclocks.ClocksServer;
 
 /**
- * Distributed deployment of the pub/sub broker over three JVMs. Each JVM hosts
- * one broker and a subset of the weather/windmill clients.
+ * Distributed deployment of the pub/sub broker over three JVMs.
+ * Each JVM hosts one broker and a subset of the weather/windmill clients.
  */
 public class DistributedCVM extends AbstractDistributedCVM {
 	public static final String NORTH_JVM_URI = "northjvm";
@@ -33,8 +33,9 @@ public class DistributedCVM extends AbstractDistributedCVM {
 	public static final long END_SLEEP_DURATION = CVMTimed.END_SLEEP_DURATION;
 	public static final double ACCELERATION_FACTOR = CVMTimed.ACCELERATION_FACTOR;
 
-	public static final long EXECUTION_DURATION = (long) (DELAY_TO_START + 1000L
-			+ ((Instant.parse(END_INSTANT).toEpochMilli() - Instant.parse(START_INSTANT).toEpochMilli())
+	public static final long EXECUTION_DURATION =
+			(long) (DELAY_TO_START + 1000L +
+			((Instant.parse(END_INSTANT).toEpochMilli() - Instant.parse(START_INSTANT).toEpochMilli())
 					/ ACCELERATION_FACTOR));
 
 	public DistributedCVM(String[] args) throws Exception {
@@ -44,11 +45,11 @@ public class DistributedCVM extends AbstractDistributedCVM {
 	@Override
 	public void instantiateAndPublish() throws Exception {
 		AbstractCVM.DEBUG_MODE.add(CVMDebugModes.LIFE_CYCLE);
-		// AbstractCVM.DEBUG_MODE.add(CVMDebugModes.INTERFACES);
-		// AbstractCVM.DEBUG_MODE.add(CVMDebugModes.PORTS);
-		// AbstractCVM.DEBUG_MODE.add(CVMDebugModes.CONNECTING);
-		// AbstractCVM.DEBUG_MODE.add(CVMDebugModes.CALLING);
-		// AbstractCVM.DEBUG_MODE.add(CVMDebugModes.EXECUTOR_SERVICES);
+		//AbstractCVM.DEBUG_MODE.add(CVMDebugModes.INTERFACES);
+		//AbstractCVM.DEBUG_MODE.add(CVMDebugModes.PORTS);
+		//AbstractCVM.DEBUG_MODE.add(CVMDebugModes.CONNECTING);
+		//AbstractCVM.DEBUG_MODE.add(CVMDebugModes.CALLING);
+		//AbstractCVM.DEBUG_MODE.add(CVMDebugModes.EXECUTOR_SERVICES);
 
 		long current = System.currentTimeMillis();
 		long unixEpochStartTimeInNanos = TimeUnit.MILLISECONDS.toNanos(current + DELAY_TO_START);
@@ -56,40 +57,55 @@ public class DistributedCVM extends AbstractDistributedCVM {
 		TestScenario scenario = CVMTimed.testScenario();
 
 		if (thisJVMURI.equals(NORTH_JVM_URI)) {
-			AbstractComponent.createComponent(DistributedBroker.class.getCanonicalName(), new Object[] { NORTH_JVM_URI,
-					new String[] { SOUTH_JVM_URI, COAST_JVM_URI }, 5, 10, 3, 5, 6, 1, 0 });
+			AbstractComponent.createComponent(
+					DistributedBroker.class.getCanonicalName(),
+					new Object[] { NORTH_JVM_URI, new String[] { SOUTH_JVM_URI, COAST_JVM_URI }, 5, 10, 3, 5, 6, 1, 0 });
 
-			AbstractComponent.createComponent(Administrator.class.getCanonicalName(),
+			AbstractComponent.createComponent(
+					Administrator.class.getCanonicalName(),
 					new Object[] { CVMTimed.ADMIN_URI, scenario, 0, 0 });
-			AbstractComponent.createComponent(Eolienne.class.getCanonicalName(), new Object[] { CVMTimed.EOL_NORTH_URI,
-					scenario, "E-NORTH", "NORTH", CVMTimed.WIND_NORTH, CVMTimed.ALERTS, 0, 3, 0 });
-			AbstractComponent.createComponent(MeteoStation.class.getCanonicalName(),
+			AbstractComponent.createComponent(
+					Eolienne.class.getCanonicalName(),
+					new Object[] { CVMTimed.EOL_NORTH_URI, scenario, "E-NORTH", "NORTH", CVMTimed.WIND_NORTH, CVMTimed.ALERTS, 0, 3, 0 });
+			AbstractComponent.createComponent(
+					MeteoStation.class.getCanonicalName(),
 					new Object[] { CVMTimed.MS_NORTH_URI, scenario, "S-N1", "NORTH", CVMTimed.WIND_NORTH, 1, 1 });
-			AbstractComponent.createComponent(MeteoOffice.class.getCanonicalName(),
+			AbstractComponent.createComponent(
+					MeteoOffice.class.getCanonicalName(),
 					new Object[] { CVMTimed.MO_NORTH_URI, scenario, "O-N", "NORTH", CVMTimed.ALERTS, 2, 1 });
-			AbstractComponent.createComponent(ClocksServer.class.getCanonicalName(),
+			AbstractComponent.createComponent(
+					ClocksServer.class.getCanonicalName(),
 					new Object[] { CLOCK_URI, unixEpochStartTimeInNanos, startInstant, ACCELERATION_FACTOR });
 		} else if (thisJVMURI.equals(SOUTH_JVM_URI)) {
-			AbstractComponent.createComponent(DistributedBroker.class.getCanonicalName(), new Object[] { SOUTH_JVM_URI,
-					new String[] { NORTH_JVM_URI, COAST_JVM_URI }, 5, 10, 3, 5, 6, 1, 1 });
+			AbstractComponent.createComponent(
+					DistributedBroker.class.getCanonicalName(),
+					new Object[] { SOUTH_JVM_URI, new String[] { NORTH_JVM_URI, COAST_JVM_URI }, 5, 10, 3, 5, 6, 1, 1 });
 
-			AbstractComponent.createComponent(Manager.class.getCanonicalName(),
+			AbstractComponent.createComponent(
+					Manager.class.getCanonicalName(),
 					new Object[] { CVMTimed.MANAGER_URI, scenario, 0, 1 });
-			AbstractComponent.createComponent(Eolienne.class.getCanonicalName(), new Object[] { CVMTimed.EOL_SOUTH_URI,
-					scenario, "E-SOUTH", "SOUTH", CVMTimed.WIND_SOUTH, CVMTimed.ALERTS, 1, 3, 1 });
-			AbstractComponent.createComponent(MeteoStation.class.getCanonicalName(),
+			AbstractComponent.createComponent(
+					Eolienne.class.getCanonicalName(),
+					new Object[] { CVMTimed.EOL_SOUTH_URI, scenario, "E-SOUTH", "SOUTH", CVMTimed.WIND_SOUTH, CVMTimed.ALERTS, 1, 3, 1 });
+			AbstractComponent.createComponent(
+					MeteoStation.class.getCanonicalName(),
 					new Object[] { CVMTimed.MS_SOUTH_URI, scenario, "S-S1", "SOUTH", CVMTimed.WIND_SOUTH, 1, 2 });
 		} else if (thisJVMURI.equals(COAST_JVM_URI)) {
-			AbstractComponent.createComponent(DistributedBroker.class.getCanonicalName(), new Object[] { COAST_JVM_URI,
-					new String[] { NORTH_JVM_URI, SOUTH_JVM_URI }, 5, 10, 3, 5, 6, 1, 2 });
+			AbstractComponent.createComponent(
+					DistributedBroker.class.getCanonicalName(),
+					new Object[] { COAST_JVM_URI, new String[] { NORTH_JVM_URI, SOUTH_JVM_URI }, 5, 10, 3, 5, 6, 1, 2 });
 
-			AbstractComponent.createComponent(Eolienne.class.getCanonicalName(), new Object[] { CVMTimed.EOL_COAST_URI,
-					scenario, "E-COAST", "COAST", CVMTimed.WIND_COAST, CVMTimed.ALERTS, 2, 3, 2 });
-			AbstractComponent.createComponent(Eolienne.class.getCanonicalName(), new Object[] { CVMTimed.EOL_BACKUP_URI,
-					scenario, "E-BACKUP", "NORTH", CVMTimed.WIND_NORTH, CVMTimed.ALERTS, 3, 3, 3 });
-			AbstractComponent.createComponent(MeteoStation.class.getCanonicalName(),
+			AbstractComponent.createComponent(
+					Eolienne.class.getCanonicalName(),
+					new Object[] { CVMTimed.EOL_COAST_URI, scenario, "E-COAST", "COAST", CVMTimed.WIND_COAST, CVMTimed.ALERTS, 2, 3, 2 });
+			AbstractComponent.createComponent(
+					Eolienne.class.getCanonicalName(),
+					new Object[] { CVMTimed.EOL_BACKUP_URI, scenario, "E-BACKUP", "NORTH", CVMTimed.WIND_NORTH, CVMTimed.ALERTS, 3, 3, 3 });
+			AbstractComponent.createComponent(
+					MeteoStation.class.getCanonicalName(),
 					new Object[] { CVMTimed.MS_COAST_URI, scenario, "S-C1", "COAST", CVMTimed.WIND_COAST, 1, 3 });
-			AbstractComponent.createComponent(MeteoOffice.class.getCanonicalName(),
+			AbstractComponent.createComponent(
+					MeteoOffice.class.getCanonicalName(),
 					new Object[] { CVMTimed.MO_COAST_URI, scenario, "O-C", "COAST", CVMTimed.ALERTS, 2, 2 });
 		} else {
 			throw new Exception("Unknown JVM URI: " + thisJVMURI);

@@ -120,7 +120,9 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 				}
 				this.getOwner().doPortDisconnection(this.pubOut.getPortURI());
 			}
-			this.getOwner().doPortConnection(this.pubOut.getPortURI(), targetURI,
+			this.getOwner().doPortConnection(
+					this.pubOut.getPortURI(),
+					targetURI,
 					PublishingConnector.class.getCanonicalName());
 			this.brokerPublishingInboundURI = targetURI;
 		} catch (Exception e) {
@@ -128,7 +130,8 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 		}
 	}
 
-	protected void ensureChannelExists(String channel) throws UnknownClientException, UnknownChannelException {
+	protected void ensureChannelExists(String channel)
+	throws UnknownClientException, UnknownChannelException {
 		this.ensureRegistrationPlugin();
 		try {
 			if (!this.registrationPlugin.channelExist(channel)) {
@@ -151,7 +154,8 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 	}
 
 	@Override
-	public boolean channelAuthorised(String channel) throws UnknownClientException, UnknownChannelException {
+	public boolean channelAuthorised(String channel)
+	throws UnknownClientException, UnknownChannelException {
 		this.ensureRegistered();
 		this.ensureChannelExists(channel);
 		return this.registrationPlugin.channelAuthorised(channel);
@@ -159,7 +163,7 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 
 	@Override
 	public void publish(String channel, MessageI message)
-			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
+	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
 		this.ensureRegistered();
 		this.ensureConnected();
 		this.ensureChannelExists(channel);
@@ -175,7 +179,7 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 
 	@Override
 	public void publish(String channel, ArrayList<MessageI> messages)
-			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
+	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
 		this.ensureRegistered();
 		this.ensureConnected();
 		this.ensureChannelExists(channel);
@@ -202,7 +206,10 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 					|| this.abnormalTerminationNotificationInboundPortURI.isEmpty()) {
 				this.pubOut.publish(this.receptionPortURI, channel, message);
 			} else {
-				this.pubOut.asyncPublishAndNotify(this.receptionPortURI, channel, message,
+				this.pubOut.asyncPublishAndNotify(
+						this.receptionPortURI,
+						channel,
+						message,
 						this.abnormalTerminationNotificationInboundPortURI);
 			}
 		} catch (Exception e) {
@@ -223,7 +230,10 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 					|| this.abnormalTerminationNotificationInboundPortURI.isEmpty()) {
 				this.pubOut.publish(this.receptionPortURI, channel, messages);
 			} else {
-				this.pubOut.asyncPublishAndNotify(this.receptionPortURI, channel, messages,
+				this.pubOut.asyncPublishAndNotify(
+						this.receptionPortURI,
+						channel,
+						messages,
 						this.abnormalTerminationNotificationInboundPortURI);
 			}
 		} catch (Exception e) {

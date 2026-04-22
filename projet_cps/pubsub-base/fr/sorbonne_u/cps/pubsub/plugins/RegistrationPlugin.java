@@ -75,7 +75,9 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 			regURI = Broker.registrationPortURI();
 		}
 		this.brokerRegistrationInboundURI = regURI;
-		this.getOwner().doPortConnection(this.regOut.getPortURI(), regURI,
+		this.getOwner().doPortConnection(
+				this.regOut.getPortURI(),
+				regURI,
 				RegistrationConnector.class.getCanonicalName());
 		super.initialise();
 	}
@@ -177,7 +179,8 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 		return this.regOut.channelExist(channel);
 	}
 
-	public boolean channelAuthorised(String channel) throws UnknownClientException, UnknownChannelException {
+	public boolean channelAuthorised(String channel)
+	throws UnknownClientException, UnknownChannelException {
 		this.ensureRegisteredState();
 		try {
 			return this.regOut.channelAuthorised(this.receptionPortURI, channel);
@@ -190,7 +193,8 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 		}
 	}
 
-	public boolean subscribed(String channel) throws UnknownClientException, UnknownChannelException {
+	public boolean subscribed(String channel)
+	throws UnknownClientException, UnknownChannelException {
 		this.ensureRegisteredState();
 		try {
 			return this.regOut.subscribed(this.receptionPortURI, channel);
@@ -204,7 +208,7 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	}
 
 	public void subscribe(String channel, MessageFilterI filter)
-			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
+	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
 		this.ensureRegisteredState();
 		try {
 			this.regOut.subscribe(this.receptionPortURI, channel, filter);
@@ -217,8 +221,8 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 		}
 	}
 
-	public void unsubscribe(String channel) throws UnknownClientException, UnknownChannelException,
-			UnauthorisedClientException, NotSubscribedChannelException {
+	public void unsubscribe(String channel)
+	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException, NotSubscribedChannelException {
 		this.ensureRegisteredState();
 		try {
 			this.regOut.unsubscribe(this.receptionPortURI, channel);
@@ -231,8 +235,8 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 		}
 	}
 
-	public void modifyFilter(String channel, MessageFilterI filter) throws UnknownClientException,
-			UnknownChannelException, UnauthorisedClientException, NotSubscribedChannelException {
+	public void modifyFilter(String channel, MessageFilterI filter)
+	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException, NotSubscribedChannelException {
 		this.ensureRegisteredState();
 		try {
 			this.regOut.modifyFilter(this.receptionPortURI, channel, filter);

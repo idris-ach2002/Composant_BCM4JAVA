@@ -4,13 +4,11 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import fr.sorbonne_u.components.annotations.OfferedInterfaces;
 import fr.sorbonne_u.components.annotations.RequiredInterfaces;
@@ -48,7 +46,8 @@ import fr.sorbonne_u.cps.pubsub.system.distributed.messages.RegistrationGossipMe
 public class DistributedBroker extends Broker implements GossipImplementationI {
 	protected static final Duration SEEN_RETENTION = Duration.ofMinutes(10);
 	protected static final int BUFFER_LIMIT = 10;
-	protected static final long GOSSIP_ERROR_LOG_COOLDOWN_MS = 5000L;
+	protected static final long FLUSH_PERIOD_MS = 100L;
+	protected static final long FAILURE_LOG_COOLDOWN_MS = 5000L;
 
 	protected final String[] neighbourBrokerIds;
 	protected final Map<String, GossipSenderOutboundPort> gossipOutboundPorts;
@@ -56,39 +55,28 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	protected final ConcurrentHashMap<String, Instant> seenGossipMessages;
 	protected final int gossipExecutorIndex;
 	protected final GossipReceiverInboundPort gossipInboundPort;
-	protected final ConcurrentHashMap<String, List<GossipMessageI>> outboxBuffers;
-	protected final ConcurrentHashMap<String, Long> lastFlushFailureLogTimes;
-	protected int flushExecutorIndex;
+	protected final ConcurrentHashMap<String, ConcurrentLinkedQueue<GossipMessageI>> outboxBuffers;
+	protected final int flushExecutorIndex;
+	protected final ConcurrentHashMap<String, Long> lastFlushFailureLogs;
 
-	protected DistributedBroker(
-			String brokerId,
-			String[] neighbourBrokerIds,
-			int stdChannelQuota,
-			int premiumChannelQuota,
-			int publishThreads,
-			int filterThreads,
-			int receiveThreads,
-			int wx,
-			int wy) throws Exception {
-		super(
-				brokerId,
-				DistributedBrokerPortURIs.registrationPortURI(brokerId),
+	protected DistributedBroker(String brokerId, String[] neighbourBrokerIds, int stdChannelQuota,
+			int premiumChannelQuota, int publishThreads, int filterThreads, int receiveThreads, int wx, int wy)
+			throws Exception {
+		super(brokerId, DistributedBrokerPortURIs.registrationPortURI(brokerId),
 				DistributedBrokerPortURIs.publishingPortURI(brokerId),
-				DistributedBrokerPortURIs.privilegedPortURI(brokerId),
-				stdChannelQuota,
-				premiumChannelQuota,
-				publishThreads,
-				filterThreads,
-				receiveThreads);
+				DistributedBrokerPortURIs.privilegedPortURI(brokerId), stdChannelQuota, premiumChannelQuota,
+				publishThreads, filterThreads, receiveThreads);
 
 		this.neighbourBrokerIds = neighbourBrokerIds == null ? new String[0] : neighbourBrokerIds.clone();
 		this.gossipOutboundPorts = new ConcurrentHashMap<String, GossipSenderOutboundPort>();
 		this.localClientURIs = ConcurrentHashMap.newKeySet();
 		this.seenGossipMessages = new ConcurrentHashMap<String, Instant>();
-		this.lastFlushFailureLogTimes = new ConcurrentHashMap<String, Long>();
+		this.outboxBuffers = new ConcurrentHashMap<String, ConcurrentLinkedQueue<GossipMessageI>>();
+		this.lastFlushFailureLogs = new ConcurrentHashMap<String, Long>();
 
-		this.createNewExecutorService("gossip-pool-" + brokerId, 1, false);
-		this.gossipExecutorIndex = this.getExecutorServiceIndex("gossip-pool-" + brokerId);
+		String gossipPoolUri = "gossip-pool-" + brokerId;
+		this.createNewExecutorService(gossipPoolUri, 1, false);
+		this.gossipExecutorIndex = this.getExecutorServiceIndex(gossipPoolUri);
 		this.gossipInboundPort = new GossipReceiverInboundPort(
 				DistributedBrokerPortURIs.gossipReceiverPortURI(brokerId), this, this.gossipExecutorIndex);
 		this.gossipInboundPort.publishPort();
@@ -103,32 +91,26 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 			this.gossipOutboundPorts.put(neighbour, out);
 		}
 
-		this.outboxBuffers = new ConcurrentHashMap<String, List<GossipMessageI>>();
-
-		String poolURI = "flush-pool-" + brokerId;
-		this.createNewExecutorService(poolURI, 2, false);
-		this.flushExecutorIndex = this.getExecutorServiceIndex(poolURI);
+		String flushPoolUri = "flush-pool-" + brokerId;
+		this.createNewExecutorService(flushPoolUri, 2, false);
+		this.flushExecutorIndex = this.getExecutorServiceIndex(flushPoolUri);
 
 		this.getTracer().setTitle("DistributedBroker<" + brokerId + ">");
 		this.getTracer().setRelativePosition(wx, wy);
-		this.traceMessage("[DBROKER " + brokerId + "] neighbours=" + Arrays.toString(this.neighbourBrokerIds) + "");
+		this.traceMessage("[DBROKER " + brokerId + "] neighbours=" + Arrays.toString(this.neighbourBrokerIds) + "\n");
 	}
 
 	@Override
 	public synchronized void start() throws ComponentStartException {
 		super.start();
-
-		this.scheduleTaskWithFixedDelay(o -> {
-			for (String uri : ((DistributedBroker) o).outboxBuffers.keySet()) {
-				((DistributedBroker) o).flushBuffer(uri);
-			}
-		}, 100, 100, TimeUnit.MILLISECONDS);
-
+		this.scheduleTaskWithFixedDelay(o -> ((DistributedBroker) o).flushAllBuffers(), FLUSH_PERIOD_MS,
+				FLUSH_PERIOD_MS, TimeUnit.MILLISECONDS);
 		try {
-			for (Map.Entry<String, GossipSenderOutboundPort> e : this.gossipOutboundPorts.entrySet()) {
-				GossipSenderOutboundPort out = e.getValue();
+			for (Map.Entry<String, GossipSenderOutboundPort> entry : this.gossipOutboundPorts.entrySet()) {
+				GossipSenderOutboundPort out = entry.getValue();
 				if (!out.connected()) {
-					this.doPortConnection(out.getPortURI(), DistributedBrokerPortURIs.gossipReceiverPortURI(e.getKey()),
+					this.doPortConnection(out.getPortURI(),
+							DistributedBrokerPortURIs.gossipReceiverPortURI(entry.getKey()),
 							GossipConnector.class.getCanonicalName());
 				}
 			}
@@ -139,18 +121,10 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 
 	@Override
 	public synchronized void finalise() throws Exception {
-		this.traceMessage("Finalising: flushing remaining gossip messages...");
-		for (String neighbourURI : this.outboxBuffers.keySet()) {
-			this.flushBuffer(neighbourURI);
-		}
-
+		this.traceMessage("Finalising: flushing remaining gossip messages...\n");
+		this.flushAllBuffers();
 		for (GossipSenderOutboundPort out : this.gossipOutboundPorts.values()) {
-			try {
-				if (out.connected()) {
-					this.doPortDisconnection(out.getPortURI());
-				}
-			} catch (Exception ignore) {
-			}
+			this.safeDisconnect(out);
 		}
 		super.finalise();
 	}
@@ -158,64 +132,47 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	@Override
 	public synchronized void shutdown() throws fr.sorbonne_u.components.exceptions.ComponentShutdownException {
 		this.outboxBuffers.clear();
-		try {
-			if (this.gossipInboundPort != null && this.gossipInboundPort.isPublished()) {
-				this.gossipInboundPort.unpublishPort();
-			}
-		} catch (Exception ignore) {
-		}
+		this.safeUnpublish(this.gossipInboundPort);
 		for (GossipSenderOutboundPort out : this.gossipOutboundPorts.values()) {
-			try {
-				if (out.connected()) {
-					this.doPortDisconnection(out.getPortURI());
-				}
-			} catch (Exception ignore) {
-			}
-			try {
-				if (out.isPublished()) {
-					out.unpublishPort();
-				}
-			} catch (Exception ignore) {
-			}
-			try {
-				out.destroyPort();
-			} catch (Exception ignore) {
-			}
+			this.safeDisconnect(out);
+			this.safeUnpublish(out);
+			this.safeDestroy(out);
 		}
 		super.shutdown();
 	}
 
 	@Override
 	public String register(String receptionPortURI, RegistrationClass rc) throws AlreadyRegisteredException {
-		String res = super.register(receptionPortURI, rc);
+		String result = super.register(receptionPortURI, rc);
 		this.localClientURIs.add(receptionPortURI);
 		this.propagate(new RegistrationGossipMessage(this.brokerId, RegistrationGossipMessage.Kind.REGISTER,
 				receptionPortURI, rc));
-		return res;
+		return result;
 	}
 
 	@Override
 	public String modifyServiceClass(String receptionPortURI, RegistrationClass rc)
 			throws UnknownIdentifierException, AlreadyRegisteredException {
-		String res = super.modifyServiceClass(receptionPortURI, rc);
+		String result = super.modifyServiceClass(receptionPortURI, rc);
 		this.propagate(new RegistrationGossipMessage(this.brokerId, RegistrationGossipMessage.Kind.MODIFY_SERVICE_CLASS,
 				receptionPortURI, rc));
-		return res;
+		return result;
 	}
 
 	@Override
 	public void unregister(String receptionPortURI) throws UnknownIdentifierException {
-		List<Channel> createdChannels = new ArrayList<Channel>();
-		for (Channel c : this.channels.values()) {
-			if (receptionPortURI.equals(c.creatorReceptionPortURI)) {
-				createdChannels.add(c);
+		ArrayList<Channel> createdChannels = new ArrayList<Channel>();
+		for (String channelName : this.findChannelNamesCreatedBy(receptionPortURI)) {
+			Channel channel = this.channels.get(channelName);
+			if (channel != null) {
+				createdChannels.add(channel);
 			}
 		}
 		super.unregister(receptionPortURI);
 		this.localClientURIs.remove(receptionPortURI);
-		for (Channel c : createdChannels) {
-			this.propagate(new ChannelGossipMessage(this.brokerId, Kind.DESTROY_NOW, receptionPortURI, c.name,
-					c.authorisedUsersRegularExpression));
+		for (Channel channel : createdChannels) {
+			this.propagate(new ChannelGossipMessage(this.brokerId, Kind.DESTROY_NOW, receptionPortURI,
+					channel.getName(), channel.getAuthorisedUsersRegularExpression()));
 		}
 		this.propagate(new RegistrationGossipMessage(this.brokerId, RegistrationGossipMessage.Kind.UNREGISTER,
 				receptionPortURI, null));
@@ -261,11 +218,15 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	@Override
 	public void publish(String publisherReceptionPortURI, String channel, ArrayList<MessageI> messages)
 			throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
-		if (messages == null) {
+		if (messages == null || messages.isEmpty()) {
 			return;
 		}
-		for (MessageI m : messages) {
-			this.publish(publisherReceptionPortURI, channel, m);
+		super.publish(publisherReceptionPortURI, channel, messages);
+		for (MessageI message : messages) {
+			if (message != null) {
+				this.propagate(
+						new PublicationGossipMessage(this.brokerId, publisherReceptionPortURI, channel, message));
+			}
 		}
 	}
 
@@ -281,11 +242,15 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	public void asyncPublishAndNotify(String publisherReceptionPortURI, String channel, ArrayList<MessageI> messages,
 			String abnormalNotificationInboundPortURI)
 			throws UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException {
-		if (messages == null) {
+		if (messages == null || messages.isEmpty()) {
 			return;
 		}
-		for (MessageI m : messages) {
-			this.asyncPublishAndNotify(publisherReceptionPortURI, channel, m, abnormalNotificationInboundPortURI);
+		super.asyncPublishAndNotify(publisherReceptionPortURI, channel, messages, abnormalNotificationInboundPortURI);
+		for (MessageI message : messages) {
+			if (message != null) {
+				this.propagate(
+						new PublicationGossipMessage(this.brokerId, publisherReceptionPortURI, channel, message));
+			}
 		}
 	}
 
@@ -300,74 +265,61 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 			if (neighbourToSkip != null && neighbourToSkip.equals(neighbourURI)) {
 				continue;
 			}
-
-			List<GossipMessageI> buffer = this.outboxBuffers.computeIfAbsent(neighbourURI,
-					k -> Collections.synchronizedList(new ArrayList<GossipMessageI>()));
-
+			ConcurrentLinkedQueue<GossipMessageI> buffer = this.outboxBuffers.computeIfAbsent(neighbourURI,
+					key -> new ConcurrentLinkedQueue<GossipMessageI>());
 			buffer.add(message.copyWithNewEmitterURI(this.brokerId));
-
 			if (buffer.size() >= BUFFER_LIMIT) {
 				this.runTask(this.flushExecutorIndex, o -> ((DistributedBroker) o).flushBuffer(neighbourURI));
 			}
 		}
 	}
 
+	protected void flushAllBuffers() {
+		for (String neighbourURI : this.outboxBuffers.keySet()) {
+			this.flushBuffer(neighbourURI);
+		}
+	}
+
 	protected void flushBuffer(String neighbourURI) {
-		List<GossipMessageI> buffer = this.outboxBuffers.get(neighbourURI);
+		ConcurrentLinkedQueue<GossipMessageI> buffer = this.outboxBuffers.get(neighbourURI);
 		if (buffer == null || buffer.isEmpty()) {
 			return;
 		}
 
-		GossipMessageI[] packet;
-		synchronized (buffer) {
-			if (buffer.isEmpty()) {
-				return;
-			}
-			packet = buffer.toArray(new GossipMessageI[0]);
-			buffer.clear();
+		ArrayList<GossipMessageI> batch = new ArrayList<GossipMessageI>(BUFFER_LIMIT);
+		GossipMessageI message;
+		while ((message = buffer.poll()) != null) {
+			batch.add(message);
 		}
-
-		GossipSenderOutboundPort port = this.gossipOutboundPorts.get(neighbourURI);
-		if (port == null) {
-			restoreBufferedMessages(neighbourURI, packet);
+		if (batch.isEmpty()) {
 			return;
 		}
 
+		GossipSenderOutboundPort port = this.gossipOutboundPorts.get(neighbourURI);
 		try {
-			if (!port.connected()) {
-				restoreBufferedMessages(neighbourURI, packet);
+			if (port != null && port.connected()) {
+				port.send(batch.toArray(new GossipMessageI[0]));
 				return;
 			}
-			port.send(packet);
-			this.lastFlushFailureLogTimes.remove(neighbourURI);
+			buffer.addAll(batch);
 		} catch (Exception e) {
-			restoreBufferedMessages(neighbourURI, packet);
-			this.traceFlushFailure(neighbourURI, e);
+			buffer.addAll(batch);
+			this.traceFlushFailure(neighbourURI);
 		}
 	}
 
-	protected void restoreBufferedMessages(String neighbourURI, GossipMessageI[] packet) {
-		List<GossipMessageI> buffer = this.outboxBuffers.computeIfAbsent(neighbourURI,
-				k -> Collections.synchronizedList(new ArrayList<GossipMessageI>()));
-		synchronized (buffer) {
-			for (int i = 0; i < packet.length; i++) {
-				buffer.add(packet[i]);
-			}
-		}
-	}
-
-	protected void traceFlushFailure(String neighbourURI, Exception e) {
+	protected void traceFlushFailure(String neighbourURI) {
 		long now = System.currentTimeMillis();
-		Long previous = this.lastFlushFailureLogTimes.put(neighbourURI, now);
-		if (previous == null || now - previous.longValue() >= GOSSIP_ERROR_LOG_COOLDOWN_MS) {
-			this.traceMessage("Batch send failed to " + neighbourURI + ": "
-					+ e.getClass().getSimpleName() + "");
+		Long previous = this.lastFlushFailureLogs.putIfAbsent(neighbourURI, now);
+		if (previous == null || now - previous.longValue() >= FAILURE_LOG_COOLDOWN_MS) {
+			this.lastFlushFailureLogs.put(neighbourURI, now);
+			this.traceMessage("Batch send failed to " + neighbourURI + "\n");
 		}
 	}
 
 	protected void cleanupSeenMessages() {
 		Instant limit = Instant.now().minus(SEEN_RETENTION);
-		this.seenGossipMessages.entrySet().removeIf(e -> e.getValue().isBefore(limit));
+		this.seenGossipMessages.entrySet().removeIf(entry -> entry.getValue().isBefore(limit));
 	}
 
 	@Override
@@ -380,18 +332,18 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 		if (fromSender == null || fromSender.length == 0) {
 			return;
 		}
-		List<GossipMessageI> toForward = new ArrayList<GossipMessageI>();
+		ArrayList<GossipMessageI> toForward = new ArrayList<GossipMessageI>();
 		for (GossipMessageI gm : fromSender) {
 			if (!(gm instanceof AbstractDistributedGossipMessage)) {
 				continue;
 			}
-			AbstractDistributedGossipMessage m = (AbstractDistributedGossipMessage) gm;
-			Instant previous = this.seenGossipMessages.putIfAbsent(m.gossipMessageURI(), m.timestamp());
+			AbstractDistributedGossipMessage message = (AbstractDistributedGossipMessage) gm;
+			Instant previous = this.seenGossipMessages.putIfAbsent(message.gossipMessageURI(), message.timestamp());
 			if (previous != null) {
 				continue;
 			}
-			m.accept(this);
-			toForward.add(m);
+			message.accept(this);
+			toForward.add(message);
 		}
 		this.cleanupSeenMessages();
 		for (GossipMessageI gm : toForward) {
@@ -409,49 +361,27 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 		switch (gm.kind) {
 		case REGISTER:
 		case MODIFY_SERVICE_CLASS:
-			ClientInfo ci = this.registeredClients.get(gm.clientReceptionURI);
-			if (ci == null) {
-				this.registeredClients.put(gm.clientReceptionURI,
-						new ClientInfo(gm.clientReceptionURI, gm.registrationClass, null));
-				this.createdChannelCounts.putIfAbsent(gm.clientReceptionURI, new AtomicInteger(0));
-			} else {
-				ci.rc = gm.registrationClass;
-			}
+			this.registerOrUpdateRemoteClient(gm.clientReceptionURI, gm.registrationClass);
 			break;
 		case UNREGISTER:
-			this.registeredClients.remove(gm.clientReceptionURI);
-			this.createdChannelCounts.remove(gm.clientReceptionURI);
-			for (Channel c : this.channels.values()) {
-				c.subscriptions.remove(gm.clientReceptionURI);
-			}
+			this.unregisterRemoteClient(gm.clientReceptionURI);
 			break;
 		default:
-			throw new RuntimeException("service[applyRegistrationGossip] kind du message n'est pas reconnu " + gm.kind);
+			throw new IllegalStateException(
+					"service[applyRegistrationGossip] kind du message n'est pas reconnu " + gm.kind);
 		}
 	}
 
 	public void dispatchGossipMessage(ChannelGossipMessage gm) {
 		switch (gm.kind) {
 		case CREATE:
-			Channel fresh = new Channel(gm.channel, gm.creatorReceptionURI, gm.authorisedUsers);
-			Channel previous = this.channels.putIfAbsent(gm.channel, fresh);
-			if (previous == null) {
-				this.createdChannelCounts.computeIfAbsent(gm.creatorReceptionURI, k -> new AtomicInteger(0))
-						.incrementAndGet();
-			}
+			this.createRemoteChannelIfAbsent(gm.creatorReceptionURI, gm.channel, gm.authorisedUsers);
 			break;
 		case MODIFY_AUTHORISED_USERS:
-			this.channels.compute(gm.channel, (key, c) -> {
-				c.setAuthorisedUsers(gm.authorisedUsers);
-				return c;
-			});
+			this.updateRemoteAuthorisedUsersIfPresent(gm.channel, gm.authorisedUsers);
 			break;
 		case DESTROY:
-			this.channels.compute(gm.channel, (key, c) -> {
-				c.acceptingPublications = false;
-				c.destroyWhenEmpty = true;
-				return c;
-			});
+			this.markRemoteChannelDestroyWhenDrained(gm.channel);
 			this.cleanupIfDrained(gm.channel);
 			break;
 		case DESTROY_NOW:
@@ -459,19 +389,47 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 			this.purgeQueuesForChannel(gm.channel);
 			break;
 		default:
-			throw new RuntimeException("service[applyChannelGossip] kind du message n'est pas reconnu " + gm.kind);
+			throw new IllegalStateException("service[applyChannelGossip] kind du message n'est pas reconnu " + gm.kind);
 		}
 	}
 
 	public void dispatchGossipMessage(PublicationGossipMessage gm) {
-		this.channels.compute(gm.channel, (key, c) -> {
-			if (!c.acceptingPublications) {
-				return c;
+		this.enqueueRemotePublicationIfChannelOpen(gm.publisherReceptionPortURI, gm.channel, gm.message);
+	}
+
+	protected void safeDisconnect(GossipSenderOutboundPort out) {
+		try {
+			if (out != null && out.connected()) {
+				this.doPortDisconnection(out.getPortURI());
 			}
-			c.pendingMessages.incrementAndGet();
-			this.receptionQueue.offer(new PublishEnvelope(gm.publisherReceptionPortURI, gm.channel, gm.message, null));
-			this.traceMessage("[DBROKER " + this.brokerId + "] gossiped publication channel=" + gm.channel + " from=" + gm.publisherReceptionPortURI + "");
-			return c;
-		});
+		} catch (Exception ignored) {
+		}
+	}
+
+	protected void safeUnpublish(GossipReceiverInboundPort in) {
+		try {
+			if (in != null && in.isPublished()) {
+				in.unpublishPort();
+			}
+		} catch (Exception ignored) {
+		}
+	}
+
+	protected void safeUnpublish(GossipSenderOutboundPort out) {
+		try {
+			if (out != null && out.isPublished()) {
+				out.unpublishPort();
+			}
+		} catch (Exception ignored) {
+		}
+	}
+
+	protected void safeDestroy(GossipSenderOutboundPort out) {
+		try {
+			if (out != null) {
+				out.destroyPort();
+			}
+		} catch (Exception ignored) {
+		}
 	}
 }

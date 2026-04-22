@@ -37,41 +37,31 @@ import fr.sorbonne_u.components.exceptions.BCMException;
 
 // -----------------------------------------------------------------------------
 /**
- * The class <code>UnknownPropertyException</code> implements the exception
- * thrown when a user tries to get a property that has not been put on a
- * message.
+ * The class <code>UnknownPropertyException</code> implements the
+ * exception thrown when a user tries to get a property that has not been put
+ * on a message.
  *
- * <p>
- * <strong>Description</strong>
- * </p>
+ * <p><strong>Description</strong></p>
  * 
- * <p>
- * <strong>Implementation Invariants</strong>
- * </p>
+ * <p><strong>Implementation Invariants</strong></p>
  * 
  * <pre>
- * invariant	{@code
- * true
- * }	// no more invariant
+ * invariant	{@code true}	// no more invariant
  * </pre>
  * 
- * <p>
- * <strong>Invariants</strong>
- * </p>
+ * <p><strong>Invariants</strong></p>
  * 
  * <pre>
- * invariant	{@code
- * true
- * }	// no more invariant
+ * invariant	{@code true}	// no more invariant
  * </pre>
  * 
- * <p>
- * Created on : 2026-01-20
- * </p>
+ * <p>Created on : 2026-01-20</p>
  * 
- * @author <a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
+ * @author	<a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
  */
-public class UnknownPropertyException extends BCMException {
+public class			UnknownPropertyException
+extends		BCMException
+{
 	// -------------------------------------------------------------------------
 	// Constants and variables
 	// -------------------------------------------------------------------------
@@ -82,23 +72,35 @@ public class UnknownPropertyException extends BCMException {
 	// Constructors
 	// -------------------------------------------------------------------------
 
-	public UnknownPropertyException() {
+	public				UnknownPropertyException()
+	{
 	}
 
-	public UnknownPropertyException(String message) {
+	public				UnknownPropertyException(String message)
+	{
 		super(message);
 	}
 
-	public UnknownPropertyException(Throwable cause) {
+	public				UnknownPropertyException(Throwable cause)
+	{
 		super(cause);
 	}
 
-	public UnknownPropertyException(String message, Throwable cause) {
+	public				UnknownPropertyException(
+		String message,
+		Throwable cause
+		)
+	{
 		super(message, cause);
 	}
 
-	public UnknownPropertyException(String message, Throwable cause, boolean enableSuppression,
-			boolean writableStackTrace) {
+	public				UnknownPropertyException(
+		String message,
+		Throwable cause,
+		boolean enableSuppression,
+		boolean writableStackTrace
+		)
+	{
 		super(message, cause, enableSuppression, writableStackTrace);
 	}
 }

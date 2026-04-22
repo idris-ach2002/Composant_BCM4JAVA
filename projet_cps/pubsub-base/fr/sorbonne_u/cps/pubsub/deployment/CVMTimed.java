@@ -21,25 +21,29 @@ import fr.sorbonne_u.utils.aclocks.ClocksServer;
 /**
  * Scénario temporisé renforcé pour l'audit 2.
  *
- * Il met à l'épreuve : - la création/destruction des canaux par clients
- * privilégiés ; - le quota STANDARD ; - plusieurs publications simultanées ; -
- * la réception avancée (Future, wait avec timeout, FIFO entre attentes) ; - la
- * modification dynamique de filtres ; - unsubscribe/resubscribe ; - les alertes
- * ORANGE/RED ; - la notification asynchrone d'exception après destruction d'un
- * canal.
+ * Il met à l'épreuve :
+ * - la création/destruction des canaux par clients privilégiés ;
+ * - le quota STANDARD ;
+ * - plusieurs publications simultanées ;
+ * - la réception avancée (Future, wait avec timeout, FIFO entre attentes) ;
+ * - la modification dynamique de filtres ;
+ * - unsubscribe/resubscribe ;
+ * - les alertes ORANGE/RED ;
+ * - la notification asynchrone d'exception après destruction d'un canal.
  */
 public class CVMTimed extends AbstractCVM {
 
 	public static final String CLOCK_URI = "meteo-test-clock";
 	public static final String START_INSTANT = "2026-02-24T09:00:00.00Z";
-	public static final String END_INSTANT = "2026-02-24T09:03:20.00Z";
+	public static final String END_INSTANT   = "2026-02-24T09:03:20.00Z";
 
 	public static final long DELAY_TO_START = 4000L;
 	public static final long END_SLEEP_DURATION = 8000L;
 	public static final double ACCELERATION_FACTOR = 10.0;
 
-	public static final long EXECUTION_DURATION = (long) (DELAY_TO_START + 1000L
-			+ ((Instant.parse(END_INSTANT).toEpochMilli() - Instant.parse(START_INSTANT).toEpochMilli())
+	public static final long EXECUTION_DURATION =
+			(long) (DELAY_TO_START + 1000L +
+			((Instant.parse(END_INSTANT).toEpochMilli() - Instant.parse(START_INSTANT).toEpochMilli())
 					/ ACCELERATION_FACTOR));
 
 	public static final String ADMIN_URI = "admin-premium";
@@ -74,17 +78,20 @@ public class CVMTimed extends AbstractCVM {
 
 		TestScenario scenario = testScenario();
 
-		String uriBroker = AbstractComponent.createComponent(Broker.class.getCanonicalName(),
+		String uriBroker = AbstractComponent.createComponent(
+				Broker.class.getCanonicalName(),
 				new Object[] { 5, 10, 3, 5, 6 });
 		assert this.isDeployedComponent(uriBroker);
 		System.out.println("Broker passed");
 
-		String uri = AbstractComponent.createComponent(Administrator.class.getCanonicalName(),
+		String uri = AbstractComponent.createComponent(
+				Administrator.class.getCanonicalName(),
 				new Object[] { ADMIN_URI, scenario, 0, 0 });
 		assert ADMIN_URI.equals(uri);
 		System.out.println("Administrator passed");
 
-		uri = AbstractComponent.createComponent(Manager.class.getCanonicalName(),
+		uri = AbstractComponent.createComponent(
+				Manager.class.getCanonicalName(),
 				new Object[] { MANAGER_URI, scenario, 0, 1 });
 		assert MANAGER_URI.equals(uri);
 		System.out.println("StandardManager passed");
@@ -110,7 +117,8 @@ public class CVMTimed extends AbstractCVM {
 		AbstractComponent.createComponent(MeteoOffice.class.getCanonicalName(),
 				new Object[] { MO_COAST_URI, scenario, "O-C", "COAST", ALERTS, 2, 2 });
 
-		AbstractComponent.createComponent(ClocksServer.class.getCanonicalName(),
+		AbstractComponent.createComponent(
+				ClocksServer.class.getCanonicalName(),
 				new Object[] { CLOCK_URI, unixEpochStartTimeInNanos, startInstant, ACCELERATION_FACTOR });
 
 		super.deploy();
@@ -168,141 +176,185 @@ public class CVMTimed extends AbstractCVM {
 		Instant tDestroyCoast = start.plusSeconds(86);
 		Instant tAsyncNotifyAfterDestroy = start.plusSeconds(88);
 
-		return new TestScenario(CLOCK_URI, start, end, new TestStepI[] {
+		return new TestScenario(
+				CLOCK_URI,
+				start,
+				end,
+				new TestStepI[] {
 
-				new TestStep(CLOCK_URI, ADMIN_URI, tAdminReg, owner -> ((Administrator) owner).doRegisterPremium()),
-				new TestStep(CLOCK_URI, ADMIN_URI, tAdminPlug,
-						owner -> ((Administrator) owner).doInstallPrivilegedPlugin()),
-				new TestStep(CLOCK_URI, ADMIN_URI, tAdminCreate, owner -> {
-					Administrator a = (Administrator) owner;
-					a.doCreateChannel(WIND_NORTH);
-					a.doCreateChannel(WIND_SOUTH);
-					a.doCreateChannel(WIND_COAST);
-					a.doCreateChannel(ALERTS);
-				}),
+					new TestStep(CLOCK_URI, ADMIN_URI, tAdminReg,
+							owner -> ((Administrator) owner).doRegisterPremium()),
+					new TestStep(CLOCK_URI, ADMIN_URI, tAdminPlug,
+							owner -> ((Administrator) owner).doInstallPrivilegedPlugin()),
+					new TestStep(CLOCK_URI, ADMIN_URI, tAdminCreate,
+							owner -> {
+								Administrator a = (Administrator) owner;
+								a.doCreateChannel(WIND_NORTH);
+								a.doCreateChannel(WIND_SOUTH);
+								a.doCreateChannel(WIND_COAST);
+								a.doCreateChannel(ALERTS);
+							}),
 
-				new TestStep(CLOCK_URI, MANAGER_URI, tManagerReg, owner -> ((Manager) owner).doRegisterStandard()),
-				new TestStep(CLOCK_URI, MANAGER_URI, tManagerPlug,
-						owner -> ((Manager) owner).doInstallPrivilegedPlugin()),
-				new TestStep(CLOCK_URI, MANAGER_URI, tManagerQuota,
-						owner -> ((Manager) owner).doCreateUntilQuota("std-extra-", 7)),
-				new TestStep(CLOCK_URI, MANAGER_URI, tManagerDestroy,
-						owner -> ((Manager) owner).doDestroyChannel("std-extra-1")),
+					new TestStep(CLOCK_URI, MANAGER_URI, tManagerReg,
+							owner -> ((Manager) owner).doRegisterStandard()),
+					new TestStep(CLOCK_URI, MANAGER_URI, tManagerPlug,
+							owner -> ((Manager) owner).doInstallPrivilegedPlugin()),
+					new TestStep(CLOCK_URI, MANAGER_URI, tManagerQuota,
+							owner -> ((Manager) owner).doCreateUntilQuota("std-extra-", 7)),
+					new TestStep(CLOCK_URI, MANAGER_URI, tManagerDestroy,
+							owner -> ((Manager) owner).doDestroyChannel("std-extra-1")),
 
-				// register
-				new TestStep(CLOCK_URI, EOL_NORTH_URI, tEolReg, owner -> ((Eolienne) owner).doRegisterFree()),
-				new TestStep(CLOCK_URI, EOL_SOUTH_URI, tEolReg, owner -> ((Eolienne) owner).doRegisterFree()),
-				new TestStep(CLOCK_URI, EOL_COAST_URI, tEolReg, owner -> ((Eolienne) owner).doRegisterFree()),
-				new TestStep(CLOCK_URI, EOL_BACKUP_URI, tEolReg, owner -> ((Eolienne) owner).doRegisterFree()),
+					// register
+					new TestStep(CLOCK_URI, EOL_NORTH_URI, tEolReg,
+							owner -> ((Eolienne) owner).doRegisterFree()),
+					new TestStep(CLOCK_URI, EOL_SOUTH_URI, tEolReg,
+							owner -> ((Eolienne) owner).doRegisterFree()),
+					new TestStep(CLOCK_URI, EOL_COAST_URI, tEolReg,
+							owner -> ((Eolienne) owner).doRegisterFree()),
+					new TestStep(CLOCK_URI, EOL_BACKUP_URI, tEolReg,
+							owner -> ((Eolienne) owner).doRegisterFree()),
+					
+					// Subscribe
+					new TestStep(CLOCK_URI, EOL_NORTH_URI, tEolSub,
+							owner -> ((Eolienne) owner).doSubscribe()),
+					new TestStep(CLOCK_URI, EOL_SOUTH_URI, tEolSub,
+							owner -> ((Eolienne) owner).doSubscribe()),
+					new TestStep(CLOCK_URI, EOL_COAST_URI, tEolSub,
+							owner -> ((Eolienne) owner).doSubscribe()),
+					new TestStep(CLOCK_URI, EOL_BACKUP_URI, tEolSub,
+							owner -> ((Eolienne) owner).doSubscribe()),
+					
+					// Eolienne backup attend de compléter deux réservation (pas bloquant)
+					new TestStep(CLOCK_URI, EOL_BACKUP_URI, tBackupArmFuture1,
+							owner -> ((Eolienne) owner).doArmWindFuture()),
+					new TestStep(CLOCK_URI, EOL_BACKUP_URI, tBackupArmFuture2,
+							owner -> ((Eolienne) owner).doArmWindFuture()),
+					
+					// Eolienne coast attend de compléter sa réservation sous un certain timeout (pas bloquant)
+					new TestStep(CLOCK_URI, EOL_COAST_URI, tCoastTimedWait,
+							owner -> ((Eolienne) owner).doWaitForAlertTimeout(3000)),
+					
+					// Meteo stations register + installe publisgingPlugin
+					new TestStep(CLOCK_URI, MS_NORTH_URI, tStationsReg,
+							owner -> ((MeteoStation) owner).doRegisterFree()),
+					new TestStep(CLOCK_URI, MS_SOUTH_URI, tStationsReg,
+							owner -> ((MeteoStation) owner).doRegisterFree()),
+					new TestStep(CLOCK_URI, MS_COAST_URI, tStationsReg,
+							owner -> ((MeteoStation) owner).doRegisterFree()),
+					new TestStep(CLOCK_URI, MS_NORTH_URI, tStationsPlug,
+							owner -> ((MeteoStation) owner).doInstallPublishingPlugin()),
+					new TestStep(CLOCK_URI, MS_SOUTH_URI, tStationsPlug,
+							owner -> ((MeteoStation) owner).doInstallPublishingPlugin()),
+					new TestStep(CLOCK_URI, MS_COAST_URI, tStationsPlug,
+							owner -> ((MeteoStation) owner).doInstallPublishingPlugin()),
+					
+					// Meteo office register + installe publisgingPlugin
+					new TestStep(CLOCK_URI, MO_NORTH_URI, tOfficesReg,
+							owner -> ((MeteoOffice) owner).doRegisterFree()),
+					new TestStep(CLOCK_URI, MO_COAST_URI, tOfficesReg,
+							owner -> ((MeteoOffice) owner).doRegisterFree()),
+					new TestStep(CLOCK_URI, MO_NORTH_URI, tOfficesPlug,
+							owner -> ((MeteoOffice) owner).doInstallPublishingPlugin()),
+					new TestStep(CLOCK_URI, MO_COAST_URI, tOfficesPlug,
+							owner -> ((MeteoOffice) owner).doInstallPublishingPlugin()),
+					
+					
+					//===================== First wave =================
 
-				// Subscribe
-				new TestStep(CLOCK_URI, EOL_NORTH_URI, tEolSub, owner -> ((Eolienne) owner).doSubscribe()),
-				new TestStep(CLOCK_URI, EOL_SOUTH_URI, tEolSub, owner -> ((Eolienne) owner).doSubscribe()),
-				new TestStep(CLOCK_URI, EOL_COAST_URI, tEolSub, owner -> ((Eolienne) owner).doSubscribe()),
-				new TestStep(CLOCK_URI, EOL_BACKUP_URI, tEolSub, owner -> ((Eolienne) owner).doSubscribe()),
+					// Les 3 Meteo stations envoient des infos sur le vent 
+					new TestStep(CLOCK_URI, MS_NORTH_URI, tWave1,
+							owner -> ((MeteoStation) owner).doPublishBurst(new double[][] {
+								{ 10.0, 20.0, 14.0 },
+								{ 18.0, 15.0, 22.0 },
+								{ 24.0, 5.0, 38.0 }
+							})),
+					new TestStep(CLOCK_URI, MS_SOUTH_URI, tWave1,
+							owner -> ((MeteoStation) owner).doPublishBurst(new double[][] {
+								{ 9.0, 120.0, 11.0 },
+								{ 7.0, 250.0, 9.0 },
+								{ 10.0, 150.0, 13.0 }
+							})),
+					new TestStep(CLOCK_URI, MS_COAST_URI, tWave1,
+							owner -> ((MeteoStation) owner).doPublishBurst(new double[][] {
+								{ 22.0, 260.0, 40.0 },
+								{ 12.0, 280.0, 18.0 },
+								{ 25.0, 270.0, 45.0 }
+							})),
+					
+					// Eolienne backup vérifie que aux moins une de ses résevations soient complétées
+					new TestStep(CLOCK_URI, EOL_BACKUP_URI, tCheckFuture,
+							owner -> ((Eolienne) owner).doCheckWindFuture()),
+					
+					// Eolienne North modifie son filtre on passe vers des condition extrême du vent speed >= 20 force >= 35
+					new TestStep(CLOCK_URI, EOL_NORTH_URI, tSwitchFilter,
+							owner -> ((Eolienne) owner).doSwitchToExtremeWindFilter()),
+					
+					
+					//===================== Second wave =================
+					
+					// La meteo satations de north renvoie des infos sur le vent  
+					new TestStep(CLOCK_URI, MS_NORTH_URI, tWave2,
+							owner -> ((MeteoStation) owner).doPublishBurst(new double[][] {
+								{ 16.0, 40.0, 19.0 },
+								{ 20.0, 10.0, 28.0 },
+								{ 23.0, 2.0, 37.0 }
+							})),
 
-				// Eolienne backup attend de compléter deux réservation (pas bloquant)
-				new TestStep(CLOCK_URI, EOL_BACKUP_URI, tBackupArmFuture1,
-						owner -> ((Eolienne) owner).doArmWindFuture()),
-				new TestStep(CLOCK_URI, EOL_BACKUP_URI, tBackupArmFuture2,
-						owner -> ((Eolienne) owner).doArmWindFuture()),
+					// Eolienne South désabonne 
+					new TestStep(CLOCK_URI, EOL_SOUTH_URI, tSouthUnsub,
+							owner -> ((Eolienne) owner).doUnsubscribeWind()),
+					
 
-				// Eolienne coast attend de compléter sa réservation sous un certain timeout
-				// (pas bloquant)
-				new TestStep(CLOCK_URI, EOL_COAST_URI, tCoastTimedWait,
-						owner -> ((Eolienne) owner).doWaitForAlertTimeout(3000)),
-
-				// Meteo stations register + installe publisgingPlugin
-				new TestStep(CLOCK_URI, MS_NORTH_URI, tStationsReg, owner -> ((MeteoStation) owner).doRegisterFree()),
-				new TestStep(CLOCK_URI, MS_SOUTH_URI, tStationsReg, owner -> ((MeteoStation) owner).doRegisterFree()),
-				new TestStep(CLOCK_URI, MS_COAST_URI, tStationsReg, owner -> ((MeteoStation) owner).doRegisterFree()),
-				new TestStep(CLOCK_URI, MS_NORTH_URI, tStationsPlug,
-						owner -> ((MeteoStation) owner).doInstallPublishingPlugin()),
-				new TestStep(CLOCK_URI, MS_SOUTH_URI, tStationsPlug,
-						owner -> ((MeteoStation) owner).doInstallPublishingPlugin()),
-				new TestStep(CLOCK_URI, MS_COAST_URI, tStationsPlug,
-						owner -> ((MeteoStation) owner).doInstallPublishingPlugin()),
-
-				// Meteo office register + installe publisgingPlugin
-				new TestStep(CLOCK_URI, MO_NORTH_URI, tOfficesReg, owner -> ((MeteoOffice) owner).doRegisterFree()),
-				new TestStep(CLOCK_URI, MO_COAST_URI, tOfficesReg, owner -> ((MeteoOffice) owner).doRegisterFree()),
-				new TestStep(CLOCK_URI, MO_NORTH_URI, tOfficesPlug,
-						owner -> ((MeteoOffice) owner).doInstallPublishingPlugin()),
-				new TestStep(CLOCK_URI, MO_COAST_URI, tOfficesPlug,
-						owner -> ((MeteoOffice) owner).doInstallPublishingPlugin()),
-
-				// ===================== First wave =================
-
-				// Les 3 Meteo stations envoient des infos sur le vent
-				new TestStep(CLOCK_URI, MS_NORTH_URI, tWave1,
-						owner -> ((MeteoStation) owner).doPublishBurst(
-								new double[][] { { 10.0, 20.0, 14.0 }, { 18.0, 15.0, 22.0 }, { 24.0, 5.0, 38.0 } })),
-				new TestStep(CLOCK_URI, MS_SOUTH_URI, tWave1,
-						owner -> ((MeteoStation) owner).doPublishBurst(
-								new double[][] { { 9.0, 120.0, 11.0 }, { 7.0, 250.0, 9.0 }, { 10.0, 150.0, 13.0 } })),
-				new TestStep(CLOCK_URI, MS_COAST_URI, tWave1, owner -> ((MeteoStation) owner).doPublishBurst(
-						new double[][] { { 22.0, 260.0, 40.0 }, { 12.0, 280.0, 18.0 }, { 25.0, 270.0, 45.0 } })),
-
-				// Eolienne backup vérifie que aux moins une de ses résevations soient
-				// complétées
-				new TestStep(CLOCK_URI, EOL_BACKUP_URI, tCheckFuture, owner -> ((Eolienne) owner).doCheckWindFuture()),
-
-				// Eolienne North modifie son filtre on passe vers des condition extrême du vent
-				// speed >= 20 force >= 35
-				new TestStep(CLOCK_URI, EOL_NORTH_URI, tSwitchFilter,
-						owner -> ((Eolienne) owner).doSwitchToExtremeWindFilter()),
-
-				// ===================== Second wave =================
-
-				// La meteo satations de north renvoie des infos sur le vent
-				new TestStep(CLOCK_URI, MS_NORTH_URI, tWave2,
-						owner -> ((MeteoStation) owner).doPublishBurst(
-								new double[][] { { 16.0, 40.0, 19.0 }, { 20.0, 10.0, 28.0 }, { 23.0, 2.0, 37.0 } })),
-
-				// Eolienne South désabonne
-				new TestStep(CLOCK_URI, EOL_SOUTH_URI, tSouthUnsub, owner -> ((Eolienne) owner).doUnsubscribeWind()),
-
-				// ===================== third wave =================
-
-				// La meteo satations de south renvoie des infos sur le vent mais
-				// éolienne south ne les recoit pas entre le désabonnement et le réabonnement
-				new TestStep(CLOCK_URI, MS_SOUTH_URI, tWave3,
-						owner -> ((MeteoStation) owner)
-								.doPublishBurst(new double[][] { { 12.0, 140.0, 16.0 }, { 15.0, 170.0, 20.0 } })),
-
-				// Eolienne South réabonne
-				new TestStep(CLOCK_URI, EOL_SOUTH_URI, tSouthResub, owner -> ((Eolienne) owner).doResubscribeWind()),
-
-				// ===================== Fourth wave =================
-				// La meteo satations de south renvoie des infos sur le vent
-				new TestStep(CLOCK_URI, MS_SOUTH_URI, tWave4,
-						owner -> ((MeteoStation) owner)
-								.doPublishBurst(new double[][] { { 13.0, 150.0, 18.0 }, { 11.0, 100.0, 14.0 } })),
-
-				// Meteo office north et coast envoient des alertes oranges
-				new TestStep(CLOCK_URI, MO_COAST_URI, tOrangeAlerts,
-						owner -> ((MeteoOffice) owner).doPublishAlert(MeteoAlertI.AlertType.FLOODING,
-								MeteoAlertI.Level.ORANGE, 45)),
-				new TestStep(CLOCK_URI, MO_NORTH_URI, tOrangeAlerts,
-						owner -> ((MeteoOffice) owner).doPublishAlert(MeteoAlertI.AlertType.STORM,
-								MeteoAlertI.Level.ORANGE, 30)),
-
-				// Meteo office north envoie des alerte rouge
-				new TestStep(CLOCK_URI, MO_NORTH_URI, tRedAlert,
-						owner -> ((MeteoOffice) owner).doPublishAlert(MeteoAlertI.AlertType.STORM,
-								MeteoAlertI.Level.RED, 60)),
-
-				// Meteo station north envoie des infos sur le vent après l'alerte rouge
-				new TestStep(CLOCK_URI, MS_NORTH_URI, tAfterRedWave,
-						owner -> ((MeteoStation) owner)
-								.doPublishBurst(new double[][] { { 22.0, 10.0, 32.0 }, { 26.0, 8.0, 40.0 } })),
-				// admin tente de détruire le channel wind-coast en mode instantané
-				new TestStep(CLOCK_URI, ADMIN_URI, tDestroyCoast,
-						owner -> ((Administrator) owner).doDestroyChannelNow(WIND_COAST)),
-
-				// Meteo station coast essaie d'envoyer des infos sur le vent sur le canal
-				// supprimé en instantané
-				new TestStep(CLOCK_URI, MS_COAST_URI, tAsyncNotifyAfterDestroy, owner -> ((MeteoStation) owner)
-						.doAsyncPublishBurstAndNotify(new double[][] { { 29.0, 255.0, 52.0 } })) });
+					//===================== third wave =================
+					
+					// La meteo satations de south renvoie des infos sur le vent  mais 
+					// éolienne south ne les recoit pas entre le désabonnement et le réabonnement 
+					new TestStep(CLOCK_URI, MS_SOUTH_URI, tWave3,
+							owner -> ((MeteoStation) owner).doPublishBurst(new double[][] {
+								{ 12.0, 140.0, 16.0 },
+								{ 15.0, 170.0, 20.0 }
+							})),
+					
+					// Eolienne South réabonne 
+					new TestStep(CLOCK_URI, EOL_SOUTH_URI, tSouthResub,
+							owner -> ((Eolienne) owner).doResubscribeWind()),
+					
+					//===================== Fourth wave =================
+					// La meteo satations de south renvoie des infos sur le vent
+					new TestStep(CLOCK_URI, MS_SOUTH_URI, tWave4,
+							owner -> ((MeteoStation) owner).doPublishBurst(new double[][] {
+								{ 13.0, 150.0, 18.0 },
+								{ 11.0, 100.0, 14.0 }
+							})),
+					
+					// Meteo office north et coast envoient des alertes oranges
+					new TestStep(CLOCK_URI, MO_COAST_URI, tOrangeAlerts,
+							owner -> ((MeteoOffice) owner).doPublishAlert(MeteoAlertI.AlertType.FLOODING,
+									MeteoAlertI.Level.ORANGE, 45)),
+					new TestStep(CLOCK_URI, MO_NORTH_URI, tOrangeAlerts,
+							owner -> ((MeteoOffice) owner).doPublishAlert(MeteoAlertI.AlertType.STORM,
+									MeteoAlertI.Level.ORANGE, 30)),
+					
+					// Meteo office north envoie des alerte rouge
+					new TestStep(CLOCK_URI, MO_NORTH_URI, tRedAlert,
+							owner -> ((MeteoOffice) owner).doPublishAlert(MeteoAlertI.AlertType.STORM,
+									MeteoAlertI.Level.RED, 60)),
+					
+					// Meteo station north envoie des infos sur le vent après l'alerte rouge
+					new TestStep(CLOCK_URI, MS_NORTH_URI, tAfterRedWave,
+							owner -> ((MeteoStation) owner).doPublishBurst(new double[][] {
+								{ 22.0, 10.0, 32.0 },
+								{ 26.0, 8.0, 40.0 }
+							})),
+					// admin tente de détruire le channel wind-coast en mode instantané
+					new TestStep(CLOCK_URI, ADMIN_URI, tDestroyCoast,
+							owner -> ((Administrator) owner).doDestroyChannelNow(WIND_COAST)),
+					
+					// Meteo station coast essaie d'envoyer des infos sur le vent sur le canal supprimé en instantané
+					new TestStep(CLOCK_URI, MS_COAST_URI, tAsyncNotifyAfterDestroy,
+							owner -> ((MeteoStation) owner).doAsyncPublishBurstAndNotify(new double[][] {
+								{ 29.0, 255.0, 52.0 }
+							}))
+				});
 	}
 }

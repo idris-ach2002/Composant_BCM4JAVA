@@ -15,8 +15,7 @@ public class MessageFilter implements MessageFilterI {
 	protected PropertiesFilterI[] propertiesFilters;
 	protected TimeFilterI timeFilter;
 
-	public MessageFilter(PropertyFilterI[] propertyFilters, PropertiesFilterI[] propertiesFilters,
-			TimeFilterI timeFilter) {
+	public MessageFilter(PropertyFilterI [] propertyFilters, PropertiesFilterI[] propertiesFilters, TimeFilterI timeFilter) {
 		this.propertyFilters = propertyFilters;
 		this.propertiesFilters = propertiesFilters;
 		this.timeFilter = timeFilter;

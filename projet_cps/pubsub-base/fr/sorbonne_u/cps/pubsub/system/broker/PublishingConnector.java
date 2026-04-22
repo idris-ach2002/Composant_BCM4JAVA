@@ -18,16 +18,28 @@ public class PublishingConnector extends AbstractConnector implements Publishing
 	}
 
 	@Override
-	public void asyncPublishAndNotify(String receptionPortURI, String channel, MessageI message,
+	public void asyncPublishAndNotify(
+			String receptionPortURI,
+			String channel,
+			MessageI message,
 			String notificationInbounhdPortURI) throws Exception {
-		((PublishingCI) this.offering).asyncPublishAndNotify(receptionPortURI, channel, message,
+		((PublishingCI) this.offering).asyncPublishAndNotify(
+				receptionPortURI,
+				channel,
+				message,
 				notificationInbounhdPortURI);
 	}
 
 	@Override
-	public void asyncPublishAndNotify(String receptionPortURI, String channel, ArrayList<MessageI> messages,
+	public void asyncPublishAndNotify(
+			String receptionPortURI,
+			String channel,
+			ArrayList<MessageI> messages,
 			String notificationInbounhdPortURI) throws Exception {
-		((PublishingCI) this.offering).asyncPublishAndNotify(receptionPortURI, channel, messages,
+		((PublishingCI) this.offering).asyncPublishAndNotify(
+				receptionPortURI,
+				channel,
+				messages,
 				notificationInbounhdPortURI);
 	}
 }

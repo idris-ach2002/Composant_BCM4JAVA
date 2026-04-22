@@ -46,27 +46,21 @@ import fr.sorbonne_u.components.PluginI;
  * through which a publication/subscription system privileged user manages the
  * its channels.
  *
- * <p>
- * <strong>Description</strong>
- * </p>
+ * <p><strong>Description</strong></p>
  * 
- * <p>
- * <strong>Invariants</strong>
- * </p>
+ * <p><strong>Invariants</strong></p>
  * 
  * <pre>
- * invariant	{@code
- * true
- * }	// no more invariant
+ * invariant	{@code true}	// no more invariant
  * </pre>
  * 
- * <p>
- * Created on : 2026-01-20
- * </p>
+ * <p>Created on : 2026-01-20</p>
  * 
- * @author <a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
+ * @author	<a href="mailto:Jacques.Malenfant@lip6.fr">Jacques Malenfant</a>
  */
-public interface PrivilegedClientI extends PluginI {
+public interface		PrivilegedClientI
+extends		PluginI
+{
 	// -------------------------------------------------------------------------
 	// Signature and default methods
 	// -------------------------------------------------------------------------
@@ -74,198 +68,147 @@ public interface PrivilegedClientI extends PluginI {
 	/**
 	 * return true if the component has created {@code channel}.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel channel to be tested.
-	 * @return true if the component has created {@code channel}.
-	 * @throws UnknownClientException  when {@code receptionPortURI} does not
-	 *                                 correspond to a registered component.
-	 * @throws UnknownChannelException when the channel does not exist.
+	 * @param channel					channel to be tested.
+	 * @return							true if the component has created {@code channel}.
+	 * @throws UnknownClientException	when {@code receptionPortURI} does not correspond to a registered component.
+	 * @throws UnknownChannelException	when the channel does not exist.
 	 */
-	public boolean hasCreatedChannel(String channel) throws UnknownClientException, UnknownChannelException;
-
+	public boolean		hasCreatedChannel(String channel)
+	throws	UnknownClientException,
+			UnknownChannelException;
+			
 	/**
 	 * return true if the component has reached its channel quota.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * true
-	 * }	// no precondition.
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @return true if the component registered under {@code receptionPortURI} has
-	 *         reached its channel quota.
-	 * @throws UnknownClientException when {@code receptionPortURI} does not
-	 *                                correspond to a registered component.
+	 * @return							true if the component registered under {@code receptionPortURI} has reached its channel quota.
+	 * @throws UnknownClientException	when {@code receptionPortURI} does not correspond to a registered component.
 	 */
-	public boolean channelQuotaReached() throws UnknownClientException;
+	public boolean		channelQuotaReached() throws UnknownClientException;
 
 	/**
-	 * create a new channel of the given name with a set of users authorised to use
-	 * it.
+	 * create a new channel of the given name with a set of users authorised to
+	 * use it.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * pre	{@code
-	 * autorisedUsers == null || !autorisedUsers.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code autorisedUsers == null || !autorisedUsers.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel        name of the channel to be created.
-	 * @param autorisedUsers regular expression that matches the URIs of components
-	 *                       that must be authorised to use the new channel.
-	 * @throws UnknownClientException          when {@code receptionPortURI} does
-	 *                                         not correspond to a registered
-	 *                                         component.
-	 * @throws AlreadyExistingChannelException when the channel to be created
-	 *                                         already exists.
-	 * @throws ChannelQuotaExceededException   when, the user tries to exceed its
-	 *                                         channel quota.
+	 * @param channel							name of the channel to be created.
+	 * @param autorisedUsers					regular expression that matches the URIs of components that must be authorised to use the new channel.
+	 * @throws UnknownClientException			when {@code receptionPortURI} does not correspond to a registered component.
+	 * @throws AlreadyExistingChannelException	when the channel to be created already exists.
+	 * @throws ChannelQuotaExceededException	when, the user tries to exceed its channel quota.
 	 */
-	public void createChannel(String channel, String autorisedUsers)
-			throws UnknownClientException, AlreadyExistingChannelException, ChannelQuotaExceededException;
+	public void			createChannel(
+		String channel,
+		String autorisedUsers
+		) throws	UnknownClientException,
+					AlreadyExistingChannelException,
+					ChannelQuotaExceededException;
 
 	/**
 	 * return true if {@code uri} is authorised to use {@code channel}.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * pre	{@code
-	 * uri != null && !uri.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code uri != null && !uri.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel name of an existing channel.
-	 * @param uri     URI of component to be tested.
-	 * @return true if {@code uri} is authorised to use {@code channel}.
-	 * @throws UnknownClientException  when {@code uri} does not correspond to a
-	 *                                 registered component.
-	 * @throws UnknownChannelException when the channel does not exist.
+	 * @param channel					name of an existing channel.
+	 * @param uri						URI of component to be tested.
+	 * @return							true if {@code uri} is authorised to use {@code channel}.
+	 * @throws UnknownClientException	when {@code uri} does not correspond to a registered component.
+	 * @throws UnknownChannelException	when the channel does not exist.
 	 */
-	public boolean isAuthorisedUser(String channel, String uri) throws UnknownClientException, UnknownChannelException;
+	public boolean		isAuthorisedUser(String channel, String uri)
+	throws	UnknownClientException,
+			UnknownChannelException;
 
 	/**
 	 * modify the users authorised to use {@code channel}.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * pre	{@code
-	 * autorisedUsers != null && !autorisedUsers.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code autorisedUsers != null && !autorisedUsers.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel        name of the channel.
-	 * @param autorisedUsers regular expression that matches the URIs of components
-	 *                       that must be authorised to use the new channel.
-	 * @throws UnknownClientException      when {@code receptionPortURI} or
-	 *                                     {@code uri} does not correspond to a
-	 *                                     registered component.
-	 * @throws UnknownChannelException     when the channel does not exist.
-	 * @throws UnauthorisedClientException when the user is not the one that created
-	 *                                     {@code channel}.
+	 * @param channel						name of the channel.
+	 * @param autorisedUsers				regular expression that matches the URIs of components that must be authorised to use the new channel.
+	 * @throws UnknownClientException		when {@code receptionPortURI} or {@code uri} does not correspond to a registered component.
+	 * @throws UnknownChannelException		when the channel does not exist.
+	 * @throws UnauthorisedClientException	when the user is not the one that created {@code channel}.
 	 */
-	public void modifyAuthorisedUsers(String channel, String autorisedUsers)
-			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException;
+	public void			modifyAuthorisedUsers(
+		String channel,
+		String autorisedUsers
+		) throws	UnknownClientException,
+					UnknownChannelException,
+					UnauthorisedClientException;
 
 	/**
-	 * destroy the given channel when no more messages are currently waiting to be
-	 * transmitted.
+	 * destroy the given channel when no more messages are currently waiting
+	 * to be transmitted.
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel name of the channel to be destroyed.
-	 * @throws UnknownClientException      when {@code receptionPortURI} does not
-	 *                                     correspond to a registered component.
-	 * @throws UnknownChannelException     when the channel to be destroyed does not
-	 *                                     exist.
-	 * @throws UnauthorisedClientException when the user is not the one that created
-	 *                                     {@code channel}.
+	 * @param channel						name of the channel to be destroyed.
+	 * @throws UnknownClientException		when {@code receptionPortURI} does not correspond to a registered component.
+	 * @throws UnknownChannelException		when the channel to be destroyed does not exist.
+	 * @throws UnauthorisedClientException	when the user is not the one that created {@code channel}.
 	 */
-	public void destroyChannel(String channel)
-			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException;
+	public void			destroyChannel(String channel)
+	throws	UnknownClientException,
+			UnknownChannelException,
+			UnauthorisedClientException;
 
 	/**
-	 * destroy the given channel immediately, even if the channel has still messages
-	 * to be transmitted..
+	 * destroy the given channel immediately, even if the channel has still
+	 * messages to be transmitted..
 	 * 
-	 * <p>
-	 * <strong>Contract</strong>
-	 * </p>
+	 * <p><strong>Contract</strong></p>
 	 * 
 	 * <pre>
-	 * pre	{@code
-	 * channel != null && !channel.isEmpty()
-	 * }
-	 * post	{@code
-	 * true
-	 * }	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code true}	// no postcondition.
 	 * </pre>
 	 *
-	 * @param channel name of the channel to be destroyed.
-	 * @throws UnknownClientException      when {@code receptionPortURI} does not
-	 *                                     correspond to a registered component.
-	 * @throws UnknownChannelException     when the channel to be destroyed does not
-	 *                                     exist.
-	 * @throws UnauthorisedClientException when the user is not the one that created
-	 *                                     {@code channel}.
+	 * @param channel						name of the channel to be destroyed.
+	 * @throws UnknownClientException		when {@code receptionPortURI} does not correspond to a registered component.
+	 * @throws UnknownChannelException		when the channel to be destroyed does not exist.
+	 * @throws UnauthorisedClientException	when the user is not the one that created {@code channel}.
 	 */
-	public void destroyChannelNow(String channel)
-			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException;
+	public void			destroyChannelNow(String channel)
+	throws	UnknownClientException,
+			UnknownChannelException,
+			UnauthorisedClientException;
 }
 // -----------------------------------------------------------------------------

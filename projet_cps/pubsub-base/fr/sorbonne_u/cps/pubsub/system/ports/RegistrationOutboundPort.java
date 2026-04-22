@@ -118,12 +118,13 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 	}
 
 	@Override
-	public void unsubscribe(String receptionPortURI, String channel) throws RemoteException, UnknownIdentifierException,
-			UnknownChannelException, UnauthorisedClientException, NotSubscribedChannelException {
+	public void unsubscribe(String receptionPortURI, String channel)
+			throws RemoteException, UnknownIdentifierException, UnknownChannelException,
+			UnauthorisedClientException, NotSubscribedChannelException {
 		try {
 			((RegistrationCI) this.getConnector()).unsubscribe(receptionPortURI, channel);
-		} catch (UnknownIdentifierException | UnknownChannelException | UnauthorisedClientException
-				| NotSubscribedChannelException e) {
+		} catch (UnknownIdentifierException | UnknownChannelException
+				| UnauthorisedClientException | NotSubscribedChannelException e) {
 			throw e;
 		} catch (Exception e) {
 			throw new RemoteException(e.getMessage(), e);
@@ -132,12 +133,12 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 
 	@Override
 	public void modifyFilter(String receptionPortURI, String channel, MessageFilterI filter)
-			throws RemoteException, UnknownIdentifierException, UnknownChannelException, UnauthorisedClientException,
-			NotSubscribedChannelException {
+			throws RemoteException, UnknownIdentifierException, UnknownChannelException,
+			UnauthorisedClientException, NotSubscribedChannelException {
 		try {
-			((RegistrationCI) this.getConnector()).modifyFilter(receptionPortURI, channel, filter);
-		} catch (UnknownIdentifierException | UnknownChannelException | UnauthorisedClientException
-				| NotSubscribedChannelException e) {
+			 ((RegistrationCI) this.getConnector()).modifyFilter(receptionPortURI, channel, filter);
+		} catch (UnknownIdentifierException | UnknownChannelException
+				| UnauthorisedClientException | NotSubscribedChannelException e) {
 			throw e;
 		} catch (Exception e) {
 			throw new RemoteException(e.getMessage(), e);
