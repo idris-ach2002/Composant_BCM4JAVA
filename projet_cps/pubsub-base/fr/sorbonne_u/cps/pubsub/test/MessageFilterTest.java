@@ -32,9 +32,7 @@ public class MessageFilterTest {
     @Test
     void testComparableGreaterOrEqual() {
         ValueFilterI f =
-                new MessageFilter.ComparableValueFilter<>(
-                        10,
-                        MessageFilter.ComparableValueFilter.Operator.GREATER_OR_EQUAL);
+                new MessageFilter.GreaterOrEqualValueFilter<>(10);
 
         assertTrue(f.match(10));
         assertTrue(f.match(20));
@@ -59,10 +57,8 @@ public class MessageFilterTest {
     @Test
     void testPropertiesFilterMissingProperty() {
 
-        MessageFilter enclosing = new MessageFilter(null, null, null);
-
         MessageFilter.MultiValuesFilter mvf =
-                enclosing.new MultiValuesFilter("a", "b") {
+                new MessageFilter.MultiValuesFilter("a", "b") {
                     @Override
                     public boolean match(Serializable... values) {
                         return true;
@@ -146,20 +142,16 @@ public class MessageFilterTest {
     @Test
     void testComparableValueFilterAllOperators() {
         ValueFilterI lt =
-            new MessageFilter.ComparableValueFilter<>(
-                10, MessageFilter.ComparableValueFilter.Operator.LESS_THAN);
+            new MessageFilter.LessThanValueFilter<>(10);
 
         ValueFilterI le =
-            new MessageFilter.ComparableValueFilter<>(
-                10, MessageFilter.ComparableValueFilter.Operator.LESS_OR_EQUAL);
+            new MessageFilter.LessOrEqualValueFilter<>(10);
 
         ValueFilterI gt =
-            new MessageFilter.ComparableValueFilter<>(
-                10, MessageFilter.ComparableValueFilter.Operator.GREATER_THAN);
+            new MessageFilter.GreaterThanValueFilter<>(10);
 
         ValueFilterI ge =
-            new MessageFilter.ComparableValueFilter<>(
-                10, MessageFilter.ComparableValueFilter.Operator.GREATER_OR_EQUAL);
+            new MessageFilter.GreaterOrEqualValueFilter<>(10);
 
 
         assertTrue(lt.match(5));
@@ -209,10 +201,8 @@ public class MessageFilterTest {
     @Test
     void testPropertiesFilterFinalMatchLine() {
 
-        MessageFilter enclosing = new MessageFilter(null, null, null);
-
         MessageFilter.MultiValuesFilter mvf =
-            enclosing.new MultiValuesFilter("a", "b") {
+            new MessageFilter.MultiValuesFilter("a", "b") {
                 @Override
                 public boolean match(Serializable... values) {
                     return values[0].equals(1) && values[1].equals(2);
@@ -273,10 +263,9 @@ public class MessageFilterTest {
 
     @Test
     void testGetMultiValuesFilter() {
-        MessageFilter enclosing = new MessageFilter(null, null, null);
 
         MessageFilter.MultiValuesFilter mvf =
-            enclosing.new MultiValuesFilter("a") {
+            new MessageFilter.MultiValuesFilter("a") {
                 @Override
                 public boolean match(Serializable... values) {
                     return true;
@@ -308,10 +297,8 @@ public class MessageFilterTest {
     @Test
     void testMessageFilterPropertiesFilterRejects() {
 
-        MessageFilter enclosing = new MessageFilter(null, null, null);
-
         MessageFilter.MultiValuesFilter mvf =
-            enclosing.new MultiValuesFilter("x") {
+            new MessageFilter.MultiValuesFilter("x") {
                 @Override
                 public boolean match(Serializable... values) {
                     return false; 

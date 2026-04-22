@@ -18,6 +18,7 @@ import fr.sorbonne_u.components.utils.tests.TestScenario;
 import fr.sorbonne_u.cps.meteo.interfaces.PositionI;
 import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
 import fr.sorbonne_u.cps.meteo.system.Position;
+import fr.sorbonne_u.cps.meteo.system.MeteoMessageProperties;
 import fr.sorbonne_u.cps.meteo.system.WindData;
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
@@ -102,12 +103,12 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 		WindDataI data = new WindData(this.stationPosition, x, y);
 
 		Hashtable<String, java.io.Serializable> props = new Hashtable<String, java.io.Serializable>();
-		props.put("kind", "wind");
-		props.put("stationId", this.stationId);
-		props.put("region", this.region);
-		props.put("windSpeed", Double.valueOf(windSpeed));
-		props.put("directionDeg", Double.valueOf(directionDeg));
-		props.put("gust", Double.valueOf(gust));
+		props.put(MeteoMessageProperties.KIND, MeteoMessageProperties.WIND_KIND);
+		props.put(MeteoMessageProperties.STATION_ID, this.stationId);
+		props.put(MeteoMessageProperties.REGION, this.region);
+		props.put(MeteoMessageProperties.WIND_SPEED, Double.valueOf(windSpeed));
+		props.put(MeteoMessageProperties.DIRECTION_DEG, Double.valueOf(directionDeg));
+		props.put(MeteoMessageProperties.GUST, Double.valueOf(gust));
 
 		return new Message((java.io.Serializable) data, props, Instant.now());
 	}
@@ -156,12 +157,12 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 		for (int i = 0; i < 3; i++) {
 			WindDataI data = generateWindData();
 			Hashtable<String, java.io.Serializable> props = new Hashtable<String, java.io.Serializable>();
-			props.put("kind", "wind");
-			props.put("stationId", this.stationId);
-			props.put("region", this.region);
-			props.put("windSpeed", Double.valueOf(data.force()));
-			props.put("directionDeg", Double.valueOf(0.0));
-			props.put("gust", Double.valueOf(data.force()));
+			props.put(MeteoMessageProperties.KIND, MeteoMessageProperties.WIND_KIND);
+			props.put(MeteoMessageProperties.STATION_ID, this.stationId);
+			props.put(MeteoMessageProperties.REGION, this.region);
+			props.put(MeteoMessageProperties.WIND_SPEED, Double.valueOf(data.force()));
+			props.put(MeteoMessageProperties.DIRECTION_DEG, Double.valueOf(0.0));
+			props.put(MeteoMessageProperties.GUST, Double.valueOf(data.force()));
 			MessageI msg = new Message((java.io.Serializable) data, props, Instant.now());
 			this.traceMessage("MeteoStation publishing wind data on " + this.windChannel + " force=" + data.force() + "\n");
 			this.pubPlugin.publish(this.windChannel, msg);

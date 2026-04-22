@@ -25,7 +25,6 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 	protected String receptionPortURI;
 	protected String abnormalTerminationNotificationInboundPortURI;
 	protected RegistrationCI registration;
-	protected boolean connected;
 
 	public void setBrokerPublishingInboundURI(String uri) {
 		this.brokerPublishingInboundURI = uri;
@@ -65,7 +64,6 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 				this.pubOut.getPortURI(),
 				this.brokerPublishingInboundURI,
 				PublishingConnector.class.getCanonicalName());
-		this.connected = true;
 		super.initialise();
 	}
 

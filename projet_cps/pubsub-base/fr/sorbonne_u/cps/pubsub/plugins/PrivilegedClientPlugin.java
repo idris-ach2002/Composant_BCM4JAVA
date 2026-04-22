@@ -27,7 +27,6 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	protected String brokerPrivilegedInboundURI;
 	protected String receptionPortURI;
 	protected RegistrationCI registration;
-	protected boolean connected;
 
 	protected static Throwable peel(Throwable t) {
 		Throwable cur = t;
@@ -92,7 +91,6 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 				this.privOut.getPortURI(),
 				this.brokerPrivilegedInboundURI,
 				PrivilegedClientConnector.class.getCanonicalName());
-		this.connected = true;
 		super.initialise();
 	}
 

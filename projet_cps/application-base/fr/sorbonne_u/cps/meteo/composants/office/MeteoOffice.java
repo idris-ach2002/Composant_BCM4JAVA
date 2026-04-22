@@ -18,6 +18,7 @@ import fr.sorbonne_u.components.utils.tests.TestScenario;
 import fr.sorbonne_u.cps.meteo.interfaces.MeteoAlertI;
 import fr.sorbonne_u.cps.meteo.interfaces.RegionI;
 import fr.sorbonne_u.cps.meteo.system.MeteoAlert;
+import fr.sorbonne_u.cps.meteo.system.MeteoMessageProperties;
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
@@ -111,11 +112,11 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 				Duration.ofMinutes(durationMinutes));
 
 		Hashtable<String, java.io.Serializable> props = new Hashtable<String, java.io.Serializable>();
-		props.put("kind", "alert");
-		props.put("officeId", this.officeId);
-		props.put("region", this.region);
-		props.put("level", level);
-		props.put("alertType", type);
+		props.put(MeteoMessageProperties.KIND, MeteoMessageProperties.ALERT_KIND);
+		props.put(MeteoMessageProperties.OFFICE_ID, this.officeId);
+		props.put(MeteoMessageProperties.REGION, this.region);
+		props.put(MeteoMessageProperties.LEVEL, level);
+		props.put(MeteoMessageProperties.ALERT_TYPE, type);
 
 		return new Message((java.io.Serializable) alert, props, Instant.now());
 	}

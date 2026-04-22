@@ -51,7 +51,6 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	protected String receivingInboundURI;
 	protected AbstractInboundPort receivingInboundPort;
 
-	protected String receptionPortURI;
 	protected RegistrationCI registration;
 
 	protected final ConcurrentHashMap<String, ChannelMailbox> mailboxes =
@@ -79,7 +78,6 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 		super.initialise();
 
 		this.receivingInboundURI = fr.sorbonne_u.components.AbstractPort.generatePortURI();
-		this.receptionPortURI = this.receivingInboundURI;
 
 		this.receivingInboundPort =
 				new ClientInboundPortForPlugin(
@@ -123,7 +121,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	}
 
 	public String getReceptionPortURI() {
-		return this.receptionPortURI;
+		return this.receivingInboundURI;
 	}
 	
 	public void setExecutorIndex(int index) {
@@ -149,8 +147,8 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	protected void ensureRegistered() throws UnknownClientException {
 		ensureRegistrationRef();
 		try {
-			if (!this.registration.registered(this.receptionPortURI)) {
-				throw new UnknownClientException("Client not registered: " + this.receptionPortURI);
+			if (!this.registration.registered(this.receivingInboundURI)) {
+				throw new UnknownClientException("Client not registered: " + this.receivingInboundURI);
 			}
 		} catch (UnknownClientException e) {
 			throw e;
@@ -166,7 +164,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 			throw new UnknownChannelException(channel);
 		}
 		try {
-			if (!this.registration.subscribed(this.receptionPortURI, channel)) {
+			if (!this.registration.subscribed(this.receivingInboundURI, channel)) {
 				throw new NotSubscribedChannelException(channel);
 			}
 		} catch (UnknownChannelException e) {
@@ -192,7 +190,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	public boolean channelAuthorised(String channel) throws UnknownClientException, UnknownChannelException {
 		ensureRegistered();
 		try {
-			return this.registration.channelAuthorised(this.receptionPortURI, channel);
+			return this.registration.channelAuthorised(this.receivingInboundURI, channel);
 		} catch (UnknownChannelException e) {
 			throw e;
 		} catch (Exception e) {
@@ -204,7 +202,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	public boolean subscribed(String channel) throws UnknownClientException, UnknownChannelException {
 		ensureRegistered();
 		try {
-			return this.registration.subscribed(this.receptionPortURI, channel);
+			return this.registration.subscribed(this.receivingInboundURI, channel);
 		} catch (UnknownChannelException e) {
 			throw e;
 		} catch (Exception e) {
@@ -217,7 +215,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
 		ensureRegistered();
 		try {
-			this.registration.subscribe(this.receptionPortURI, channel, filter);
+			this.registration.subscribe(this.receivingInboundURI, channel, filter);
 		} catch (UnknownChannelException | UnauthorisedClientException e) {
 			throw e;
 		} catch (Exception e) {
@@ -230,7 +228,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException, NotSubscribedChannelException {
 		ensureRegistered();
 		try {
-			this.registration.unsubscribe(this.receptionPortURI, channel);
+			this.registration.unsubscribe(this.receivingInboundURI, channel);
 		} catch (UnknownChannelException | UnauthorisedClientException | NotSubscribedChannelException e) {
 			throw e;
 		} catch (Exception e) {
@@ -243,7 +241,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException, NotSubscribedChannelException {
 		ensureRegistered();
 		try {
-			this.registration.modifyFilter(this.receptionPortURI, channel, filter);
+			this.registration.modifyFilter(this.receivingInboundURI, channel, filter);
 		} catch (UnknownChannelException | UnauthorisedClientException | NotSubscribedChannelException e) {
 			throw e;
 		} catch (Exception e) {
@@ -339,10 +337,9 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	    	return;
 	    }
 
-	    MessageHandlerI h = this.messageHandler;
-	    if (h != null) {
+	    if (this.messageHandler != null) {
 	        try {
-	            h.handle(channel, message);
+	            this.messageHandler.handle(channel, message);
 	        } catch (Exception e) {
 	            e.printStackTrace();
 	        }
