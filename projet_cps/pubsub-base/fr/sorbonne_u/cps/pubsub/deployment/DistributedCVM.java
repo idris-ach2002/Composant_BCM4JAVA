@@ -66,10 +66,10 @@ public class DistributedCVM extends AbstractDistributedCVM {
 					new Object[] { CVMTimed.ADMIN_URI, scenario, 0, 0 });
 			AbstractComponent.createComponent(
 					Eolienne.class.getCanonicalName(),
-					new Object[] { CVMTimed.EOL_NORTH_URI, scenario, "E-NORTH", "NORTH", CVMTimed.WIND_NORTH, CVMTimed.ALERTS, 0, 3, 0 });
+					new Object[] { CVMTimed.EOL_NORTH_URI, scenario, "E-NORTH", "NORTH", CVMTimed.WIND_NORTH, CVMTimed.ALERTS, 0, 160, 780, 3, 0 });
 			AbstractComponent.createComponent(
 					MeteoStation.class.getCanonicalName(),
-					new Object[] { CVMTimed.MS_NORTH_URI, scenario, "S-N1", "NORTH", CVMTimed.WIND_NORTH, 1, 1 });
+					new Object[] { CVMTimed.MS_NORTH_URI, scenario, "S-N1", "NORTH", CVMTimed.WIND_NORTH, 120, 820, 1, 1 });
 			AbstractComponent.createComponent(
 					MeteoOffice.class.getCanonicalName(),
 					new Object[] { CVMTimed.MO_NORTH_URI, scenario, "O-N", "NORTH", CVMTimed.ALERTS, 2, 1 });
@@ -86,10 +86,10 @@ public class DistributedCVM extends AbstractDistributedCVM {
 					new Object[] { CVMTimed.MANAGER_URI, scenario, 0, 1 });
 			AbstractComponent.createComponent(
 					Eolienne.class.getCanonicalName(),
-					new Object[] { CVMTimed.EOL_SOUTH_URI, scenario, "E-SOUTH", "SOUTH", CVMTimed.WIND_SOUTH, CVMTimed.ALERTS, 1, 3, 1 });
+					new Object[] { CVMTimed.EOL_SOUTH_URI, scenario, "E-SOUTH", "SOUTH", CVMTimed.WIND_SOUTH, CVMTimed.ALERTS, 1, 740, 160, 3, 1 });
 			AbstractComponent.createComponent(
 					MeteoStation.class.getCanonicalName(),
-					new Object[] { CVMTimed.MS_SOUTH_URI, scenario, "S-S1", "SOUTH", CVMTimed.WIND_SOUTH, 1, 2 });
+					new Object[] { CVMTimed.MS_SOUTH_URI, scenario, "S-S1", "SOUTH", CVMTimed.WIND_SOUTH, 780, 160, 1, 2 });
 		} else if (thisJVMURI.equals(COAST_JVM_URI)) {
 			AbstractComponent.createComponent(
 					DistributedBroker.class.getCanonicalName(),
@@ -97,13 +97,13 @@ public class DistributedCVM extends AbstractDistributedCVM {
 
 			AbstractComponent.createComponent(
 					Eolienne.class.getCanonicalName(),
-					new Object[] { CVMTimed.EOL_COAST_URI, scenario, "E-COAST", "COAST", CVMTimed.WIND_COAST, CVMTimed.ALERTS, 2, 3, 2 });
+					new Object[] { CVMTimed.EOL_COAST_URI, scenario, "E-COAST", "COAST", CVMTimed.WIND_COAST, CVMTimed.ALERTS, 2, 200, 180, 3, 2 });
 			AbstractComponent.createComponent(
 					Eolienne.class.getCanonicalName(),
-					new Object[] { CVMTimed.EOL_BACKUP_URI, scenario, "E-BACKUP", "NORTH", CVMTimed.WIND_NORTH, CVMTimed.ALERTS, 3, 3, 3 });
+					new Object[] { CVMTimed.EOL_BACKUP_URI, scenario, "E-BACKUP", "NORTH", CVMTimed.WIND_NORTH, CVMTimed.ALERTS, 3, 250, 760, 3, 3 });
 			AbstractComponent.createComponent(
 					MeteoStation.class.getCanonicalName(),
-					new Object[] { CVMTimed.MS_COAST_URI, scenario, "S-C1", "COAST", CVMTimed.WIND_COAST, 1, 3 });
+					new Object[] { CVMTimed.MS_COAST_URI, scenario, "S-C1", "COAST", CVMTimed.WIND_COAST, 120, 180, 1, 3 });
 			AbstractComponent.createComponent(
 					MeteoOffice.class.getCanonicalName(),
 					new Object[] { CVMTimed.MO_COAST_URI, scenario, "O-C", "COAST", CVMTimed.ALERTS, 2, 2 });

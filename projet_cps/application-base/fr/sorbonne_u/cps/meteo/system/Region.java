@@ -2,60 +2,77 @@ package fr.sorbonne_u.cps.meteo.system;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import fr.sorbonne_u.cps.meteo.interfaces.PositionI;
 import fr.sorbonne_u.cps.meteo.interfaces.RegionI;
 
+/** Convex polygonal region. */
 public class Region implements RegionI, Serializable {
+	private static final long serialVersionUID = 1L;
 
-    private static final long serialVersionUID = 1L;
-    private final List<PositionI> positions;
+	private final List<PositionI> vertices;
 
-    public Region() {
-        this.positions = new ArrayList<>();
-    }
+	public Region() {
+		this.vertices = new ArrayList<PositionI>();
+	}
 
-    public Region(List<PositionI> initialPositions) {
-        this.positions = new ArrayList<>(initialPositions);
-    }
+	public Region(List<PositionI> initialPositions) {
+		if (initialPositions == null) {
+			throw new IllegalArgumentException("initialPositions must not be null");
+		}
+		this.vertices = new ArrayList<PositionI>(initialPositions);
+	}
 
-    public void addPosition(PositionI p) {
-        if (!positions.contains(p)) {
-            positions.add(p);
-        }
-    }
+	public static Region rectangle(double xmin, double ymin, double xmax, double ymax) {
+		ArrayList<PositionI> points = new ArrayList<PositionI>();
+		points.add(new Position(xmin, ymin));
+		points.add(new Position(xmax, ymin));
+		points.add(new Position(xmax, ymax));
+		points.add(new Position(xmin, ymax));
+		return new Region(points);
+	}
 
-    public List<PositionI> getPositions() {
-        return new ArrayList<>(positions);
-    }
+	public void addPosition(PositionI p) {
+		if (p == null) {
+			throw new IllegalArgumentException("position must not be null");
+		}
+		if (!this.vertices.contains(p)) {
+			this.vertices.add(p);
+		}
+	}
 
-    @Override
-    public boolean in(PositionI p) {
-        int n = positions.size();
-        if (n < 3) return false; // pas de polygone
+	public List<PositionI> getPositions() {
+		return Collections.unmodifiableList(new ArrayList<PositionI>(this.vertices));
+	}
 
-        boolean positive = false;
-        boolean negative = false;
+	@Override
+	public boolean in(PositionI p) {
+		if (p == null || this.vertices.size() < 3) {
+			return false;
+		}
 
-        int px = ((Position) p).getX();
-        int py = ((Position) p).getY();
+		boolean positive = false;
+		boolean negative = false;
+		for (int i = 0; i < this.vertices.size(); i++) {
+			Position a = (Position) this.vertices.get(i);
+			PositionI b = this.vertices.get((i + 1) % this.vertices.size());
+			double cross = a.signedAreaTwice(b, p);
+			if (cross > 0.0) {
+				positive = true;
+			} else if (cross < 0.0) {
+				negative = true;
+			}
+			if (positive && negative) {
+				return false;
+			}
+		}
+		return true;
+	}
 
-        for (int i = 0; i < n; i++) {
-            PositionI a = positions.get(i);
-            PositionI b = positions.get((i + 1) % n);
-
-            int ax = ((Position) a).getX();
-            int ay = ((Position) a).getY();
-            int bx = ((Position) b).getX();
-            int by = ((Position) b).getY();
-
-            int cross = (bx - ax) * (py - ay) - (by - ay) * (px - ax);
-            if (cross > 0) positive = true;
-            else if (cross < 0) negative = true;
-
-            if (positive && negative) return false; // signe mixte donc à l'extérieur
-        }
-        return true;
-    }
+	@Override
+	public String toString() {
+		return "Region" + this.vertices;
+	}
 }

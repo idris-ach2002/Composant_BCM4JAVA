@@ -1,220 +1,220 @@
-1776094432036|Global registry up and running!
-1776094436132|Global registry accepted the 1th connection.
-1776094436133|GlobalRegistry processing put fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-3f3f0931-697c-416e-8925-7aa6326c410e rmi=localhost
-1776094436170|Global registry accepted the 2th connection.
-1776094436171|Global registry accepted the 3th connection.
-1776094436171|All (3) connected!
-1776094436171|GlobalRegistry processing put fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-dfca5a2c-bf43-4bcb-941a-2ce5cf61435d rmi=localhost
-1776094436171|GlobalRegistry processing put fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-8961fd6c-9f74-4556-8fc8-d496818c8765 rmi=localhost
-1776094436202|GlobalRegistry processing put fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-db760563-957c-42c7-921e-c9282e1735ec rmi=localhost
-1776094436235|GlobalRegistry processing put fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-7ac0a8e2-b605-44e3-a01a-351390d547b3 rmi=localhost
-1776094436235|GlobalRegistry processing put fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-23ca4dff-e3e4-42e9-a702-72e404f52e28 rmi=localhost
-1776094436291|GlobalRegistry processing put broker-registration-northjvm rmi=localhost
-1776094436327|GlobalRegistry processing put broker-registration-coastjvm rmi=localhost
-1776094436327|GlobalRegistry processing put broker-registration-southjvm rmi=localhost
-1776094436378|GlobalRegistry processing put broker-publishing-northjvm rmi=localhost
-1776094436416|GlobalRegistry processing put broker-publishing-southjvm rmi=localhost
-1776094436418|GlobalRegistry processing put broker-publishing-coastjvm rmi=localhost
-1776094436462|GlobalRegistry processing put broker-privileged-northjvm rmi=localhost
-1776094436505|GlobalRegistry processing put broker-privileged-southjvm rmi=localhost
-1776094436508|GlobalRegistry processing put broker-privileged-coastjvm rmi=localhost
-1776094436621|GlobalRegistry processing put broker-gossip-in-northjvm rmi=localhost
-1776094436666|GlobalRegistry processing put broker-gossip-out-northjvm-to-southjvm rmi=localhost
-1776094436686|GlobalRegistry processing put broker-gossip-in-southjvm rmi=localhost
-1776094436686|GlobalRegistry processing put broker-gossip-in-coastjvm rmi=localhost
-1776094436737|GlobalRegistry processing put broker-gossip-out-coastjvm-to-northjvm rmi=localhost
-1776094436738|GlobalRegistry processing put broker-gossip-out-southjvm-to-northjvm rmi=localhost
-1776094436749|GlobalRegistry processing put broker-gossip-out-northjvm-to-coastjvm rmi=localhost
-1776094436821|GlobalRegistry processing put broker-gossip-out-coastjvm-to-southjvm rmi=localhost
-1776094436823|GlobalRegistry processing put broker-gossip-out-southjvm-to-coastjvm rmi=localhost
-1776094436834|GlobalRegistry processing put admin-premium rmi=localhost
-1776094436907|GlobalRegistry processing put eolienne-coast rmi=localhost
-1776094436912|GlobalRegistry processing put manager-standard rmi=localhost
-1776094436927|GlobalRegistry processing put eolienne-north rmi=localhost
-1776094436998|GlobalRegistry processing put eolienne-backup rmi=localhost
-1776094437007|GlobalRegistry processing put eolienne-south rmi=localhost
-1776094437022|GlobalRegistry processing put meteo-station-north rmi=localhost
-1776094437096|GlobalRegistry processing put meteo-station-coast rmi=localhost
-1776094437107|GlobalRegistry processing put fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-d835ab10-8900-4fbd-9b17-5de3f1899823 rmi=localhost
-1776094437107|GlobalRegistry processing put meteo-station-south rmi=localhost
-1776094437186|GlobalRegistry processing put fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-0ccaa603-8009-40b5-a819-29df57ebe37f rmi=localhost
-1776094437194|GlobalRegistry processing put fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-b55dddbb-6442-459f-be51-810903a344ee rmi=localhost
-1776094437198|GlobalRegistry processing put meteo-office-north rmi=localhost
-1776094437278|GlobalRegistry processing put meteo-office-coast rmi=localhost
-1776094437281|GlobalRegistry processing put fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-573046e5-3fe6-49f6-a7cb-1505bd7bf802 rmi=localhost
-1776094437288|GlobalRegistry processing put fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-a89d9689-451b-4db5-8f4d-48d089834aca rmi=localhost
-1776094437363|GlobalRegistry processing put fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-58234c15-1cfb-4c40-adbe-86bbd78492d7 rmi=localhost
-1776094437371|GlobalRegistry processing put fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-fa903929-d438-47a9-896e-db4858553359 rmi=localhost
-1776094437381|GlobalRegistry processing put southjvm-dcc rmi=localhost
-1776094437453|GlobalRegistry processing put fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-a4fa5b72-bc1a-4792-adc8-8d5f75ead89c rmi=localhost
-1776094437456|GlobalRegistry processing put clock-server-101 rmi=localhost
-1776094437540|GlobalRegistry processing put coastjvm-dcc rmi=localhost
-1776094437559|GlobalRegistry processing put fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-aa84a0a2-57db-48cf-b743-7a104612b3bc rmi=localhost
-1776094437644|GlobalRegistry processing put northjvm-dcc rmi=localhost
-1776094437816|GlobalRegistry processing lookup broker-gossip-in-coastjvm
-1776094437816|GlobalRegistry processing lookup broker-gossip-in-southjvm
-1776094437818|GlobalRegistry processing lookup broker-gossip-in-southjvm
-1776094437862|GlobalRegistry processing lookup broker-gossip-in-coastjvm
-1776094437867|GlobalRegistry processing lookup broker-gossip-in-northjvm
-1776094437869|GlobalRegistry processing lookup broker-gossip-in-northjvm
-1776094437997|GlobalRegistry processing put bfee7310-7dc1-4024-903b-63d349d034ac rmi=localhost
-1776094438001|GlobalRegistry processing put b732ae9b-5c3a-4985-85b8-8f34462ce885 rmi=localhost
-1776094438001|GlobalRegistry processing put 4a9b00ba-8cf2-4816-8511-cd9a40cd3132 rmi=localhost
-1776094438038|GlobalRegistry processing put f18a8cd1-3a37-4a9c-b68f-5abdace6734c rmi=localhost
-1776094438042|GlobalRegistry processing put 55f44390-9850-40d1-b830-00ff5936b4fc rmi=localhost
-1776094438043|GlobalRegistry processing put e433b0f7-133b-408a-bf9d-9d398296b5d5 rmi=localhost
-1776094438120|GlobalRegistry processing put 939dab80-91b7-4cac-b598-4cd77fefd3c7 rmi=localhost
-1776094438124|GlobalRegistry processing put 2bd56ca4-3765-45da-966c-9097bfdd6bdd rmi=localhost
-1776094438126|GlobalRegistry processing put 91421111-8f24-430b-bf69-560c10c06f50 rmi=localhost
-1776094438203|GlobalRegistry processing put 94b11ec6-5de4-4ae1-be2e-a32b7ad79abd rmi=localhost
-1776094438206|GlobalRegistry processing put 9a48993e-60e2-46fe-bb4e-9f4cfb7ca5cb rmi=localhost
-1776094438208|GlobalRegistry processing put cc64c08d-5c58-4274-8731-012720a2f9d2 rmi=localhost
-1776094438285|GlobalRegistry processing put ab3fca4f-890d-4962-8fad-f483462cd68d rmi=localhost
-1776094438288|GlobalRegistry processing put a91716bb-8be7-484a-a426-deb5afba0a81 rmi=localhost
-1776094438290|GlobalRegistry processing put 697cb713-e60a-4520-8a9d-43b3c0583be0 rmi=localhost
-1776094438366|GlobalRegistry processing put 271f420d-efd7-4b17-baa7-f54e2b646fc5 rmi=localhost
-1776094438371|GlobalRegistry processing put 7087f029-129c-4c11-ab25-be3cdef2c4a2 rmi=localhost
-1776094438373|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-823f32f4-2a41-4342-a610-f1b84f393326 rmi=localhost
-1776094438449|GlobalRegistry processing put e5bea3bc-55af-4eb9-a9d8-bc7da021fbb9 rmi=localhost
-1776094438453|GlobalRegistry processing put c8e483d9-99a1-4708-8762-a3eaae4d1a82 rmi=localhost
-1776094438455|GlobalRegistry processing put cc70b837-1063-4306-b7ad-480415b8de39 rmi=localhost
-1776094438531|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-d1759aed-f1eb-4538-af38-39e18bfdf69c rmi=localhost
-1776094438536|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-7d9bb4d9-a4b6-4d73-89b6-5f46a621ec8b rmi=localhost
-1776094438537|GlobalRegistry processing lookup clock-server-101
-1776094438613|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-073fd4fa-6d94-46f5-93ed-bb7487387605 rmi=localhost
-1776094438620|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-12458ddb-444d-47dd-b070-920282501487 rmi=localhost
-1776094438620|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-cba3cbff-b836-4dab-a946-bd0a8384c845 rmi=localhost
-1776094438697|GlobalRegistry processing put 8386de48-3438-479f-a37b-517fb14b716c rmi=localhost
-1776094438702|GlobalRegistry processing put 43f682dc-6daf-456d-8b8a-b8f599a7de8e rmi=localhost
-1776094438704|GlobalRegistry processing lookup clock-server-101
-1776094438779|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-073fd4fa-6d94-46f5-93ed-bb7487387605
-1776094438784|GlobalRegistry processing lookup clock-server-101
-1776094438788|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-823f32f4-2a41-4342-a610-f1b84f393326
-1776094438862|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-d1759aed-f1eb-4538-af38-39e18bfdf69c
-1776094438866|GlobalRegistry processing lookup clock-server-101
-1776094438870|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-e8f59eb3-dfc6-4940-b335-3743b72a3ed7 rmi=localhost
-1776094438945|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-fcf3ea8a-8b80-40b7-91e5-4d44f34f60f3 rmi=localhost
-1776094438949|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-33b948cf-e69b-470e-9041-8b0538c3691f rmi=localhost
-1776094438952|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-cba3cbff-b836-4dab-a946-bd0a8384c845
-1776094439027|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-e3ba9744-4fbc-4f95-8de1-664ec919c715 rmi=localhost
-1776094439031|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-7d9bb4d9-a4b6-4d73-89b6-5f46a621ec8b
-1776094439034|GlobalRegistry processing lookup clock-server-101
-1776094439109|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-fcf3ea8a-8b80-40b7-91e5-4d44f34f60f3
-1776094439114|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-12458ddb-444d-47dd-b070-920282501487
-1776094439119|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-e8f59eb3-dfc6-4940-b335-3743b72a3ed7
-1776094439191|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-e3ba9744-4fbc-4f95-8de1-664ec919c715
-1776094439196|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-1b0b2183-e599-462f-a3f9-e69683d8c1f9 rmi=localhost
-1776094439278|GlobalRegistry processing lookup clock-server-101
-1776094439360|GlobalRegistry processing lookup clock-server-101
-1776094439443|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-1b0b2183-e599-462f-a3f9-e69683d8c1f9
-1776094439525|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-33b948cf-e69b-470e-9041-8b0538c3691f
-1776094440563|GlobalRegistry processing put c346b280-79b6-458d-a700-f16bbbeae2de rmi=localhost
-1776094440762|GlobalRegistry processing put 6756a780-b411-4cc2-9be1-e3e9108bfcf4 rmi=localhost
-1776094441268|GlobalRegistry processing put 5d2e180f-656b-42a7-a7fa-12ed5ead155b rmi=localhost
-1776094441464|GlobalRegistry processing put 4ff1e153-7820-431c-afc1-46d5db3f237f rmi=localhost
-1776094442060|GlobalRegistry processing put ea8ba66a-827c-4a12-bd38-5d07a9d5cce9 rmi=localhost
-1776094442064|GlobalRegistry processing put 018fc94c-9f82-4aa1-a958-1b0bf3c4bd3f rmi=localhost
-1776094442065|GlobalRegistry processing put 56f65a84-c576-4515-9c4b-9e35e66a46a6 rmi=localhost
-1776094442106|GlobalRegistry processing put dd70f355-514f-46c9-9cf5-0018bad167f2 rmi=localhost
-1776094443062|GlobalRegistry processing put 9b2fd240-b84d-443d-a062-658a49ab2ae6 rmi=localhost
-1776094443062|GlobalRegistry processing put 828edf6e-346e-47e4-8753-fc2f9f9ec220 rmi=localhost
-1776094443063|GlobalRegistry processing put 62860a19-9556-445a-b02b-bcb75bb62e6d rmi=localhost
-1776094443261|GlobalRegistry processing put fdf8457a-31d4-4cd9-a22b-33f5489b3ac4 rmi=localhost
-1776094443264|GlobalRegistry processing put e9821024-5448-4a35-ba03-0c50f3371aa5 rmi=localhost
-1776094443264|GlobalRegistry processing put 194ebb0f-ce67-483f-bcf9-0f5505b09910 rmi=localhost
-1776094443460|GlobalRegistry processing put 9bdf2512-45cd-4a58-8faa-020687224272 rmi=localhost
-1776094443462|GlobalRegistry processing put a90a8c55-d3d8-4304-a152-8f0ea20526cd rmi=localhost
-1776094443659|GlobalRegistry processing put aede79fa-670b-4ce9-832d-728e1645345f rmi=localhost
-1776094443662|GlobalRegistry processing put 01ccb070-4f40-4f42-be65-3113454d681d rmi=localhost
-1776094493033|GlobalRegistry processing remove fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-aa84a0a2-57db-48cf-b743-7a104612b3bc
-1776094493034|GlobalRegistry processing remove fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-8961fd6c-9f74-4556-8fc8-d496818c8765
-1776094493035|GlobalRegistry processing remove fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-dfca5a2c-bf43-4bcb-941a-2ce5cf61435d
-1776094493075|GlobalRegistry processing remove 6756a780-b411-4cc2-9be1-e3e9108bfcf4
-1776094493076|GlobalRegistry processing remove a91716bb-8be7-484a-a426-deb5afba0a81
-1776094493080|GlobalRegistry processing remove 4ff1e153-7820-431c-afc1-46d5db3f237f
-1776094493159|GlobalRegistry processing remove e5bea3bc-55af-4eb9-a9d8-bc7da021fbb9
-1776094493160|GlobalRegistry processing remove 2bd56ca4-3765-45da-966c-9097bfdd6bdd
-1776094493164|GlobalRegistry processing remove cc70b837-1063-4306-b7ad-480415b8de39
-1776094493241|GlobalRegistry processing remove bfee7310-7dc1-4024-903b-63d349d034ac
-1776094493242|GlobalRegistry processing remove eolienne-backup
-1776094493247|GlobalRegistry processing remove 91421111-8f24-430b-bf69-560c10c06f50
-1776094493323|GlobalRegistry processing remove admin-premium
-1776094493324|GlobalRegistry processing remove 7087f029-129c-4c11-ab25-be3cdef2c4a2
-1776094493329|GlobalRegistry processing remove manager-standard
-1776094493405|GlobalRegistry processing remove fdf8457a-31d4-4cd9-a22b-33f5489b3ac4
-1776094493407|GlobalRegistry processing remove 55f44390-9850-40d1-b830-00ff5936b4fc
-1776094493414|GlobalRegistry processing remove e9821024-5448-4a35-ba03-0c50f3371aa5
-1776094493488|GlobalRegistry processing remove ab3fca4f-890d-4962-8fad-f483462cd68d
-1776094493490|GlobalRegistry processing remove eolienne-coast
-1776094493498|GlobalRegistry processing remove 697cb713-e60a-4520-8a9d-43b3c0583be0
-1776094493570|GlobalRegistry processing remove 939dab80-91b7-4cac-b598-4cd77fefd3c7
-1776094493574|GlobalRegistry processing remove 194ebb0f-ce67-483f-bcf9-0f5505b09910
-1776094493583|GlobalRegistry processing remove 4a9b00ba-8cf2-4816-8511-cd9a40cd3132
-1776094493652|GlobalRegistry processing remove meteo-station-north
-1776094493656|GlobalRegistry processing remove 43f682dc-6daf-456d-8b8a-b8f599a7de8e
-1776094493666|GlobalRegistry processing remove meteo-station-south
-1776094493735|GlobalRegistry processing remove aede79fa-670b-4ce9-832d-728e1645345f
-1776094493739|GlobalRegistry processing remove 9a48993e-60e2-46fe-bb4e-9f4cfb7ca5cb
-1776094493751|GlobalRegistry processing remove fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-a89d9689-451b-4db5-8f4d-48d089834aca
-1776094493819|GlobalRegistry processing remove 271f420d-efd7-4b17-baa7-f54e2b646fc5
-1776094493822|GlobalRegistry processing remove meteo-station-coast
-1776094493833|GlobalRegistry processing remove cc64c08d-5c58-4274-8731-012720a2f9d2
-1776094493904|GlobalRegistry processing remove f18a8cd1-3a37-4a9c-b68f-5abdace6734c
-1776094493905|GlobalRegistry processing remove fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-a4fa5b72-bc1a-4792-adc8-8d5f75ead89c
-1776094493918|GlobalRegistry processing remove e433b0f7-133b-408a-bf9d-9d398296b5d5
-1776094493988|GlobalRegistry processing remove 01ccb070-4f40-4f42-be65-3113454d681d
-1776094493988|GlobalRegistry processing remove meteo-office-north
-1776094494001|GlobalRegistry processing remove eolienne-south
-1776094494072|GlobalRegistry processing remove fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-3f3f0931-697c-416e-8925-7aa6326c410e
-1776094494072|GlobalRegistry processing remove c8e483d9-99a1-4708-8762-a3eaae4d1a82
-1776094494153|GlobalRegistry processing remove 8386de48-3438-479f-a37b-517fb14b716c
-1776094494154|GlobalRegistry processing remove b732ae9b-5c3a-4985-85b8-8f34462ce885
-1776094494237|GlobalRegistry processing remove meteo-office-coast
-1776094494237|GlobalRegistry processing remove 94b11ec6-5de4-4ae1-be2e-a32b7ad79abd
-1776094494320|GlobalRegistry processing remove eolienne-north
-1776094494401|GlobalRegistry processing remove fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-fa903929-d438-47a9-896e-db4858553359
-1776094494525|GlobalRegistry processing remove northjvm-dcc
-1776094494526|GlobalRegistry processing remove broker-gossip-in-southjvm
-1776094494526|GlobalRegistry processing remove broker-gossip-in-coastjvm
-1776094494568|GlobalRegistry processing remove fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-d835ab10-8900-4fbd-9b17-5de3f1899823
-1776094494568|GlobalRegistry processing remove broker-gossip-out-southjvm-to-coastjvm
-1776094494569|GlobalRegistry processing remove broker-gossip-out-coastjvm-to-southjvm
-1776094494650|GlobalRegistry processing remove fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-573046e5-3fe6-49f6-a7cb-1505bd7bf802
-1776094494652|GlobalRegistry processing remove broker-gossip-out-southjvm-to-northjvm
-1776094494652|GlobalRegistry processing remove broker-gossip-out-coastjvm-to-northjvm
-1776094494733|GlobalRegistry processing remove broker-gossip-in-northjvm
-1776094494735|GlobalRegistry processing remove broker-registration-coastjvm
-1776094494736|GlobalRegistry processing remove broker-registration-southjvm
-1776094494815|GlobalRegistry processing remove broker-gossip-out-northjvm-to-southjvm
-1776094494818|GlobalRegistry processing remove broker-publishing-southjvm
-1776094494818|GlobalRegistry processing remove broker-publishing-coastjvm
-1776094494897|GlobalRegistry processing remove broker-gossip-out-northjvm-to-coastjvm
-1776094494900|GlobalRegistry processing remove broker-privileged-coastjvm
-1776094494900|GlobalRegistry processing remove broker-privileged-southjvm
-1776094494979|GlobalRegistry processing remove broker-registration-northjvm
-1776094494982|GlobalRegistry processing remove fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-23ca4dff-e3e4-42e9-a702-72e404f52e28
-1776094494983|GlobalRegistry processing remove fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-7ac0a8e2-b605-44e3-a01a-351390d547b3
-1776094495061|GlobalRegistry processing remove broker-publishing-northjvm
-1776094495065|GlobalRegistry processing remove dd70f355-514f-46c9-9cf5-0018bad167f2
-1776094495066|GlobalRegistry processing remove 62860a19-9556-445a-b02b-bcb75bb62e6d
-1776094495144|GlobalRegistry processing remove broker-privileged-northjvm
-1776094495149|GlobalRegistry processing remove 828edf6e-346e-47e4-8753-fc2f9f9ec220
-1776094495151|GlobalRegistry processing remove 018fc94c-9f82-4aa1-a958-1b0bf3c4bd3f
-1776094495226|GlobalRegistry processing remove fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-db760563-957c-42c7-921e-c9282e1735ec
-1776094495232|GlobalRegistry processing remove 56f65a84-c576-4515-9c4b-9e35e66a46a6
-1776094495234|GlobalRegistry processing remove 5d2e180f-656b-42a7-a7fa-12ed5ead155b
-1776094495310|GlobalRegistry processing remove ea8ba66a-827c-4a12-bd38-5d07a9d5cce9
-1776094495316|GlobalRegistry processing remove a90a8c55-d3d8-4304-a152-8f0ea20526cd
-1776094495320|GlobalRegistry processing remove fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-b55dddbb-6442-459f-be51-810903a344ee
-1776094495391|GlobalRegistry processing remove 9bdf2512-45cd-4a58-8faa-020687224272
-1776094495400|GlobalRegistry processing remove fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-0ccaa603-8009-40b5-a819-29df57ebe37f
-1776094495403|GlobalRegistry processing remove southjvm-dcc
-1776094495473|GlobalRegistry processing remove c346b280-79b6-458d-a700-f16bbbeae2de
-1776094495485|GlobalRegistry processing remove coastjvm-dcc
-1776094495556|GlobalRegistry processing remove 9b2fd240-b84d-443d-a062-658a49ab2ae6
-1776094495568|GlobalRegistry processing remove fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-58234c15-1cfb-4c40-adbe-86bbd78492d7
-1776094495640|GlobalRegistry processing remove clock-server-101
-1776094495764|GlobalRegistry processing shutdown
-1776094495765|GlobalRegistry processing shutdown
-1776094495765|GlobalRegistry processing shutdown
-1776094495766|Global registry shuts down!
+1777293440268|Global registry up and running!
+1777293444282|Global registry accepted the 1th connection.
+1777293444283|GlobalRegistry processing put fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-cb985ea7-cdba-4963-b861-77b36c2a5fad rmi=localhost
+1777293444315|Global registry accepted the 2th connection.
+1777293444316|Global registry accepted the 3th connection.
+1777293444316|All (3) connected!
+1777293444316|GlobalRegistry processing put fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-5ef7eb82-55f2-408a-8c1f-553861edc4e0 rmi=localhost
+1777293444316|GlobalRegistry processing put fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-a540cd86-ca68-4cf0-b91b-652aec308d22 rmi=localhost
+1777293444342|GlobalRegistry processing put fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-b9001fa2-a450-4f0b-a9a0-790e07959481 rmi=localhost
+1777293444376|GlobalRegistry processing put fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-283bfa44-1150-44ef-acd4-7f25dfb6c8c6 rmi=localhost
+1777293444376|GlobalRegistry processing put fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-f2e4be36-1f95-4a9c-8ae0-3ade9c6b9e64 rmi=localhost
+1777293444430|GlobalRegistry processing put broker-registration-northjvm rmi=localhost
+1777293444468|GlobalRegistry processing put broker-registration-coastjvm rmi=localhost
+1777293444468|GlobalRegistry processing put broker-registration-southjvm rmi=localhost
+1777293444518|GlobalRegistry processing put broker-publishing-northjvm rmi=localhost
+1777293444560|GlobalRegistry processing put broker-publishing-southjvm rmi=localhost
+1777293444560|GlobalRegistry processing put broker-publishing-coastjvm rmi=localhost
+1777293444603|GlobalRegistry processing put broker-privileged-northjvm rmi=localhost
+1777293444650|GlobalRegistry processing put broker-privileged-southjvm rmi=localhost
+1777293444651|GlobalRegistry processing put broker-privileged-coastjvm rmi=localhost
+1777293444759|GlobalRegistry processing put broker-gossip-in-northjvm rmi=localhost
+1777293444804|GlobalRegistry processing put broker-gossip-out-northjvm-to-southjvm rmi=localhost
+1777293444839|GlobalRegistry processing put broker-gossip-in-southjvm rmi=localhost
+1777293444849|GlobalRegistry processing put broker-gossip-in-coastjvm rmi=localhost
+1777293444887|GlobalRegistry processing put broker-gossip-out-northjvm-to-coastjvm rmi=localhost
+1777293444890|GlobalRegistry processing put broker-gossip-out-southjvm-to-northjvm rmi=localhost
+1777293444897|GlobalRegistry processing put broker-gossip-out-coastjvm-to-northjvm rmi=localhost
+1777293444972|GlobalRegistry processing put admin-premium rmi=localhost
+1777293444976|GlobalRegistry processing put broker-gossip-out-southjvm-to-coastjvm rmi=localhost
+1777293444983|GlobalRegistry processing put broker-gossip-out-coastjvm-to-southjvm rmi=localhost
+1777293445062|GlobalRegistry processing put eolienne-north rmi=localhost
+1777293445063|GlobalRegistry processing put manager-standard rmi=localhost
+1777293445072|GlobalRegistry processing put eolienne-coast rmi=localhost
+1777293445155|GlobalRegistry processing put meteo-station-north rmi=localhost
+1777293445157|GlobalRegistry processing put eolienne-south rmi=localhost
+1777293445169|GlobalRegistry processing put eolienne-backup rmi=localhost
+1777293445240|GlobalRegistry processing put fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-d74ed23c-e0d2-40e2-b454-7dde89b1870d rmi=localhost
+1777293445250|GlobalRegistry processing put meteo-station-south rmi=localhost
+1777293445261|GlobalRegistry processing put meteo-station-coast rmi=localhost
+1777293445331|GlobalRegistry processing put meteo-office-north rmi=localhost
+1777293445339|GlobalRegistry processing put fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-97c9bede-5019-477f-a40d-d71aa1dea594 rmi=localhost
+1777293445352|GlobalRegistry processing put fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-b5129589-c852-4f05-8a9f-d6040e5f26e8 rmi=localhost
+1777293445414|GlobalRegistry processing put fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-a1524da1-9c22-442d-a6ff-2f0bba8fea5a rmi=localhost
+1777293445427|GlobalRegistry processing put fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-c5460482-2b11-46ca-8ece-7fa708ea456c rmi=localhost
+1777293445442|GlobalRegistry processing put meteo-office-coast rmi=localhost
+1777293445503|GlobalRegistry processing put fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-17577250-c4bb-48ef-be78-524b09cfafad rmi=localhost
+1777293445519|GlobalRegistry processing put southjvm-dcc rmi=localhost
+1777293445525|GlobalRegistry processing put fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-931eda19-3893-49b3-825b-dea816fbd4f2 rmi=localhost
+1777293445588|GlobalRegistry processing put clock-server-101 rmi=localhost
+1777293445616|GlobalRegistry processing put fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-145ebabb-3093-4a66-b166-584d92f352b3 rmi=localhost
+1777293445691|GlobalRegistry processing put fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-dcb70259-45a1-45e8-bc05-b02f1bb87653 rmi=localhost
+1777293445705|GlobalRegistry processing put coastjvm-dcc rmi=localhost
+1777293445777|GlobalRegistry processing put northjvm-dcc rmi=localhost
+1777293445956|GlobalRegistry processing lookup broker-gossip-in-coastjvm
+1777293445956|GlobalRegistry processing lookup broker-gossip-in-southjvm
+1777293445956|GlobalRegistry processing lookup broker-gossip-in-southjvm
+1777293446002|GlobalRegistry processing lookup broker-gossip-in-coastjvm
+1777293446005|GlobalRegistry processing lookup broker-gossip-in-northjvm
+1777293446006|GlobalRegistry processing lookup broker-gossip-in-northjvm
+1777293446144|GlobalRegistry processing put 8e0b9322-60f5-4994-a30a-23d85c80ca83 rmi=localhost
+1777293446147|GlobalRegistry processing put 0799b722-5629-4d82-ae06-1c54868d1349 rmi=localhost
+1777293446148|GlobalRegistry processing put 60c5d59f-28f4-4f8e-a352-aacc3c9601eb rmi=localhost
+1777293446186|GlobalRegistry processing put 75065536-f1b8-4c64-bba2-b524f071caa1 rmi=localhost
+1777293446189|GlobalRegistry processing put 8f4187e1-bd0f-4c9b-b473-eba934921911 rmi=localhost
+1777293446191|GlobalRegistry processing put 21ce7464-e233-4c72-8a43-e00b8ee67cd5 rmi=localhost
+1777293446270|GlobalRegistry processing put 2f7d126f-da2d-45b5-8d45-ce7607f28194 rmi=localhost
+1777293446273|GlobalRegistry processing put dd6f544d-f135-4936-bda0-efcb0900d781 rmi=localhost
+1777293446273|GlobalRegistry processing put 6f73fdbc-8314-45a3-8e1f-1edb53d99d7f rmi=localhost
+1777293446353|GlobalRegistry processing put e52619f2-9a6b-4536-9c14-61d3fef9ca39 rmi=localhost
+1777293446357|GlobalRegistry processing put 3dc450f3-24be-4314-8513-47231fbe417f rmi=localhost
+1777293446359|GlobalRegistry processing put b9ac3cce-993b-48de-b8f1-4ff5fd06c4e4 rmi=localhost
+1777293446435|GlobalRegistry processing put cb8e958d-3b0f-48ee-a302-d3315a1bfd8b rmi=localhost
+1777293446440|GlobalRegistry processing put 4c5f57e5-8ee5-4ac4-9ac0-df0a4ff571d3 rmi=localhost
+1777293446441|GlobalRegistry processing put 6976d510-2b13-4820-817a-6690209a6f47 rmi=localhost
+1777293446517|GlobalRegistry processing put 64b0c386-a6f5-492c-85cc-127eb306cab9 rmi=localhost
+1777293446522|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-a1e20bb3-df13-4590-9234-a21e4fd5b154 rmi=localhost
+1777293446523|GlobalRegistry processing put bb36c5ec-8f89-4e05-8972-6cc064da81e1 rmi=localhost
+1777293446599|GlobalRegistry processing put abc00295-1718-4ab8-a5c3-3955100785c6 rmi=localhost
+1777293446605|GlobalRegistry processing put e1c4af48-d3e4-4681-ac1e-6033540df0f4 rmi=localhost
+1777293446605|GlobalRegistry processing put 34422843-4fdd-41dd-a2dc-f7fe1aa6cec9 rmi=localhost
+1777293446681|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-1524c55c-072f-4b52-951e-8e0a1eca955a rmi=localhost
+1777293446687|GlobalRegistry processing lookup clock-server-101
+1777293446687|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-847b8039-c680-42ef-bb54-23d72475c531 rmi=localhost
+1777293446763|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-8ba56809-774d-457f-ae83-ffec5544e1e2 rmi=localhost
+1777293446769|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-ac6c2e5c-92d1-455c-bf7b-170e532f79c0 rmi=localhost
+1777293446769|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-28faee42-4002-4bab-b140-2251f0f7f168 rmi=localhost
+1777293446844|GlobalRegistry processing put 675dcc25-f800-4368-8b0c-0a711743bc5f rmi=localhost
+1777293446852|GlobalRegistry processing put 9e2f9d76-c481-4a41-a889-45026ef5198d rmi=localhost
+1777293446853|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-a1e20bb3-df13-4590-9234-a21e4fd5b154
+1777293446926|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-8ba56809-774d-457f-ae83-ffec5544e1e2
+1777293446936|GlobalRegistry processing lookup clock-server-101
+1777293446936|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-c00a285d-0f86-4688-9d67-839bd49943f2 rmi=localhost
+1777293447008|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-1524c55c-072f-4b52-951e-8e0a1eca955a
+1777293447018|GlobalRegistry processing lookup clock-server-101
+1777293447020|GlobalRegistry processing lookup clock-server-101
+1777293447091|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-b64d786f-3a2b-462d-84e4-04cffc95c02b rmi=localhost
+1777293447101|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-b59821fc-0157-4f21-b9cb-1cfe1a79c7a4 rmi=localhost
+1777293447104|GlobalRegistry processing lookup clock-server-101
+1777293447173|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-343974b0-9c53-4abf-9a4b-51ebb64635f4 rmi=localhost
+1777293447183|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-847b8039-c680-42ef-bb54-23d72475c531
+1777293447186|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-ac6c2e5c-92d1-455c-bf7b-170e532f79c0
+1777293447256|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-b64d786f-3a2b-462d-84e4-04cffc95c02b
+1777293447266|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-28faee42-4002-4bab-b140-2251f0f7f168
+1777293447270|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-c00a285d-0f86-4688-9d67-839bd49943f2
+1777293447338|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-343974b0-9c53-4abf-9a4b-51ebb64635f4
+1777293447348|GlobalRegistry processing put fr.sorbonne_u.utils.aclocks.ClocksServerCI-a395a915-ab81-4a36-918a-be5bb2e06df7 rmi=localhost
+1777293447430|GlobalRegistry processing lookup clock-server-101
+1777293447514|GlobalRegistry processing lookup clock-server-101
+1777293447597|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-a395a915-ab81-4a36-918a-be5bb2e06df7
+1777293447679|GlobalRegistry processing remove fr.sorbonne_u.utils.aclocks.ClocksServerCI-b59821fc-0157-4f21-b9cb-1cfe1a79c7a4
+1777293448722|GlobalRegistry processing put 2fdb974a-7c70-4b63-bdc1-b17283e7f452 rmi=localhost
+1777293448918|GlobalRegistry processing put af7f2e68-5475-40f6-be4c-acbceaa70be4 rmi=localhost
+1777293449424|GlobalRegistry processing put 694c0ab6-5f6c-433d-8311-eea9cb46a882 rmi=localhost
+1777293449620|GlobalRegistry processing put 54ad4950-4f97-4029-b3bb-dedd27fb38ab rmi=localhost
+1777293450218|GlobalRegistry processing put cc482cf0-cceb-403a-a5e2-fc7c720ec80e rmi=localhost
+1777293450219|GlobalRegistry processing put c9e7eee5-21d2-4716-a2e7-aba9e99c8aa3 rmi=localhost
+1777293450224|GlobalRegistry processing put c3e104f7-afe6-4535-a212-4b217331b49a rmi=localhost
+1777293450266|GlobalRegistry processing put b4374533-2fa1-4679-9ab9-1c687890e31f rmi=localhost
+1777293451218|GlobalRegistry processing put 975902b2-dd59-48bb-ac6b-220804b7f783 rmi=localhost
+1777293451219|GlobalRegistry processing put dc328900-89e7-43e5-9710-7f57d27ec363 rmi=localhost
+1777293451219|GlobalRegistry processing put 47821809-2c44-42c9-9dc1-aed3f72f7cff rmi=localhost
+1777293451420|GlobalRegistry processing put 55f42128-a58f-4d6c-84d3-38a9a18c9f34 rmi=localhost
+1777293451421|GlobalRegistry processing put 51a8ac86-77a6-4b4f-bfe2-593efa7fcded rmi=localhost
+1777293451421|GlobalRegistry processing put fb44dccb-208c-41f4-9f79-f3431c1a2071 rmi=localhost
+1777293451617|GlobalRegistry processing put 0ac92799-ee3f-423d-87f3-d357d5ba9e62 rmi=localhost
+1777293451620|GlobalRegistry processing put a7e18f3f-a4da-4e6d-9e9b-ea3a31d56ad3 rmi=localhost
+1777293451815|GlobalRegistry processing put 51430a07-1ff9-4a18-8434-7dfe343d1070 rmi=localhost
+1777293451816|GlobalRegistry processing put 0445dd1b-6da0-49d4-83d1-0f1f4f55aeb5 rmi=localhost
+1777293507182|GlobalRegistry processing remove fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-cb985ea7-cdba-4963-b861-77b36c2a5fad
+1777293507182|GlobalRegistry processing remove eolienne-backup
+1777293507183|GlobalRegistry processing remove 54ad4950-4f97-4029-b3bb-dedd27fb38ab
+1777293507224|GlobalRegistry processing remove af7f2e68-5475-40f6-be4c-acbceaa70be4
+1777293507225|GlobalRegistry processing remove eolienne-coast
+1777293507226|GlobalRegistry processing remove e1c4af48-d3e4-4681-ac1e-6033540df0f4
+1777293507307|GlobalRegistry processing remove abc00295-1718-4ab8-a5c3-3955100785c6
+1777293507307|GlobalRegistry processing remove fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-145ebabb-3093-4a66-b166-584d92f352b3
+1777293507310|GlobalRegistry processing remove dd6f544d-f135-4936-bda0-efcb0900d781
+1777293507391|GlobalRegistry processing remove 8e0b9322-60f5-4994-a30a-23d85c80ca83
+1777293507391|GlobalRegistry processing remove fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-a540cd86-ca68-4cf0-b91b-652aec308d22
+1777293507393|GlobalRegistry processing remove manager-standard
+1777293507473|GlobalRegistry processing remove admin-premium
+1777293507475|GlobalRegistry processing remove meteo-station-coast
+1777293507476|GlobalRegistry processing remove fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-c5460482-2b11-46ca-8ece-7fa708ea456c
+1777293507554|GlobalRegistry processing remove meteo-station-north
+1777293507558|GlobalRegistry processing remove meteo-station-south
+1777293507558|GlobalRegistry processing remove meteo-office-coast
+1777293507636|GlobalRegistry processing remove meteo-office-north
+1777293507642|GlobalRegistry processing remove fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-5ef7eb82-55f2-408a-8c1f-553861edc4e0
+1777293507719|GlobalRegistry processing remove eolienne-north
+1777293507725|GlobalRegistry processing remove eolienne-south
+1777293507801|GlobalRegistry processing remove fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-17577250-c4bb-48ef-be78-524b09cfafad
+1777293507883|GlobalRegistry processing remove fr.sorbonne_u.components.reflection.interfaces.ReflectionCI-dcb70259-45a1-45e8-bc05-b02f1bb87653
+1777293508008|GlobalRegistry processing remove 8f4187e1-bd0f-4c9b-b473-eba934921911
+1777293508008|GlobalRegistry processing remove broker-gossip-in-northjvm
+1777293508008|GlobalRegistry processing remove southjvm-dcc
+1777293508049|GlobalRegistry processing remove broker-gossip-out-northjvm-to-southjvm
+1777293508049|GlobalRegistry processing remove bb36c5ec-8f89-4e05-8972-6cc064da81e1
+1777293508051|GlobalRegistry processing remove fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-97c9bede-5019-477f-a40d-d71aa1dea594
+1777293508131|GlobalRegistry processing remove broker-gossip-out-northjvm-to-coastjvm
+1777293508132|GlobalRegistry processing remove 34422843-4fdd-41dd-a2dc-f7fe1aa6cec9
+1777293508134|GlobalRegistry processing remove 60c5d59f-28f4-4f8e-a352-aacc3c9601eb
+1777293508213|GlobalRegistry processing remove broker-registration-northjvm
+1777293508214|GlobalRegistry processing remove 0799b722-5629-4d82-ae06-1c54868d1349
+1777293508217|GlobalRegistry processing remove 4c5f57e5-8ee5-4ac4-9ac0-df0a4ff571d3
+1777293508295|GlobalRegistry processing remove broker-publishing-northjvm
+1777293508299|GlobalRegistry processing remove coastjvm-dcc
+1777293508299|GlobalRegistry processing remove 51a8ac86-77a6-4b4f-bfe2-593efa7fcded
+1777293508377|GlobalRegistry processing remove broker-privileged-northjvm
+1777293508383|GlobalRegistry processing remove broker-gossip-in-southjvm
+1777293508383|GlobalRegistry processing remove broker-gossip-in-coastjvm
+1777293508460|GlobalRegistry processing remove fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-b9001fa2-a450-4f0b-a9a0-790e07959481
+1777293508466|GlobalRegistry processing remove broker-gossip-out-southjvm-to-coastjvm
+1777293508466|GlobalRegistry processing remove broker-gossip-out-coastjvm-to-southjvm
+1777293508543|GlobalRegistry processing remove 975902b2-dd59-48bb-ac6b-220804b7f783
+1777293508549|GlobalRegistry processing remove broker-gossip-out-southjvm-to-northjvm
+1777293508549|GlobalRegistry processing remove broker-gossip-out-coastjvm-to-northjvm
+1777293508625|GlobalRegistry processing remove 2fdb974a-7c70-4b63-bdc1-b17283e7f452
+1777293508632|GlobalRegistry processing remove broker-registration-coastjvm
+1777293508632|GlobalRegistry processing remove broker-registration-southjvm
+1777293508707|GlobalRegistry processing remove 0ac92799-ee3f-423d-87f3-d357d5ba9e62
+1777293508714|GlobalRegistry processing remove broker-publishing-southjvm
+1777293508715|GlobalRegistry processing remove broker-publishing-coastjvm
+1777293508790|GlobalRegistry processing remove cc482cf0-cceb-403a-a5e2-fc7c720ec80e
+1777293508797|GlobalRegistry processing remove broker-privileged-southjvm
+1777293508797|GlobalRegistry processing remove broker-privileged-coastjvm
+1777293508873|GlobalRegistry processing remove fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-d74ed23c-e0d2-40e2-b454-7dde89b1870d
+1777293508881|GlobalRegistry processing remove fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-283bfa44-1150-44ef-acd4-7f25dfb6c8c6
+1777293508881|GlobalRegistry processing remove fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-f2e4be36-1f95-4a9c-8ae0-3ade9c6b9e64
+1777293508955|GlobalRegistry processing remove 64b0c386-a6f5-492c-85cc-127eb306cab9
+1777293508964|GlobalRegistry processing remove a7e18f3f-a4da-4e6d-9e9b-ea3a31d56ad3
+1777293508964|GlobalRegistry processing remove 694c0ab6-5f6c-433d-8311-eea9cb46a882
+1777293509038|GlobalRegistry processing remove 75065536-f1b8-4c64-bba2-b524f071caa1
+1777293509046|GlobalRegistry processing remove c9e7eee5-21d2-4716-a2e7-aba9e99c8aa3
+1777293509047|GlobalRegistry processing remove b4374533-2fa1-4679-9ab9-1c687890e31f
+1777293509119|GlobalRegistry processing remove 55f42128-a58f-4d6c-84d3-38a9a18c9f34
+1777293509129|GlobalRegistry processing remove dc328900-89e7-43e5-9710-7f57d27ec363
+1777293509129|GlobalRegistry processing remove 47821809-2c44-42c9-9dc1-aed3f72f7cff
+1777293509203|GlobalRegistry processing remove fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-a1524da1-9c22-442d-a6ff-2f0bba8fea5a
+1777293509214|GlobalRegistry processing remove c3e104f7-afe6-4535-a212-4b217331b49a
+1777293509216|GlobalRegistry processing remove 21ce7464-e233-4c72-8a43-e00b8ee67cd5
+1777293509286|GlobalRegistry processing remove 51430a07-1ff9-4a18-8434-7dfe343d1070
+1777293509297|GlobalRegistry processing remove fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-b5129589-c852-4f05-8a9f-d6040e5f26e8
+1777293509297|GlobalRegistry processing remove 3dc450f3-24be-4314-8513-47231fbe417f
+1777293509368|GlobalRegistry processing remove e52619f2-9a6b-4536-9c14-61d3fef9ca39
+1777293509379|GlobalRegistry processing remove 6f73fdbc-8314-45a3-8e1f-1edb53d99d7f
+1777293509451|GlobalRegistry processing remove 675dcc25-f800-4368-8b0c-0a711743bc5f
+1777293509463|GlobalRegistry processing remove 6976d510-2b13-4820-817a-6690209a6f47
+1777293509534|GlobalRegistry processing remove 2f7d126f-da2d-45b5-8d45-ce7607f28194
+1777293509546|GlobalRegistry processing remove fb44dccb-208c-41f4-9f79-f3431c1a2071
+1777293509617|GlobalRegistry processing remove cb8e958d-3b0f-48ee-a302-d3315a1bfd8b
+1777293509629|GlobalRegistry processing remove fr.sorbonne_u.components.tasks_management.interfaces.AbnormalTerminationNotificationCI-931eda19-3893-49b3-825b-dea816fbd4f2
+1777293509701|GlobalRegistry processing remove clock-server-101
+1777293509711|GlobalRegistry processing remove 9e2f9d76-c481-4a41-a889-45026ef5198d
+1777293509783|GlobalRegistry processing remove northjvm-dcc
+1777293509794|GlobalRegistry processing remove b9ac3cce-993b-48de-b8f1-4ff5fd06c4e4
+1777293509878|GlobalRegistry processing remove 0445dd1b-6da0-49d4-83d1-0f1f4f55aeb5
+1777293509962|GlobalRegistry processing shutdown
+1777293509962|GlobalRegistry processing shutdown
+1777293509962|GlobalRegistry processing shutdown
+1777293509962|Global registry shuts down!
