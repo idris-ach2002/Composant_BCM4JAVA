@@ -33,7 +33,7 @@ public class CVMTimed extends AbstractCVM {
 	public static final String START_INSTANT = "2026-02-24T09:00:00.00Z";
 	public static final String END_INSTANT   = "2026-02-24T09:04:20.00Z";
 
-	public static final long DELAY_TO_START = 4000L;
+	public static final long DELAY_TO_START = 7000L;
 	public static final long END_SLEEP_DURATION = 8000L;
 	public static final double ACCELERATION_FACTOR = 10.0;
 
