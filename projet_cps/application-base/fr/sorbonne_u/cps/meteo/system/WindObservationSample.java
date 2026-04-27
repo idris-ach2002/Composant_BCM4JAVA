@@ -17,7 +17,7 @@ public final class WindObservationSample implements Serializable {
 	private final double directionDeg;
 	private final double gust;
 
-	private WindObservationSample(double speed, double directionDeg, double gust) {
+	public WindObservationSample(double speed, double directionDeg, double gust) {
 		if (Double.isNaN(speed) || speed < 0.0) {
 			throw new IllegalArgumentException("speed must be a positive number");
 		}

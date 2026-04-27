@@ -8,7 +8,7 @@ public final class OfficeIdentifier implements Serializable, Comparable<OfficeId
 
 	private final String value;
 
-	private OfficeIdentifier(String value) {
+	public OfficeIdentifier(String value) {
 		if (value == null || value.trim().isEmpty()) {
 			throw new IllegalArgumentException("office identifier must be non empty");
 		}

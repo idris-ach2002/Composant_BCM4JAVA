@@ -1,62 +1,41 @@
-1777293441149|DCVM Cyclic Barrier up and running!
-1777293442089|DCVM Cyclic Barrier accepts: northjvm localhost 53184
-1777293442091|DCVM Cyclic Barrier has received 1 out of 3 expected.
-1777293443074|DCVM Cyclic Barrier accepts: southjvm localhost 53190
-1777293443075|DCVM Cyclic Barrier has received 2 out of 3 expected.
-1777293444070|All connected!
-1777293444071|DCVM Cyclic Barrier accepts: coastjvm localhost 56968
-1777293444072|DCVM Cyclic Barrier has received 3 out of 3 expected.
-1777293444072|DCVM Cyclic Barrier releases 3 sites.
-1777293444077|DCVM Cyclic Barrier accepts: northjvm localhost 53184
-1777293444077|DCVM Cyclic Barrier has received 1 out of 3 expected.
-1777293444090|DCVM Cyclic Barrier accepts: southjvm localhost 53190
-1777293444091|DCVM Cyclic Barrier has received 2 out of 3 expected.
-1777293444129|DCVM Cyclic Barrier accepts: coastjvm localhost 56968
-1777293444130|DCVM Cyclic Barrier has received 3 out of 3 expected.
-1777293444130|DCVM Cyclic Barrier releases 3 sites.
-1777293445562|DCVM Cyclic Barrier accepts: southjvm localhost 53190
-1777293445562|DCVM Cyclic Barrier has received 1 out of 3 expected.
-1777293445789|DCVM Cyclic Barrier accepts: coastjvm localhost 56968
-1777293445790|DCVM Cyclic Barrier has received 2 out of 3 expected.
-1777293445819|DCVM Cyclic Barrier accepts: northjvm localhost 53184
-1777293445819|DCVM Cyclic Barrier has received 3 out of 3 expected.
-1777293445819|DCVM Cyclic Barrier releases 3 sites.
-1777293445821|DCVM Cyclic Barrier accepts: southjvm localhost 53190
-1777293445822|DCVM Cyclic Barrier has received 1 out of 3 expected.
-1777293445860|DCVM Cyclic Barrier accepts: northjvm localhost 53184
-1777293445861|DCVM Cyclic Barrier accepts: coastjvm localhost 56968
-1777293445861|DCVM Cyclic Barrier has received 2 out of 3 expected.
-1777293445861|DCVM Cyclic Barrier has received 3 out of 3 expected.
-1777293445861|DCVM Cyclic Barrier releases 3 sites.
-1777293446052|DCVM Cyclic Barrier accepts: southjvm localhost 53190
-1777293446052|DCVM Cyclic Barrier has received 1 out of 3 expected.
-1777293446087|DCVM Cyclic Barrier accepts: northjvm localhost 53184
-1777293446087|DCVM Cyclic Barrier has received 2 out of 3 expected.
-1777293446092|DCVM Cyclic Barrier accepts: coastjvm localhost 56968
-1777293446093|DCVM Cyclic Barrier has received 3 out of 3 expected.
-1777293446093|DCVM Cyclic Barrier releases 3 sites.
-1777293507097|DCVM Cyclic Barrier accepts: southjvm localhost 53190
-1777293507097|DCVM Cyclic Barrier has received 1 out of 3 expected.
-1777293507138|DCVM Cyclic Barrier accepts: coastjvm localhost 56968
-1777293507138|DCVM Cyclic Barrier has received 2 out of 3 expected.
-1777293507138|DCVM Cyclic Barrier accepts: northjvm localhost 53184
-1777293507139|DCVM Cyclic Barrier has received 3 out of 3 expected.
-1777293507139|DCVM Cyclic Barrier releases 3 sites.
-1777293507640|DCVM Cyclic Barrier accepts: coastjvm localhost 56968
-1777293507641|DCVM Cyclic Barrier has received 1 out of 3 expected.
-1777293507766|DCVM Cyclic Barrier accepts: southjvm localhost 53190
-1777293507767|DCVM Cyclic Barrier has received 2 out of 3 expected.
-1777293507966|DCVM Cyclic Barrier accepts: northjvm localhost 53184
-1777293507966|DCVM Cyclic Barrier has received 3 out of 3 expected.
-1777293507966|DCVM Cyclic Barrier releases 3 sites.
-1777293509339|DCVM Cyclic Barrier accepts: southjvm localhost 53190
-1777293509340|DCVM Cyclic Barrier has received 1 out of 3 expected.
-1777293509866|DCVM Cyclic Barrier accepts: northjvm localhost 53184
-1777293509867|DCVM Cyclic Barrier has received 2 out of 3 expected.
-1777293509920|DCVM Cyclic Barrier accepts: coastjvm localhost 56968
-1777293509920|DCVM Cyclic Barrier has received 3 out of 3 expected.
-1777293509920|DCVM Cyclic Barrier releases 3 sites.
-1777293509929|DCVMCyclicBarrier.run() finished.
-1777293509929|DCVMCyclicBarrier.run() finished.
-1777293509929|DCVMCyclicBarrier.run() finished.
-1777293509929|DCVM Cyclic Barrier shuts down!
+1777322060821|DCVM Cyclic Barrier up and running!
+1777322061766|DCVM Cyclic Barrier accepts: northjvm localhost 43658
+1777322061767|DCVM Cyclic Barrier has received 1 out of 3 expected.
+1777322062750|DCVM Cyclic Barrier accepts: southjvm localhost 43664
+1777322062751|DCVM Cyclic Barrier has received 2 out of 3 expected.
+1777322063752|All connected!
+1777322063753|DCVM Cyclic Barrier accepts: coastjvm localhost 43676
+1777322063754|DCVM Cyclic Barrier has received 3 out of 3 expected.
+1777322063754|DCVM Cyclic Barrier releases 3 sites.
+1777322063756|DCVM Cyclic Barrier accepts: northjvm localhost 43658
+1777322063756|DCVM Cyclic Barrier has received 1 out of 3 expected.
+1777322063769|DCVM Cyclic Barrier accepts: southjvm localhost 43664
+1777322063770|DCVM Cyclic Barrier has received 2 out of 3 expected.
+1777322063816|DCVM Cyclic Barrier accepts: coastjvm localhost 43676
+1777322063816|DCVM Cyclic Barrier has received 3 out of 3 expected.
+1777322063816|DCVM Cyclic Barrier releases 3 sites.
+1777322065287|DCVM Cyclic Barrier accepts: southjvm localhost 43664
+1777322065288|DCVM Cyclic Barrier has received 1 out of 3 expected.
+1777322065492|DCVM Cyclic Barrier accepts: coastjvm localhost 43676
+1777322065492|DCVM Cyclic Barrier has received 2 out of 3 expected.
+1777322065519|DCVM Cyclic Barrier accepts: northjvm localhost 43658
+1777322065519|DCVM Cyclic Barrier has received 3 out of 3 expected.
+1777322065519|DCVM Cyclic Barrier releases 3 sites.
+1777322065520|DCVM Cyclic Barrier accepts: southjvm localhost 43664
+1777322065521|DCVM Cyclic Barrier has received 1 out of 3 expected.
+1777322065561|DCVM Cyclic Barrier accepts: northjvm localhost 43658
+1777322065561|DCVM Cyclic Barrier accepts: coastjvm localhost 43676
+1777322065561|DCVM Cyclic Barrier has received 2 out of 3 expected.
+1777322065562|DCVM Cyclic Barrier has received 3 out of 3 expected.
+1777322065562|DCVM Cyclic Barrier releases 3 sites.
+1777322065748|DCVM Cyclic Barrier accepts: southjvm localhost 43664
+1777322065749|DCVM Cyclic Barrier has received 1 out of 3 expected.
+1777322065785|DCVM Cyclic Barrier accepts: northjvm localhost 43658
+1777322065786|DCVM Cyclic Barrier has received 2 out of 3 expected.
+1777322065789|DCVM Cyclic Barrier accepts: coastjvm localhost 43676
+1777322065789|DCVM Cyclic Barrier has received 3 out of 3 expected.
+1777322065789|DCVM Cyclic Barrier releases 3 sites.
+1777322094532|DCVMCyclicBarrier.run() finished.
+1777322095618|DCVMCyclicBarrier.run() finished.
+1777322096456|DCVMCyclicBarrier.run() finished.
+1777322096456|DCVM Cyclic Barrier shuts down!

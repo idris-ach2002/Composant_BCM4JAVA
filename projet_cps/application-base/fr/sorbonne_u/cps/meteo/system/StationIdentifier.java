@@ -8,7 +8,7 @@ public final class StationIdentifier implements Serializable, Comparable<Station
 
 	private final String value;
 
-	private StationIdentifier(String value) {
+	public StationIdentifier(String value) {
 		if (value == null || value.trim().isEmpty()) {
 			throw new IllegalArgumentException("station identifier must be non empty");
 		}
