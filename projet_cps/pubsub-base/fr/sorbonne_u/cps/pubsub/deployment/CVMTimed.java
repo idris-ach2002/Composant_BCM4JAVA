@@ -42,13 +42,7 @@ public class CVMTimed extends AbstractCVM {
 	 */
 	public static final String END_INSTANT   = "2026-02-24T09:04:20.00Z";
 
-	/**
-	 * Attribute storing the delay to start associated with this instance.
-	 */
-	public static final long DELAY_TO_START = 4000L;
-	/**
-	 * Attribute storing the end sleep duration associated with this instance.
-	 */
+	public static final long DELAY_TO_START = 7000L;
 	public static final long END_SLEEP_DURATION = 8000L;
 	/**
 	 * Attribute storing the acceleration factor associated with this instance.
