@@ -9,15 +9,50 @@ import fr.sorbonne_u.cps.meteo.interfaces.PositionI;
  * leaking coordinates outside the value object.
  */
 public class Position implements PositionI {
+	/**
+	 * Attribute storing the serial version uid associated with this instance.
+	 */
 	private static final long serialVersionUID = 1L;
 
+	/**
+	 * Attribute storing the x associated with this instance.
+	 */
 	private final double x;
+	/**
+	 * Attribute storing the y associated with this instance.
+	 */
 	private final double y;
 
+	/**
+	 * Create an instance of <code>Position</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param x	the x used by this operation.
+	 * @param y	the y used by this operation.
+	 */
 	public Position(int x, int y) {
 		this((double) x, (double) y);
 	}
 
+	/**
+	 * Create an instance of <code>Position</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param x	the x used by this operation.
+	 * @param y	the y used by this operation.
+	 */
 	public Position(double x, double y) {
 		if (Double.isNaN(x) || Double.isNaN(y)) {
 			throw new IllegalArgumentException("coordinates must be numbers");
@@ -36,6 +71,19 @@ public class Position implements PositionI {
 		return (int) Math.round(this.y);
 	}
 
+	/**
+	 * Return the distance to value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param other	the other used by this operation.
+	 * @return	the result produced by this operation.
+	 */
 	public double distanceTo(PositionI other) {
 		Position p = asPosition(other);
 		double dx = p.x - this.x;
@@ -43,6 +91,19 @@ public class Position implements PositionI {
 		return Math.sqrt(dx * dx + dy * dy);
 	}
 
+	/**
+	 * Return the squared distance to value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param other	the other used by this operation.
+	 * @return	the result produced by this operation.
+	 */
 	public double squaredDistanceTo(PositionI other) {
 		Position p = asPosition(other);
 		double dx = p.x - this.x;
@@ -60,6 +121,19 @@ public class Position implements PositionI {
 				- (pb.y - this.y) * (pc.x - this.x);
 	}
 
+	/**
+	 * Return the same coordinates value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param other	the other used by this operation.
+	 * @return	the result produced by this operation.
+	 */
 	public boolean sameCoordinates(PositionI other) {
 		if (!(other instanceof Position)) {
 			return false;
@@ -68,6 +142,19 @@ public class Position implements PositionI {
 		return Double.compare(this.x, p.x) == 0 && Double.compare(this.y, p.y) == 0;
 	}
 
+	/**
+	 * Return the as position value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param p	the p used by this operation.
+	 * @return	the result produced by this operation.
+	 */
 	private static Position asPosition(PositionI p) {
 		if (!(p instanceof Position)) {
 			throw new IllegalArgumentException("unsupported PositionI implementation: " + p);
@@ -75,16 +162,54 @@ public class Position implements PositionI {
 		return (Position) p;
 	}
 
+	/**
+	 * Implementation of the inherited <code>equals</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param p	the p used by this operation.
+	 * @return	the result produced by this operation.
+	 */
 	@Override
 	public boolean equals(PositionI p) {
 		return sameCoordinates(p);
 	}
 
+	/**
+	 * Implementation of the inherited <code>equals</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param obj	the obj used by this operation.
+	 * @return	the result produced by this operation.
+	 */
 	@Override
 	public boolean equals(Object obj) {
 		return obj instanceof Position && sameCoordinates((Position) obj);
 	}
 
+	/**
+	 * Implementation of the inherited <code>hashCode</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 */
 	@Override
 	public int hashCode() {
 		long xBits = Double.doubleToLongBits(this.x);
@@ -94,6 +219,18 @@ public class Position implements PositionI {
 		return result;
 	}
 
+	/**
+	 * Implementation of the inherited <code>toString</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 */
 	@Override
 	public String toString() {
 		return "Position(" + this.x + ", " + this.y + ")";

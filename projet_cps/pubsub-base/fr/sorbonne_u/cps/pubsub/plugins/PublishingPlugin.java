@@ -14,36 +14,151 @@ import fr.sorbonne_u.cps.pubsub.plugins.interfaces.ClientPublicationI;
 import fr.sorbonne_u.cps.pubsub.system.broker.PublishingConnector;
 import fr.sorbonne_u.cps.pubsub.system.ports.ClientOutboundPort;
 
+/**
+ * The class <code>PublishingPlugin</code> documents the role played by this type
+ * in the CPS component-based publish/subscribe application.
+ *
+ * <p><strong>Description</strong></p>
+ *
+ * <p>This type is part of the documented project sources and follows the
+ * contract-oriented documentation style used by the provided interfaces.</p>
+ *
+ * <p><strong>Implementation Invariants</strong></p>
+ *
+ * <pre>
+ * invariant	{@code true}	// no implementation invariant.
+ * </pre>
+ *
+ * <p><strong>Invariants</strong></p>
+ *
+ * <pre>
+ * invariant	{@code true}	// no invariant.
+ * </pre>
+ */
 public class PublishingPlugin extends AbstractPlugin implements ClientPublicationI {
+	/**
+	 * Attribute storing the serial version uid associated with this instance.
+	 */
 	private static final long serialVersionUID = 1L;
 
+	/**
+	 * Attribute storing the pub out associated with this instance.
+	 */
 	protected ClientOutboundPort pubOut;
+	/**
+	 * Attribute storing the pub out uri associated with this instance.
+	 */
 	protected String pubOutURI;
+	/**
+	 * Attribute storing the broker publishing inbound uri associated with this instance.
+	 */
 	protected String brokerPublishingInboundURI;
+	/**
+	 * Attribute storing the reception port uri associated with this instance.
+	 */
 	protected String receptionPortURI;
+	/**
+	 * Attribute storing the abnormal termination notification inbound port uri associated with this instance.
+	 */
 	protected String abnormalTerminationNotificationInboundPortURI;
+	/**
+	 * Attribute storing the registration plugin associated with this instance.
+	 */
 	protected RegistrationPlugin registrationPlugin;
 
+	/**
+	 * Execute the <code>setBrokerPublishingInboundURI</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param uri	the uri used by this operation.
+	 */
 	public void setBrokerPublishingInboundURI(String uri) {
 		this.brokerPublishingInboundURI = uri;
 	}
 
+	/**
+	 * Execute the <code>setReceptionPortURI</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param uri	the uri used by this operation.
+	 */
 	public void setReceptionPortURI(String uri) {
 		this.receptionPortURI = uri;
 	}
 
+	/**
+	 * Execute the <code>setRegistrationPlugin</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param registrationPlugin	the registration plugin used by this operation.
+	 */
 	public void setRegistrationPlugin(RegistrationPlugin registrationPlugin) {
 		this.registrationPlugin = registrationPlugin;
 	}
 
+	/**
+	 * Execute the <code>setAbnormalTerminationNotificationInboundPortURI</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param abnormalTerminationNotificationInboundPortURI	the abnormal termination notification inbound port uri used by this operation.
+	 */
 	public void setAbnormalTerminationNotificationInboundPortURI(String abnormalTerminationNotificationInboundPortURI) {
 		this.abnormalTerminationNotificationInboundPortURI = abnormalTerminationNotificationInboundPortURI;
 	}
 
+	/**
+	 * Return the get publication services reference value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 */
 	public PublishingCI getPublicationServicesReference() {
 		return this.pubOut;
 	}
 
+	/**
+	 * Implementation of the inherited <code>installOn</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param owner	the owner used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public void installOn(ComponentI owner) throws Exception {
 		super.installOn(owner);
@@ -53,11 +168,35 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 		this.pubOut.publishPort();
 	}
 
+	/**
+	 * Implementation of the inherited <code>initialise</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public void initialise() throws Exception {
 		super.initialise();
 	}
 
+	/**
+	 * Implementation of the inherited <code>finalise</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public void finalise() throws Exception {
 		try {
@@ -69,6 +208,18 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 		super.finalise();
 	}
 
+	/**
+	 * Implementation of the inherited <code>uninstall</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public void uninstall() throws Exception {
 		try {
@@ -85,12 +236,36 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 		super.uninstall();
 	}
 
+	/**
+	 * Execute the <code>ensureRegistrationPlugin</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 */
 	protected void ensureRegistrationPlugin() throws UnknownClientException {
 		if (this.registrationPlugin == null) {
 			throw new UnknownClientException("registration plugin not set in PublishingPlugin");
 		}
 	}
 
+	/**
+	 * Execute the <code>ensureRegistered</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 */
 	protected void ensureRegistered() throws UnknownClientException {
 		this.ensureRegistrationPlugin();
 		if (!this.registrationPlugin.registered()) {
@@ -98,6 +273,19 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 		}
 	}
 
+	/**
+	 * Return the resolve publishing inbound uri value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 */
 	protected String resolvePublishingInboundURI() throws UnknownClientException {
 		if (this.brokerPublishingInboundURI != null && !this.brokerPublishingInboundURI.isEmpty()) {
 			return this.brokerPublishingInboundURI;
@@ -110,6 +298,18 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 		return uri;
 	}
 
+	/**
+	 * Execute the <code>ensureConnected</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 */
 	protected void ensureConnected() throws UnknownClientException {
 		String targetURI = this.resolvePublishingInboundURI();
 		try {
@@ -130,6 +330,20 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 		}
 	}
 
+	/**
+	 * Execute the <code>ensureChannelExists</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 * @throws UnknownChannelException	if the operation cannot be completed.
+	 */
 	protected void ensureChannelExists(String channel)
 	throws UnknownClientException, UnknownChannelException {
 		this.ensureRegistrationPlugin();
@@ -144,6 +358,19 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>channelExist</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @return	the result produced by this operation.
+	 */
 	@Override
 	public boolean channelExist(String channel) {
 		try {
@@ -153,6 +380,21 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>channelAuthorised</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @return	the result produced by this operation.
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 * @throws UnknownChannelException	if the operation cannot be completed.
+	 */
 	@Override
 	public boolean channelAuthorised(String channel)
 	throws UnknownClientException, UnknownChannelException {
@@ -161,6 +403,22 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 		return this.registrationPlugin.channelAuthorised(channel);
 	}
 
+	/**
+	 * Implementation of the inherited <code>publish</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param message	the message used by this operation.
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 * @throws UnknownChannelException	if the operation cannot be completed.
+	 * @throws UnauthorisedClientException	if the operation cannot be completed.
+	 */
 	@Override
 	public void publish(String channel, MessageI message)
 	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
@@ -177,6 +435,22 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>publish</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param messages	the messages used by this operation.
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 * @throws UnknownChannelException	if the operation cannot be completed.
+	 * @throws UnauthorisedClientException	if the operation cannot be completed.
+	 */
 	@Override
 	public void publish(String channel, ArrayList<MessageI> messages)
 	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
@@ -193,6 +467,19 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>asyncPublishAndNotify</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param message	the message used by this operation.
+	 */
 	@Override
 	public void asyncPublishAndNotify(String channel, MessageI message) {
 		try {
@@ -217,6 +504,19 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>asyncPublishAndNotify</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param messages	the messages used by this operation.
+	 */
 	@Override
 	public void asyncPublishAndNotify(String channel, ArrayList<MessageI> messages) {
 		try {

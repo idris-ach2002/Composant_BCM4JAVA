@@ -10,6 +10,8 @@ import java.io.Serializable;
  * not encoded strings.
  */
 public enum MeteoMessageKind implements Serializable {
+	/** Enumeration value representing wind observation. */
 	WIND_OBSERVATION,
+	/** Enumeration value representing meteo alert. */
 	METEO_ALERT
 }

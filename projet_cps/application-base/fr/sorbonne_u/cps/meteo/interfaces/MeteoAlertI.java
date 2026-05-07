@@ -106,10 +106,15 @@ extends		Serializable
 	 */
 	public static enum	Level implements LevelI
 	{
+		/** Enumeration value representing green. */
 		GREEN,
+		/** Enumeration value representing yellow. */
 		YELLOW,
+		/** Enumeration value representing orange. */
 		ORANGE,
+		/** Enumeration value representing red. */
 		RED,
+		/** Enumeration value representing scarlet. */
 		SCARLET
 	}
 
@@ -156,11 +161,17 @@ extends		Serializable
 	 */
 	public static enum	AlertType implements AlertTypeI
 	{
+		/** Enumeration value representing storm. */
 		STORM,
+		/** Enumeration value representing icy storm. */
 		ICY_STORM,
+		/** Enumeration value representing snow storm. */
 		SNOW_STORM,
+		/** Enumeration value representing flooding. */
 		FLOODING,
+		/** Enumeration value representing earthquake. */
 		EARTHQUAKE,
+		/** Enumeration value representing eruption. */
 		ERUPTION
 	}
 

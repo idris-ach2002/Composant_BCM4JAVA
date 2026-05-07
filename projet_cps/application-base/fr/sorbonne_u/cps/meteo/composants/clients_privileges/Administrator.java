@@ -21,22 +21,71 @@ import fr.sorbonne_u.utils.aclocks.ClocksServer;
  * Compatible tests temporisés (TestScenario).
  */
 public class Administrator extends AbstractComponent {
+	/**
+	 * Attribute storing the nb threads associated with this instance.
+	 */
 	public static final int NB_THREADS = 1;
+	/**
+	 * Attribute storing the nb schedulable threads associated with this instance.
+	 */
 	public static final int NB_SCHEDULABLE_THREADS = 1;
 
+	/**
+	 * Attribute storing the counter associated with this instance.
+	 */
 	private static final AtomicInteger COUNTER = new AtomicInteger(0);
+	/**
+	 * Attribute storing the id associated with this instance.
+	 */
 	protected final int id = COUNTER.incrementAndGet();
 
+	/**
+	 * Attribute storing the test scenario associated with this instance.
+	 */
 	protected final TestScenario testScenario;
 
+	/**
+	 * Attribute storing the reg plugin uri associated with this instance.
+	 */
 	protected static final String REG_PLUGIN_URI = "admin-registration-plugin";
+	/**
+	 * Attribute storing the rec plugin uri associated with this instance.
+	 */
 	protected static final String REC_PLUGIN_URI = "admin-receiving-plugin";
+	/**
+	 * Attribute storing the priv plugin uri associated with this instance.
+	 */
 	protected static final String PRIV_PLUGIN_URI = "admin-privileged-plugin";
 
+	/**
+	 * Attribute storing the reg plugin associated with this instance.
+	 */
 	protected RegistrationPlugin regPlugin;
+	/**
+	 * Attribute storing the receiving plugin associated with this instance.
+	 */
 	protected ReceivingPlugin receivingPlugin;
+	/**
+	 * Attribute storing the priv plugin associated with this instance.
+	 */
 	protected PrivilegedClientPlugin privPlugin;
 
+	/**
+	 * Create an instance of <code>Administrator</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
+	 * @param testScenario	the test scenario used by this operation.
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	protected Administrator(String reflectionInboundPortURI, TestScenario testScenario, int wx, int wy) throws Exception {
 		super(reflectionInboundPortURI, NB_THREADS, NB_SCHEDULABLE_THREADS);
 		this.testScenario = testScenario;
@@ -46,6 +95,18 @@ public class Administrator extends AbstractComponent {
 		this.toggleTracing();
 	}
 
+	/**
+	 * Implementation of the inherited <code>execute</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public synchronized void execute() throws Exception {
 		super.execute();
@@ -79,6 +140,17 @@ public class Administrator extends AbstractComponent {
 	// Test actions (appelées depuis TestStep)
 	// ---------------------------------------------------------------------
 
+	/**
+	 * Execute the <code>doRegisterPremium</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
 	public void doRegisterPremium() {
 		try {
 			this.regPlugin.register(RegistrationClass.PREMIUM);
@@ -88,6 +160,17 @@ public class Administrator extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Execute the <code>doInstallPrivilegedPlugin</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
 	public void doInstallPrivilegedPlugin() {
 		try {
 			this.privPlugin = new PrivilegedClientPlugin();
@@ -101,6 +184,18 @@ public class Administrator extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Execute the <code>doCreateChannel</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 */
 	public void doCreateChannel(String channel) {
 		try {
 			this.privPlugin.createChannel(channel);
@@ -116,6 +211,18 @@ public class Administrator extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Execute the <code>doDestroyChannel</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 */
 	public void doDestroyChannel(String channel) {
 		try {
 			this.privPlugin.destroyChannel(channel);
@@ -129,6 +236,18 @@ public class Administrator extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Execute the <code>doDestroyChannelNow</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 */
 	public void doDestroyChannelNow(String channel) {
 		try {
 			this.privPlugin.destroyChannelNow(channel);
@@ -142,6 +261,18 @@ public class Administrator extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>finalise</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public synchronized void finalise() throws Exception {
 		try { if (this.isInstalled(PRIV_PLUGIN_URI + "-" + id)) this.uninstallPlugin(PRIV_PLUGIN_URI + "-" + id); } catch (Exception ignore) {}

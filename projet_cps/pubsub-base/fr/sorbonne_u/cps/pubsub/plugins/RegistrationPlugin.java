@@ -18,33 +18,138 @@ import fr.sorbonne_u.cps.pubsub.system.broker.RegistrationConnector;
 import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBrokerPortURIs;
 import fr.sorbonne_u.cps.pubsub.system.ports.RegistrationOutboundPort;
 
+/**
+ * The class <code>RegistrationPlugin</code> documents the role played by this type
+ * in the CPS component-based publish/subscribe application.
+ *
+ * <p><strong>Description</strong></p>
+ *
+ * <p>This type is part of the documented project sources and follows the
+ * contract-oriented documentation style used by the provided interfaces.</p>
+ *
+ * <p><strong>Implementation Invariants</strong></p>
+ *
+ * <pre>
+ * invariant	{@code true}	// no implementation invariant.
+ * </pre>
+ *
+ * <p><strong>Invariants</strong></p>
+ *
+ * <pre>
+ * invariant	{@code true}	// no invariant.
+ * </pre>
+ */
 public class RegistrationPlugin extends AbstractPlugin implements ClientRegistrationI {
+	/**
+	 * Attribute storing the serial version uid associated with this instance.
+	 */
 	private static final long serialVersionUID = 1L;
 
+	/**
+	 * Attribute storing the reg out associated with this instance.
+	 */
 	protected RegistrationOutboundPort regOut;
+	/**
+	 * Attribute storing the reg out uri associated with this instance.
+	 */
 	protected String regOutURI;
+	/**
+	 * Attribute storing the reception port uri associated with this instance.
+	 */
 	protected String receptionPortURI;
+	/**
+	 * Attribute storing the current class associated with this instance.
+	 */
 	protected RegistrationClass currentClass;
+	/**
+	 * Attribute storing the is registered associated with this instance.
+	 */
 	protected boolean isRegistered;
+	/**
+	 * Attribute storing the broker publishing inbound uri associated with this instance.
+	 */
 	protected String brokerPublishingInboundURI;
+	/**
+	 * Attribute storing the broker registration inbound uri associated with this instance.
+	 */
 	protected String brokerRegistrationInboundURI;
 
+	/**
+	 * Execute the <code>setReceptionPortURI</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 */
 	public void setReceptionPortURI(String receptionPortURI) {
 		this.receptionPortURI = receptionPortURI;
 	}
 
+	/**
+	 * Return the get reception port uri value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 */
 	public String getReceptionPortURI() {
 		return this.receptionPortURI;
 	}
 
+	/**
+	 * Execute the <code>setBrokerRegistrationInboundURI</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param brokerRegistrationInboundURI	the broker registration inbound uri used by this operation.
+	 */
 	public void setBrokerRegistrationInboundURI(String brokerRegistrationInboundURI) {
 		this.brokerRegistrationInboundURI = brokerRegistrationInboundURI;
 	}
 
+	/**
+	 * Return the get broker registration inbound uri value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 */
 	public String getBrokerRegistrationInboundURI() {
 		return this.brokerRegistrationInboundURI;
 	}
 
+	/**
+	 * Return the get broker publishing inbound uri value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 */
 	public String getBrokerPublishingInboundURI() {
 		if (this.brokerPublishingInboundURI != null && !this.brokerPublishingInboundURI.isEmpty()) {
 			return this.brokerPublishingInboundURI;
@@ -52,10 +157,35 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 		return DistributedBrokerPortURIs.localPublishingPortURI();
 	}
 
+	/**
+	 * Return the get broker privileged inbound uri value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 */
 	public String getBrokerPrivilegedInboundURI() {
 		return DistributedBrokerPortURIs.localPrivilegedPortURI();
 	}
 
+	/**
+	 * Implementation of the inherited <code>installOn</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param owner	the owner used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public void installOn(ComponentI owner) throws Exception {
 		super.installOn(owner);
@@ -65,6 +195,18 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 		this.regOut.publishPort();
 	}
 
+	/**
+	 * Implementation of the inherited <code>initialise</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public void initialise() throws Exception {
 		String regURI = this.brokerRegistrationInboundURI;
@@ -82,6 +224,18 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 		super.initialise();
 	}
 
+	/**
+	 * Implementation of the inherited <code>finalise</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public void finalise() throws Exception {
 		try {
@@ -93,6 +247,18 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 		super.finalise();
 	}
 
+	/**
+	 * Implementation of the inherited <code>uninstall</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public void uninstall() throws Exception {
 		try {
@@ -109,29 +275,91 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 		super.uninstall();
 	}
 
+	/**
+	 * Execute the <code>ensureConfiguredReceptionURI</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
 	protected void ensureConfiguredReceptionURI() {
 		if (this.receptionPortURI == null || this.receptionPortURI.isEmpty()) {
 			throw new IllegalStateException("Reception port URI must be set before using RegistrationPlugin.");
 		}
 	}
 
+	/**
+	 * Execute the <code>ensureRegisteredState</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 */
 	protected void ensureRegisteredState() throws UnknownClientException {
 		if (!this.isRegistered) {
 			throw new UnknownClientException("client not registered yet");
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>registered</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 */
 	@Override
 	public boolean registered() {
 		return this.isRegistered;
 	}
 
+	/**
+	 * Implementation of the inherited <code>registered</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param rc	the rc used by this operation.
+	 * @return	the result produced by this operation.
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 */
 	@Override
 	public boolean registered(RegistrationClass rc) throws UnknownClientException {
 		this.ensureRegisteredState();
 		return this.currentClass == rc;
 	}
 
+	/**
+	 * Implementation of the inherited <code>register</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param rc	the rc used by this operation.
+	 * @throws AlreadyRegisteredException	if the operation cannot be completed.
+	 */
 	@Override
 	public void register(RegistrationClass rc) throws AlreadyRegisteredException {
 		this.ensureConfiguredReceptionURI();
@@ -146,6 +374,20 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>modifyServiceClass</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param rc	the rc used by this operation.
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 * @throws AlreadyRegisteredException	if the operation cannot be completed.
+	 */
 	@Override
 	public void modifyServiceClass(RegistrationClass rc) throws UnknownClientException, AlreadyRegisteredException {
 		this.ensureRegisteredState();
@@ -159,6 +401,18 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>unregister</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 */
 	@Override
 	public void unregister() throws UnknownClientException {
 		this.ensureRegisteredState();
@@ -175,10 +429,39 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 		}
 	}
 
+	/**
+	 * Return the channel exist value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @return	the result produced by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	public boolean channelExist(String channel) throws Exception {
 		return this.regOut.channelExist(channel);
 	}
 
+	/**
+	 * Return the channel authorised value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @return	the result produced by this operation.
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 * @throws UnknownChannelException	if the operation cannot be completed.
+	 */
 	public boolean channelAuthorised(String channel)
 	throws UnknownClientException, UnknownChannelException {
 		this.ensureRegisteredState();
@@ -193,6 +476,21 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 		}
 	}
 
+	/**
+	 * Return the subscribed value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @return	the result produced by this operation.
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 * @throws UnknownChannelException	if the operation cannot be completed.
+	 */
 	public boolean subscribed(String channel)
 	throws UnknownClientException, UnknownChannelException {
 		this.ensureRegisteredState();
@@ -207,6 +505,22 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 		}
 	}
 
+	/**
+	 * Execute the <code>subscribe</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param filter	the filter used by this operation.
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 * @throws UnknownChannelException	if the operation cannot be completed.
+	 * @throws UnauthorisedClientException	if the operation cannot be completed.
+	 */
 	public void subscribe(String channel, MessageFilterI filter)
 	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
 		this.ensureRegisteredState();
@@ -221,6 +535,22 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 		}
 	}
 
+	/**
+	 * Execute the <code>unsubscribe</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 * @throws UnknownChannelException	if the operation cannot be completed.
+	 * @throws UnauthorisedClientException	if the operation cannot be completed.
+	 * @throws NotSubscribedChannelException	if the operation cannot be completed.
+	 */
 	public void unsubscribe(String channel)
 	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException, NotSubscribedChannelException {
 		this.ensureRegisteredState();
@@ -235,6 +565,23 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 		}
 	}
 
+	/**
+	 * Execute the <code>modifyFilter</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param filter	the filter used by this operation.
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 * @throws UnknownChannelException	if the operation cannot be completed.
+	 * @throws UnauthorisedClientException	if the operation cannot be completed.
+	 * @throws NotSubscribedChannelException	if the operation cannot be completed.
+	 */
 	public void modifyFilter(String channel, MessageFilterI filter)
 	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException, NotSubscribedChannelException {
 		this.ensureRegisteredState();

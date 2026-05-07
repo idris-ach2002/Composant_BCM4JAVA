@@ -33,37 +33,118 @@ import fr.sorbonne_u.utils.aclocks.ClocksServer;
  * position.
  */
 public class Eolienne extends AbstractComponent {
+	/**
+	 * Attribute storing the nb threads associated with this instance.
+	 */
 	public static final int NB_THREADS = 2;
+	/**
+	 * Attribute storing the nb schedulable threads associated with this instance.
+	 */
 	public static final int NB_SCHEDULABLE_THREADS = 2;
 
+	/**
+	 * Attribute storing the counter associated with this instance.
+	 */
 	private static final AtomicInteger COUNTER = new AtomicInteger(0);
 
+	/**
+	 * Attribute storing the reg plugin uri associated with this instance.
+	 */
 	protected static final String REG_PLUGIN_URI = "eolienne-registration-plugin";
+	/**
+	 * Attribute storing the rec plugin uri associated with this instance.
+	 */
 	protected static final String REC_PLUGIN_URI = "eolienne-receiving-plugin";
 
+	/**
+	 * Attribute storing the test scenario associated with this instance.
+	 */
 	protected final TestScenario testScenario;
+	/**
+	 * Attribute storing the eol id associated with this instance.
+	 */
 	protected final String eolId;
+	/**
+	 * Attribute storing the region associated with this instance.
+	 */
 	protected final MeteoRegion region;
+	/**
+	 * Attribute storing the wind channel associated with this instance.
+	 */
 	protected final String windChannel;
+	/**
+	 * Attribute storing the alert channel associated with this instance.
+	 */
 	protected final String alertChannel;
+	/**
+	 * Attribute storing the eolienne position associated with this instance.
+	 */
 	protected final PositionI eoliennePosition;
+	/**
+	 * Attribute storing the filter profile associated with this instance.
+	 */
 	protected final EolienneFilterProfile filterProfile;
 
+	/**
+	 * Attribute storing the reg plugin associated with this instance.
+	 */
 	protected RegistrationPlugin regPlugin;
+	/**
+	 * Attribute storing the receiving plugin associated with this instance.
+	 */
 	protected ReceivingPlugin receivingPlugin;
 
+	/**
+	 * Attribute storing the buffer associated with this instance.
+	 */
 	protected final ArrayList<WindDataI> buffer = new ArrayList<WindDataI>();
+	/**
+	 * Attribute storing the state lock associated with this instance.
+	 */
 	protected final Object stateLock = new Object();
+	/**
+	 * Attribute storing the futures lock associated with this instance.
+	 */
 	protected final Object futuresLock = new Object();
 
+	/**
+	 * Attribute storing the avg x associated with this instance.
+	 */
 	protected double avgX = 0.0;
+	/**
+	 * Attribute storing the avg y associated with this instance.
+	 */
 	protected double avgY = 0.0;
+	/**
+	 * Attribute storing the avg force associated with this instance.
+	 */
 	protected double avgForce = 0.0;
+	/**
+	 * Attribute storing the orientation deg associated with this instance.
+	 */
 	protected double orientationDeg = 0.0;
+	/**
+	 * Attribute storing the shutdown mode associated with this instance.
+	 */
 	protected volatile boolean shutdownMode = false;
 
+	/**
+	 * Attribute storing the armed wind futures associated with this instance.
+	 */
 	protected final ArrayList<Future<MessageI>> armedWindFutures = new ArrayList<Future<MessageI>>();
 
+	/**
+	 * Create an instance of <code>Eolienne</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	protected Eolienne() throws Exception {
 		super(NB_THREADS, 0);
 		this.testScenario = null;
@@ -76,12 +157,56 @@ public class Eolienne extends AbstractComponent {
 		this.configureTracer(3, 0);
 	}
 
+	/**
+	 * Create an instance of <code>Eolienne</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
+	 * @param testScenario	the test scenario used by this operation.
+	 * @param eolId	the eol id used by this operation.
+	 * @param region	the region used by this operation.
+	 * @param windChannel	the wind channel used by this operation.
+	 * @param alertChannel	the alert channel used by this operation.
+	 * @param filterProfile	the filter profile used by this operation.
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	protected Eolienne(String reflectionInboundPortURI, TestScenario testScenario, String eolId, String region,
 			String windChannel, String alertChannel, int filterProfile, int wx, int wy) throws Exception {
 		this(reflectionInboundPortURI, testScenario, eolId, MeteoRegion.fromString(region), windChannel, alertChannel,
 				EolienneFilterProfile.fromLegacyIndex(filterProfile), defaultPositionFor(MeteoRegion.fromString(region)), wx, wy);
 	}
 
+	/**
+	 * Create an instance of <code>Eolienne</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
+	 * @param testScenario	the test scenario used by this operation.
+	 * @param eolId	the eol id used by this operation.
+	 * @param region	the region used by this operation.
+	 * @param windChannel	the wind channel used by this operation.
+	 * @param alertChannel	the alert channel used by this operation.
+	 * @param filterProfile	the filter profile used by this operation.
+	 * @param positionX	the position x used by this operation.
+	 * @param positionY	the position y used by this operation.
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	protected Eolienne(String reflectionInboundPortURI, TestScenario testScenario, String eolId, String region,
 			String windChannel, String alertChannel, int filterProfile, int positionX, int positionY, int wx, int wy)
 			throws Exception {
@@ -89,6 +214,29 @@ public class Eolienne extends AbstractComponent {
 				EolienneFilterProfile.fromLegacyIndex(filterProfile), new Position(positionX, positionY), wx, wy);
 	}
 
+	/**
+	 * Create an instance of <code>Eolienne</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
+	 * @param testScenario	the test scenario used by this operation.
+	 * @param eolId	the eol id used by this operation.
+	 * @param region	the region used by this operation.
+	 * @param windChannel	the wind channel used by this operation.
+	 * @param alertChannel	the alert channel used by this operation.
+	 * @param filterProfile	the filter profile used by this operation.
+	 * @param positionX	the position x used by this operation.
+	 * @param positionY	the position y used by this operation.
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	protected Eolienne(String reflectionInboundPortURI, TestScenario testScenario, String eolId, MeteoRegion region,
 			String windChannel, String alertChannel, EolienneFilterProfile filterProfile, int positionX, int positionY,
 			int wx, int wy) throws Exception {
@@ -96,6 +244,28 @@ public class Eolienne extends AbstractComponent {
 				new Position(positionX, positionY), wx, wy);
 	}
 
+	/**
+	 * Create an instance of <code>Eolienne</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
+	 * @param testScenario	the test scenario used by this operation.
+	 * @param eolId	the eol id used by this operation.
+	 * @param region	the region used by this operation.
+	 * @param windChannel	the wind channel used by this operation.
+	 * @param alertChannel	the alert channel used by this operation.
+	 * @param filterProfile	the filter profile used by this operation.
+	 * @param eoliennePosition	the eolienne position used by this operation.
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	protected Eolienne(String reflectionInboundPortURI, TestScenario testScenario, String eolId, MeteoRegion region,
 			String windChannel, String alertChannel, EolienneFilterProfile filterProfile, PositionI eoliennePosition,
 			int wx, int wy) throws Exception {
@@ -114,6 +284,19 @@ public class Eolienne extends AbstractComponent {
 		this.configureTracer(wx, wy);
 	}
 
+	/**
+	 * Return the default position for value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param region	the region used by this operation.
+	 * @return	the result produced by this operation.
+	 */
 	private static PositionI defaultPositionFor(MeteoRegion region) {
 		switch (region) {
 		case NORTH:
@@ -128,6 +311,19 @@ public class Eolienne extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Execute the <code>configureTracer</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 */
 	private void configureTracer(int wx, int wy) {
 		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + eolId + "> "
 				+ this.getReflectionInboundPortURI());
@@ -135,6 +331,18 @@ public class Eolienne extends AbstractComponent {
 		this.toggleTracing();
 	}
 
+	/**
+	 * Execute the <code>installBasePluginsIfNeeded</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	private void installBasePluginsIfNeeded() throws Exception {
 		if (this.regPlugin == null) {
 			this.regPlugin = new RegistrationPlugin();
@@ -153,6 +361,19 @@ public class Eolienne extends AbstractComponent {
 		this.receivingPlugin.setMessageHandler((channel, msg) -> processMessage(channel, msg));
 	}
 
+	/**
+	 * Execute the <code>processMessage</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param msg	the msg used by this operation.
+	 */
 	protected void processMessage(String channel, MessageI msg) {
 		Object payload = (msg == null ? null : msg.getPayload());
 		if (payload instanceof WindDataI) {
@@ -167,6 +388,19 @@ public class Eolienne extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Execute the <code>handleAlert</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param alert	the alert used by this operation.
+	 */
 	protected void handleAlert(String channel, MeteoAlertI alert) {
 		boolean concernsMe = this.alertConcernsThisEolienne(alert);
 		this.traceMessage("[" + eolId + "] ALERT received on " + channel
@@ -191,6 +425,19 @@ public class Eolienne extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Return the alert concerns this eolienne value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param alert	the alert used by this operation.
+	 * @return	the result produced by this operation.
+	 */
 	private boolean alertConcernsThisEolienne(MeteoAlertI alert) {
 		RegionI[] regions = alert.getRegions();
 		if (regions == null) {
@@ -204,6 +451,18 @@ public class Eolienne extends AbstractComponent {
 		return false;
 	}
 
+	/**
+	 * Execute the <code>acceptWindData</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param data	the data used by this operation.
+	 */
 	public void acceptWindData(WindDataI data) {
 		if (data == null) {
 			return;
@@ -219,6 +478,17 @@ public class Eolienne extends AbstractComponent {
 				+ " force=" + data.force() + " from=" + data.getPosition() + "\n");
 	}
 
+	/**
+	 * Execute the <code>computeResultingWind</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
 	public void computeResultingWind() {
 		synchronized (this.stateLock) {
 			if (this.shutdownMode || this.buffer.isEmpty()) {
@@ -253,6 +523,18 @@ public class Eolienne extends AbstractComponent {
 				+ " orientationAgainstWindDeg=" + orientationDeg + "\n");
 	}
 
+	/**
+	 * Implementation of the inherited <code>execute</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public synchronized void execute() throws Exception {
 		super.execute();
@@ -270,6 +552,17 @@ public class Eolienne extends AbstractComponent {
 		Thread.sleep(6000);
 	}
 
+	/**
+	 * Execute the <code>doRegisterFree</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
 	public void doRegisterFree() {
 		try {
 			this.regPlugin.register(RegistrationClass.FREE);
@@ -279,6 +572,17 @@ public class Eolienne extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Execute the <code>doSubscribe</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
 	public void doSubscribe() {
 		try {
 			this.receivingPlugin.subscribe(this.windChannel, buildWindFilter());
@@ -291,6 +595,17 @@ public class Eolienne extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Execute the <code>doArmWindFuture</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
 	public void doArmWindFuture() {
 		try {
 			Future<MessageI> f = this.receivingPlugin.getNextMessage(this.windChannel);
@@ -304,6 +619,17 @@ public class Eolienne extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Execute the <code>doCheckWindFuture</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
 	public void doCheckWindFuture() {
 		try {
 			synchronized (this.futuresLock) {
@@ -329,6 +655,18 @@ public class Eolienne extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Execute the <code>doWaitForAlertTimeout</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param millis	the millis used by this operation.
+	 */
 	public void doWaitForAlertTimeout(long millis) {
 		try {
 			MessageI m = this.receivingPlugin.waitForNextMessage(this.alertChannel, Duration.ofMillis(millis));
@@ -343,6 +681,17 @@ public class Eolienne extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Execute the <code>doSwitchToExtremeWindFilter</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
 	public void doSwitchToExtremeWindFilter() {
 		try {
 			this.receivingPlugin.modifyFilter(this.windChannel, MeteoFilters.extremeWind(this.region, 20.0, 35.0));
@@ -352,6 +701,17 @@ public class Eolienne extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Execute the <code>doUnsubscribeWind</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
 	public void doUnsubscribeWind() {
 		try {
 			this.receivingPlugin.unsubscribe(this.windChannel);
@@ -361,6 +721,17 @@ public class Eolienne extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Execute the <code>doResubscribeWind</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
 	public void doResubscribeWind() {
 		try {
 			this.receivingPlugin.subscribe(this.windChannel, buildWindFilter());
@@ -370,10 +741,34 @@ public class Eolienne extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Return the build alert filter value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 */
 	protected MessageFilterI buildAlertFilter() {
 		return MeteoFilters.alertsForRegion(this.region);
 	}
 
+	/**
+	 * Return the build wind filter value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 */
 	protected MessageFilterI buildWindFilter() {
 		switch (this.filterProfile) {
 		case NORTH_OPERATIONAL:
@@ -388,11 +783,35 @@ public class Eolienne extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>finalise</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public synchronized void finalise() throws Exception {
 		super.finalise();
 	}
 
+	/**
+	 * Implementation of the inherited <code>shutdown</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws ComponentShutdownException	if the operation cannot be completed.
+	 */
 	@Override
 	public synchronized void shutdown() throws ComponentShutdownException {
 		super.shutdown();

@@ -12,11 +12,36 @@ import fr.sorbonne_u.cps.pubsub.interfaces.ReceivingCI;
  * {@link ReceivingPlugin} using BCM asynchronous tasks.
  */
 public class ClientInboundPortForPlugin extends AbstractInboundPort implements ReceivingCI {
+	/**
+	 * Attribute storing the serial version uid associated with this instance.
+	 */
 	private static final long serialVersionUID = 1L;
 
+	/**
+	 * Attribute storing the receiving plugin associated with this instance.
+	 */
 	protected final ReceivingPlugin receivingPlugin;
+	/**
+	 * Attribute storing the executor index associated with this instance.
+	 */
 	protected final int executorIndex;
 
+	/**
+	 * Create an instance of <code>ClientInboundPortForPlugin</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param owner	the owner used by this operation.
+	 * @param pluginURI	the plugin uri used by this operation.
+	 * @param receivingPlugin	the receiving plugin used by this operation.
+	 * @param executorIndex	the executor index used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	public ClientInboundPortForPlugin(
 			ComponentI owner,
 			String pluginURI,
@@ -28,6 +53,23 @@ public class ClientInboundPortForPlugin extends AbstractInboundPort implements R
 		this.executorIndex = executorIndex;
 	}
 
+	/**
+	 * Create an instance of <code>ClientInboundPortForPlugin</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param uri	the uri used by this operation.
+	 * @param owner	the owner used by this operation.
+	 * @param pluginURI	the plugin uri used by this operation.
+	 * @param receivingPlugin	the receiving plugin used by this operation.
+	 * @param executorIndex	the executor index used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	public ClientInboundPortForPlugin(
 			String uri,
 			ComponentI owner,
@@ -40,6 +82,18 @@ public class ClientInboundPortForPlugin extends AbstractInboundPort implements R
 		this.executorIndex = executorIndex;
 	}
 
+	/**
+	 * Execute the <code>trace</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param msg	the msg used by this operation.
+	 */
 	protected void trace(String msg) {
 		try {
 			if (this.getOwner() != null) {
@@ -50,6 +104,20 @@ public class ClientInboundPortForPlugin extends AbstractInboundPort implements R
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>receive</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param message	the message used by this operation.
+	 * @throws RemoteException	if the operation cannot be completed.
+	 */
 	@Override
 	public void receive(String channel, MessageI message) throws RemoteException {
 		try {
@@ -68,6 +136,20 @@ public class ClientInboundPortForPlugin extends AbstractInboundPort implements R
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>receive</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param messages	the messages used by this operation.
+	 * @throws RemoteException	if the operation cannot be completed.
+	 */
 	@Override
 	public void receive(String channel, MessageI[] messages) throws RemoteException {
 		try {

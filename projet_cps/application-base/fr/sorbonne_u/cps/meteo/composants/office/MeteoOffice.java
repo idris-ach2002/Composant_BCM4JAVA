@@ -26,27 +26,102 @@ import fr.sorbonne_u.cps.pubsub.plugins.client.ReceivingPlugin;
 import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBrokerPortURIs;
 import fr.sorbonne_u.utils.aclocks.ClocksServer;
 
+/**
+ * The class <code>MeteoOffice</code> documents the role played by this type
+ * in the CPS component-based publish/subscribe application.
+ *
+ * <p><strong>Description</strong></p>
+ *
+ * <p>This type is part of the documented project sources and follows the
+ * contract-oriented documentation style used by the provided interfaces.</p>
+ *
+ * <p><strong>Implementation Invariants</strong></p>
+ *
+ * <pre>
+ * invariant	{@code true}	// no implementation invariant.
+ * </pre>
+ *
+ * <p><strong>Invariants</strong></p>
+ *
+ * <pre>
+ * invariant	{@code true}	// no invariant.
+ * </pre>
+ */
 @OfferedInterfaces(offered = { AbnormalTerminationNotificationCI.class })
 public class MeteoOffice extends AbstractComponent implements AbnormalTerminationNotificationImplI {
+	/**
+	 * Attribute storing the nb threads associated with this instance.
+	 */
 	public static final int NB_THREADS = 2;
+	/**
+	 * Attribute storing the nb schedulable threads associated with this instance.
+	 */
 	public static final int NB_SCHEDULABLE_THREADS = 2;
 
+	/**
+	 * Attribute storing the counter associated with this instance.
+	 */
 	private static final AtomicInteger COUNTER = new AtomicInteger(0);
 
+	/**
+	 * Attribute storing the reg plugin uri associated with this instance.
+	 */
 	protected static final String REG_PLUGIN_URI = "meteo-office-registration-plugin";
+	/**
+	 * Attribute storing the rec plugin uri associated with this instance.
+	 */
 	protected static final String REC_PLUGIN_URI = "meteo-office-receiving-plugin";
+	/**
+	 * Attribute storing the pub plugin uri associated with this instance.
+	 */
 	protected static final String PUB_PLUGIN_URI = "meteo-office-publication-plugin";
 
+	/**
+	 * Attribute storing the test scenario associated with this instance.
+	 */
 	protected final TestScenario testScenario;
+	/**
+	 * Attribute storing the office id associated with this instance.
+	 */
 	protected final OfficeIdentifier officeId;
+	/**
+	 * Attribute storing the region associated with this instance.
+	 */
 	protected final MeteoRegion region;
+	/**
+	 * Attribute storing the alert channel associated with this instance.
+	 */
 	protected final String alertChannel;
 
+	/**
+	 * Attribute storing the reg plugin associated with this instance.
+	 */
 	protected RegistrationPlugin regPlugin;
+	/**
+	 * Attribute storing the receiving plugin associated with this instance.
+	 */
 	protected ReceivingPlugin receivingPlugin;
+	/**
+	 * Attribute storing the pub plugin associated with this instance.
+	 */
 	protected PublishingPlugin pubPlugin;
+	/**
+	 * Attribute storing the notification inbound port associated with this instance.
+	 */
 	protected final AbnormalTerminationNotificationInboundPort notificationInboundPort;
 
+	/**
+	 * Create an instance of <code>MeteoOffice</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	protected MeteoOffice() throws Exception {
 		super(NB_THREADS, 0);
 		this.testScenario = null;
@@ -58,12 +133,50 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 		this.configureTracer(2, 0);
 	}
 
+	/**
+	 * Create an instance of <code>MeteoOffice</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
+	 * @param testScenario	the test scenario used by this operation.
+	 * @param officeId	the office id used by this operation.
+	 * @param region	the region used by this operation.
+	 * @param alertChannel	the alert channel used by this operation.
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	protected MeteoOffice(String reflectionInboundPortURI, TestScenario testScenario, String officeId, String region,
 			String alertChannel, int wx, int wy) throws Exception {
 		this(reflectionInboundPortURI, testScenario, OfficeIdentifier.of(officeId), MeteoRegion.fromString(region),
 				alertChannel, wx, wy);
 	}
 
+	/**
+	 * Create an instance of <code>MeteoOffice</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
+	 * @param testScenario	the test scenario used by this operation.
+	 * @param officeId	the office id used by this operation.
+	 * @param region	the region used by this operation.
+	 * @param alertChannel	the alert channel used by this operation.
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	protected MeteoOffice(String reflectionInboundPortURI, TestScenario testScenario, OfficeIdentifier officeId,
 			MeteoRegion region, String alertChannel, int wx, int wy) throws Exception {
 		super(reflectionInboundPortURI, NB_THREADS, NB_SCHEDULABLE_THREADS);
@@ -79,6 +192,19 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 		this.configureTracer(wx, wy);
 	}
 
+	/**
+	 * Execute the <code>configureTracer</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 */
 	private void configureTracer(int wx, int wy) {
 		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + officeId + "> "
 				+ this.getReflectionInboundPortURI());
@@ -86,6 +212,18 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 		this.toggleTracing();
 	}
 
+	/**
+	 * Execute the <code>installBasePluginsIfNeeded</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	private void installBasePluginsIfNeeded() throws Exception {
 		if (this.regPlugin == null) {
 			this.regPlugin = new RegistrationPlugin();
@@ -102,10 +240,37 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 		this.receivingPlugin.setRegistrationPlugin(this.regPlugin);
 	}
 
+	/**
+	 * Return the make alert message value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param type	the type used by this operation.
+	 * @param level	the level used by this operation.
+	 * @param durationMinutes	the duration minutes used by this operation.
+	 * @return	the result produced by this operation.
+	 */
 	private MessageI makeAlertMessage(MeteoAlertI.AlertType type, MeteoAlertI.Level level, long durationMinutes) {
 		return new MeteoAlertMessage(this.officeId, this.region, type, level, durationMinutes, Instant.now());
 	}
 
+	/**
+	 * Implementation of the inherited <code>execute</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public synchronized void execute() throws Exception {
 		super.execute();
@@ -124,6 +289,17 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 		Thread.sleep(1500);
 	}
 
+	/**
+	 * Execute the <code>doRegisterFree</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
 	public void doRegisterFree() {
 		try {
 			this.regPlugin.register(RegistrationClass.FREE);
@@ -134,6 +310,17 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 		}
 	}
 
+	/**
+	 * Execute the <code>doInstallPublishingPlugin</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
 	public void doInstallPublishingPlugin() {
 		try {
 			this.pubPlugin = new PublishingPlugin();
@@ -148,6 +335,20 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 		}
 	}
 
+	/**
+	 * Execute the <code>doPublishAlert</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param type	the type used by this operation.
+	 * @param level	the level used by this operation.
+	 * @param durationMinutes	the duration minutes used by this operation.
+	 */
 	public void doPublishAlert(MeteoAlertI.AlertType type, MeteoAlertI.Level level, long durationMinutes) {
 		try {
 			MessageI msg = makeAlertMessage(type, level, durationMinutes);
@@ -162,6 +363,20 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 		}
 	}
 
+	/**
+	 * Execute the <code>doPublishAlertBurst</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param types	the types used by this operation.
+	 * @param levels	the levels used by this operation.
+	 * @param durationMinutes	the duration minutes used by this operation.
+	 */
 	public void doPublishAlertBurst(MeteoAlertI.AlertType[] types, MeteoAlertI.Level[] levels, long[] durationMinutes) {
 		try {
 			ArrayList<MessageI> messages = new ArrayList<MessageI>();
@@ -178,6 +393,20 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 		}
 	}
 
+	/**
+	 * Execute the <code>doAsyncPublishAlertAndNotify</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param type	the type used by this operation.
+	 * @param level	the level used by this operation.
+	 * @param durationMinutes	the duration minutes used by this operation.
+	 */
 	public void doAsyncPublishAlertAndNotify(MeteoAlertI.AlertType type, MeteoAlertI.Level level, long durationMinutes) {
 		try {
 			MessageI msg = makeAlertMessage(type, level, durationMinutes);
@@ -188,6 +417,23 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>notifyAbnormalTermination</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param offeredInterface	the offered interface used by this operation.
+	 * @param inboundPortURI	the inbound port uri used by this operation.
+	 * @param serviceName	the service name used by this operation.
+	 * @param actualParameters	the actual parameters used by this operation.
+	 * @param t	the t used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public void notifyAbnormalTermination(
 			Class<? extends OfferedCI> offeredInterface,
@@ -198,11 +444,35 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 		this.traceMessage("[" + officeId + "] abnormal termination notified by " + serviceName + ": " + t + "\n");
 	}
 
+	/**
+	 * Implementation of the inherited <code>finalise</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public synchronized void finalise() throws Exception {
 		super.finalise();
 	}
 
+	/**
+	 * Implementation of the inherited <code>shutdown</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws ComponentShutdownException	if the operation cannot be completed.
+	 */
 	@Override
 	public synchronized void shutdown() throws ComponentShutdownException {
 		try {
@@ -215,6 +485,19 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 		super.shutdown();
 	}
 
+	/**
+	 * Execute the <code>asyncReceiveFromBroker</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param message	the message used by this operation.
+	 */
 	public void asyncReceiveFromBroker(String channel, MessageI message) {
 		this.traceMessage("[ASYNC-IN] owner=" + this.getClass().getSimpleName()
 				+ " channel=" + channel + " one message\n");
@@ -225,6 +508,19 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 		this.receivingPlugin.receive(channel, message);
 	}
 
+	/**
+	 * Execute the <code>asyncReceiveFromBroker</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param messages	the messages used by this operation.
+	 */
 	public void asyncReceiveFromBroker(String channel, MessageI[] messages) {
 		int n = messages == null ? 0 : messages.length;
 		this.traceMessage("[ASYNC-IN] owner=" + this.getClass().getSimpleName()

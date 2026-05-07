@@ -22,26 +22,81 @@ import fr.sorbonne_u.utils.aclocks.ClocksServer;
  * Each JVM hosts one broker and a subset of the weather/windmill clients.
  */
 public class DistributedCVM extends AbstractDistributedCVM {
+	/**
+	 * Attribute storing the north jvm uri associated with this instance.
+	 */
 	public static final String NORTH_JVM_URI = "northjvm";
+	/**
+	 * Attribute storing the south jvm uri associated with this instance.
+	 */
 	public static final String SOUTH_JVM_URI = "southjvm";
+	/**
+	 * Attribute storing the coast jvm uri associated with this instance.
+	 */
 	public static final String COAST_JVM_URI = "coastjvm";
 
+	/**
+	 * Attribute storing the clock uri associated with this instance.
+	 */
 	public static final String CLOCK_URI = CVMTimed.CLOCK_URI;
+	/**
+	 * Attribute storing the start instant associated with this instance.
+	 */
 	public static final String START_INSTANT = CVMTimed.START_INSTANT;
+	/**
+	 * Attribute storing the end instant associated with this instance.
+	 */
 	public static final String END_INSTANT = CVMTimed.END_INSTANT;
+	/**
+	 * Attribute storing the delay to start associated with this instance.
+	 */
 	public static final long DELAY_TO_START = CVMTimed.DELAY_TO_START;
+	/**
+	 * Attribute storing the end sleep duration associated with this instance.
+	 */
 	public static final long END_SLEEP_DURATION = CVMTimed.END_SLEEP_DURATION;
+	/**
+	 * Attribute storing the acceleration factor associated with this instance.
+	 */
 	public static final double ACCELERATION_FACTOR = CVMTimed.ACCELERATION_FACTOR;
 
+	/**
+	 * Attribute storing the execution duration associated with this instance.
+	 */
 	public static final long EXECUTION_DURATION =
 			(long) (DELAY_TO_START + 1000L +
 			((Instant.parse(END_INSTANT).toEpochMilli() - Instant.parse(START_INSTANT).toEpochMilli())
 					/ ACCELERATION_FACTOR));
 
+	/**
+	 * Create an instance of <code>DistributedCVM</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param args	the args used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	public DistributedCVM(String[] args) throws Exception {
 		super(args);
 	}
 
+	/**
+	 * Implementation of the inherited <code>instantiateAndPublish</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public void instantiateAndPublish() throws Exception {
 		AbstractCVM.DEBUG_MODE.add(CVMDebugModes.LIFE_CYCLE);
@@ -114,6 +169,18 @@ public class DistributedCVM extends AbstractDistributedCVM {
 		super.instantiateAndPublish();
 	}
 
+	/**
+	 * Execute the <code>main</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param args	the args used by this operation.
+	 */
 	public static void main(String[] args) {
 		try {
 			VerboseException.VERBOSE = true;

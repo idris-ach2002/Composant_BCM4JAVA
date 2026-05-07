@@ -29,43 +29,133 @@ import fr.sorbonne_u.utils.aclocks.ClocksServer;
  */
 public class CVMTimed extends AbstractCVM {
 
+	/**
+	 * Attribute storing the clock uri associated with this instance.
+	 */
 	public static final String CLOCK_URI = "meteo-test-clock";
+	/**
+	 * Attribute storing the start instant associated with this instance.
+	 */
 	public static final String START_INSTANT = "2026-02-24T09:00:00.00Z";
+	/**
+	 * Attribute storing the end instant associated with this instance.
+	 */
 	public static final String END_INSTANT   = "2026-02-24T09:04:20.00Z";
 
+	/**
+	 * Attribute storing the delay to start associated with this instance.
+	 */
 	public static final long DELAY_TO_START = 4000L;
+	/**
+	 * Attribute storing the end sleep duration associated with this instance.
+	 */
 	public static final long END_SLEEP_DURATION = 8000L;
+	/**
+	 * Attribute storing the acceleration factor associated with this instance.
+	 */
 	public static final double ACCELERATION_FACTOR = 10.0;
 
+	/**
+	 * Attribute storing the execution duration associated with this instance.
+	 */
 	public static final long EXECUTION_DURATION =
 			(long) (DELAY_TO_START + 1000L +
 			((Instant.parse(END_INSTANT).toEpochMilli() - Instant.parse(START_INSTANT).toEpochMilli())
 					/ ACCELERATION_FACTOR));
 
+	/**
+	 * Attribute storing the admin uri associated with this instance.
+	 */
 	public static final String ADMIN_URI = "admin-premium";
+	/**
+	 * Attribute storing the manager uri associated with this instance.
+	 */
 	public static final String MANAGER_URI = "manager-standard";
 
+	/**
+	 * Attribute storing the ms north uri associated with this instance.
+	 */
 	public static final String MS_NORTH_URI = "meteo-station-north";
+	/**
+	 * Attribute storing the ms south uri associated with this instance.
+	 */
 	public static final String MS_SOUTH_URI = "meteo-station-south";
+	/**
+	 * Attribute storing the ms coast uri associated with this instance.
+	 */
 	public static final String MS_COAST_URI = "meteo-station-coast";
 
+	/**
+	 * Attribute storing the mo north uri associated with this instance.
+	 */
 	public static final String MO_NORTH_URI = "meteo-office-north";
+	/**
+	 * Attribute storing the mo coast uri associated with this instance.
+	 */
 	public static final String MO_COAST_URI = "meteo-office-coast";
 
+	/**
+	 * Attribute storing the eol north uri associated with this instance.
+	 */
 	public static final String EOL_NORTH_URI = "eolienne-north";
+	/**
+	 * Attribute storing the eol south uri associated with this instance.
+	 */
 	public static final String EOL_SOUTH_URI = "eolienne-south";
+	/**
+	 * Attribute storing the eol coast uri associated with this instance.
+	 */
 	public static final String EOL_COAST_URI = "eolienne-coast";
+	/**
+	 * Attribute storing the eol backup uri associated with this instance.
+	 */
 	public static final String EOL_BACKUP_URI = "eolienne-backup";
 
+	/**
+	 * Attribute storing the wind north associated with this instance.
+	 */
 	public static final String WIND_NORTH = "wind-north";
+	/**
+	 * Attribute storing the wind south associated with this instance.
+	 */
 	public static final String WIND_SOUTH = "wind-south";
+	/**
+	 * Attribute storing the wind coast associated with this instance.
+	 */
 	public static final String WIND_COAST = "wind-coast";
+	/**
+	 * Attribute storing the alerts associated with this instance.
+	 */
 	public static final String ALERTS = "alerts";
 
+	/**
+	 * Create an instance of <code>CVMTimed</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	public CVMTimed() throws Exception {
 		super();
 	}
 
+	/**
+	 * Implementation of the inherited <code>deploy</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public void deploy() throws Exception {
 		long current = System.currentTimeMillis();
@@ -120,6 +210,18 @@ public class CVMTimed extends AbstractCVM {
 		super.deploy();
 	}
 
+	/**
+	 * Execute the <code>main</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param args	the args used by this operation.
+	 */
 	public static void main(String[] args) {
 		try {
 			VerboseException.VERBOSE = true;
@@ -134,6 +236,19 @@ public class CVMTimed extends AbstractCVM {
 		}
 	}
 
+	/**
+	 * Return the test scenario value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 * @throws VerboseException	if the operation cannot be completed.
+	 */
 	public static TestScenario testScenario() throws VerboseException {
 		Instant start = Instant.parse(START_INSTANT);
 		Instant end = Instant.parse(END_INSTANT);

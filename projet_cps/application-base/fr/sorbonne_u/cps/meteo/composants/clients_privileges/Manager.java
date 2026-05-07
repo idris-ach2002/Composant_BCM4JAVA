@@ -21,22 +21,71 @@ import fr.sorbonne_u.utils.aclocks.ClocksServer;
  * Compatible tests temporisés (TestScenario).
  */
 public class Manager extends AbstractComponent {
+	/**
+	 * Attribute storing the nb threads associated with this instance.
+	 */
 	public static final int NB_THREADS = 1;
+	/**
+	 * Attribute storing the nb schedulable threads associated with this instance.
+	 */
 	public static final int NB_SCHEDULABLE_THREADS = 1;
 
+	/**
+	 * Attribute storing the counter associated with this instance.
+	 */
 	private static final AtomicInteger COUNTER = new AtomicInteger(0);
+	/**
+	 * Attribute storing the id associated with this instance.
+	 */
 	protected final int id = COUNTER.incrementAndGet();
 
+	/**
+	 * Attribute storing the test scenario associated with this instance.
+	 */
 	protected final TestScenario testScenario;
 
+	/**
+	 * Attribute storing the reg plugin uri associated with this instance.
+	 */
 	protected static final String REG_PLUGIN_URI = "std-manager-registration-plugin";
+	/**
+	 * Attribute storing the rec plugin uri associated with this instance.
+	 */
 	protected static final String REC_PLUGIN_URI = "std-manager-receiving-plugin";
+	/**
+	 * Attribute storing the priv plugin uri associated with this instance.
+	 */
 	protected static final String PRIV_PLUGIN_URI = "std-manager-privileged-plugin";
 
+	/**
+	 * Attribute storing the reg plugin associated with this instance.
+	 */
 	protected RegistrationPlugin regPlugin;
+	/**
+	 * Attribute storing the receiving plugin associated with this instance.
+	 */
 	protected ReceivingPlugin receivingPlugin;
+	/**
+	 * Attribute storing the priv plugin associated with this instance.
+	 */
 	protected PrivilegedClientPlugin privPlugin;
 
+	/**
+	 * Create an instance of <code>Manager</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
+	 * @param testScenario	the test scenario used by this operation.
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	protected Manager(String reflectionInboundPortURI, TestScenario testScenario, int wx, int wy) throws Exception {
 		super(reflectionInboundPortURI, NB_THREADS, NB_SCHEDULABLE_THREADS);
 		this.testScenario = testScenario;
@@ -46,6 +95,18 @@ public class Manager extends AbstractComponent {
 		this.toggleTracing();
 	}
 
+	/**
+	 * Implementation of the inherited <code>execute</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public synchronized void execute() throws Exception {
 		super.execute();
@@ -78,6 +139,17 @@ public class Manager extends AbstractComponent {
 	// Test actions
 	// ---------------------------------------------------------------------
 
+	/**
+	 * Execute the <code>doRegisterStandard</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
 	public void doRegisterStandard() {
 		try {
 			this.regPlugin.register(RegistrationClass.STANDARD);
@@ -87,6 +159,17 @@ public class Manager extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Execute the <code>doInstallPrivilegedPlugin</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
 	public void doInstallPrivilegedPlugin() {
 		try {
 			this.privPlugin = new PrivilegedClientPlugin();
@@ -100,6 +183,19 @@ public class Manager extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Execute the <code>doCreateUntilQuota</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param prefix	the prefix used by this operation.
+	 * @param attempts	the attempts used by this operation.
+	 */
 	public void doCreateUntilQuota(String prefix, int attempts) {
 		for (int i = 1; i <= attempts; i++) {
 			String ch = prefix + i;
@@ -121,6 +217,18 @@ public class Manager extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Execute the <code>doDestroyChannel</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 */
 	public void doDestroyChannel(String channel) {
 		try {
 			this.privPlugin.destroyChannel(channel);
@@ -134,6 +242,18 @@ public class Manager extends AbstractComponent {
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>finalise</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public synchronized void finalise() throws Exception {
 		try { if (this.isInstalled(PRIV_PLUGIN_URI + "-" + id)) this.uninstallPlugin(PRIV_PLUGIN_URI + "-" + id); } catch (Exception ignore) {}
@@ -142,6 +262,18 @@ public class Manager extends AbstractComponent {
 		super.finalise();
 	}
 
+	/**
+	 * Implementation of the inherited <code>shutdown</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws ComponentShutdownException	if the operation cannot be completed.
+	 */
 	@Override
 	public synchronized void shutdown() throws ComponentShutdownException {
 		super.shutdown();

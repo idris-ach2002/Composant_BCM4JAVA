@@ -28,28 +28,108 @@ import fr.sorbonne_u.cps.pubsub.plugins.client.ReceivingPlugin;
 import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBrokerPortURIs;
 import fr.sorbonne_u.utils.aclocks.ClocksServer;
 
+/**
+ * The class <code>MeteoStation</code> documents the role played by this type
+ * in the CPS component-based publish/subscribe application.
+ *
+ * <p><strong>Description</strong></p>
+ *
+ * <p>This type is part of the documented project sources and follows the
+ * contract-oriented documentation style used by the provided interfaces.</p>
+ *
+ * <p><strong>Implementation Invariants</strong></p>
+ *
+ * <pre>
+ * invariant	{@code true}	// no implementation invariant.
+ * </pre>
+ *
+ * <p><strong>Invariants</strong></p>
+ *
+ * <pre>
+ * invariant	{@code true}	// no invariant.
+ * </pre>
+ */
 @OfferedInterfaces(offered = { AbnormalTerminationNotificationCI.class })
 public class MeteoStation extends AbstractComponent implements AbnormalTerminationNotificationImplI {
+	/**
+	 * Attribute storing the nb threads associated with this instance.
+	 */
 	public static final int NB_THREADS = 2;
+	/**
+	 * Attribute storing the nb schedulable threads associated with this instance.
+	 */
 	public static final int NB_SCHEDULABLE_THREADS = 2;
 
+	/**
+	 * Attribute storing the counter associated with this instance.
+	 */
 	private static final AtomicInteger COUNTER = new AtomicInteger(0);
 
+	/**
+	 * Attribute storing the reg plugin uri associated with this instance.
+	 */
 	protected static final String REG_PLUGIN_URI = "meteo-station-registration-plugin";
+	/**
+	 * Attribute storing the rec plugin uri associated with this instance.
+	 */
 	protected static final String REC_PLUGIN_URI = "meteo-station-receiving-plugin";
+	/**
+	 * Attribute storing the pub plugin uri associated with this instance.
+	 */
 	protected static final String PUB_PLUGIN_URI = "meteo-station-publication-plugin";
 
+	/**
+	 * Attribute storing the station position associated with this instance.
+	 */
 	protected final PositionI stationPosition;
+	/**
+	 * Attribute storing the test scenario associated with this instance.
+	 */
 	protected final TestScenario testScenario;
+	/**
+	 * Attribute storing the station id associated with this instance.
+	 */
 	protected final StationIdentifier stationId;
+	/**
+	 * Attribute storing the region associated with this instance.
+	 */
 	protected final MeteoRegion region;
+	/**
+	 * Attribute storing the wind channel associated with this instance.
+	 */
 	protected final String windChannel;
 
+	/**
+	 * Attribute storing the reg plugin associated with this instance.
+	 */
 	protected RegistrationPlugin regPlugin;
+	/**
+	 * Attribute storing the receiving plugin associated with this instance.
+	 */
 	protected ReceivingPlugin receivingPlugin;
+	/**
+	 * Attribute storing the pub plugin associated with this instance.
+	 */
 	protected PublishingPlugin pubPlugin;
+	/**
+	 * Attribute storing the notification inbound port associated with this instance.
+	 */
 	protected final AbnormalTerminationNotificationInboundPort notificationInboundPort;
 
+	/**
+	 * Create an instance of <code>MeteoStation</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	protected MeteoStation(int wx, int wy) throws Exception {
 		super(NB_THREADS, 0);
 		this.testScenario = null;
@@ -62,18 +142,78 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 		this.configureTracer(wx, wy);
 	}
 
+	/**
+	 * Create an instance of <code>MeteoStation</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
+	 * @param testScenario	the test scenario used by this operation.
+	 * @param stationId	the station id used by this operation.
+	 * @param region	the region used by this operation.
+	 * @param windChannel	the wind channel used by this operation.
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	protected MeteoStation(String reflectionInboundPortURI, TestScenario testScenario, String stationId, String region,
 			String windChannel, int wx, int wy) throws Exception {
 		this(reflectionInboundPortURI, testScenario, StationIdentifier.of(stationId), MeteoRegion.fromString(region),
 				windChannel, defaultPositionFor(MeteoRegion.fromString(region)), wx, wy);
 	}
 
+	/**
+	 * Create an instance of <code>MeteoStation</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
+	 * @param testScenario	the test scenario used by this operation.
+	 * @param stationId	the station id used by this operation.
+	 * @param region	the region used by this operation.
+	 * @param windChannel	the wind channel used by this operation.
+	 * @param positionX	the position x used by this operation.
+	 * @param positionY	the position y used by this operation.
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	protected MeteoStation(String reflectionInboundPortURI, TestScenario testScenario, String stationId, String region,
 			String windChannel, int positionX, int positionY, int wx, int wy) throws Exception {
 		this(reflectionInboundPortURI, testScenario, StationIdentifier.of(stationId), MeteoRegion.fromString(region),
 				windChannel, new Position(positionX, positionY), wx, wy);
 	}
 
+	/**
+	 * Create an instance of <code>MeteoStation</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
+	 * @param testScenario	the test scenario used by this operation.
+	 * @param stationId	the station id used by this operation.
+	 * @param region	the region used by this operation.
+	 * @param windChannel	the wind channel used by this operation.
+	 * @param stationPosition	the station position used by this operation.
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	protected MeteoStation(String reflectionInboundPortURI, TestScenario testScenario, StationIdentifier stationId,
 			MeteoRegion region, String windChannel, PositionI stationPosition, int wx, int wy) throws Exception {
 		super(reflectionInboundPortURI, NB_THREADS, NB_SCHEDULABLE_THREADS);
@@ -90,6 +230,19 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 		this.configureTracer(wx, wy);
 	}
 
+	/**
+	 * Return the default position for value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param region	the region used by this operation.
+	 * @return	the result produced by this operation.
+	 */
 	private static PositionI defaultPositionFor(MeteoRegion region) {
 		switch (region) {
 		case NORTH:
@@ -104,6 +257,19 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 		}
 	}
 
+	/**
+	 * Execute the <code>configureTracer</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 */
 	private void configureTracer(int wx, int wy) {
 		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + stationId + "> "
 				+ this.getReflectionInboundPortURI());
@@ -111,10 +277,35 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 		this.toggleTracing();
 	}
 
+	/**
+	 * Return the make wind message value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param sample	the sample used by this operation.
+	 * @return	the result produced by this operation.
+	 */
 	private WindObservationMessage makeWindMessage(WindObservationSample sample) {
 		return new WindObservationMessage(this.stationId, this.region, this.stationPosition, sample, Instant.now());
 	}
 
+	/**
+	 * Execute the <code>installBasePluginsIfNeeded</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	private void installBasePluginsIfNeeded() throws Exception {
 		if (this.regPlugin == null) {
 			this.regPlugin = new RegistrationPlugin();
@@ -131,6 +322,18 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 		this.receivingPlugin.setRegistrationPlugin(this.regPlugin);
 	}
 
+	/**
+	 * Implementation of the inherited <code>execute</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public synchronized void execute() throws Exception {
 		super.execute();
@@ -152,6 +355,17 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 		Thread.sleep(1000);
 	}
 
+	/**
+	 * Execute the <code>doRegisterFree</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
 	public void doRegisterFree() {
 		try {
 			this.regPlugin.register(RegistrationClass.FREE);
@@ -162,6 +376,17 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 		}
 	}
 
+	/**
+	 * Execute the <code>doInstallPublishingPlugin</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
 	public void doInstallPublishingPlugin() {
 		try {
 			this.pubPlugin = new PublishingPlugin();
@@ -176,10 +401,36 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 		}
 	}
 
+	/**
+	 * Execute the <code>doPublishWind</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param windSpeed	the wind speed used by this operation.
+	 * @param directionDeg	the direction deg used by this operation.
+	 * @param gust	the gust used by this operation.
+	 */
 	public void doPublishWind(double windSpeed, double directionDeg, double gust) {
 		this.doPublishWind(WindObservationSample.of(windSpeed, directionDeg, gust));
 	}
 
+	/**
+	 * Execute the <code>doPublishWind</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param sample	the sample used by this operation.
+	 */
 	public void doPublishWind(WindObservationSample sample) {
 		try {
 			MessageI msg = makeWindMessage(sample);
@@ -192,6 +443,18 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 		}
 	}
 
+	/**
+	 * Execute the <code>doPublishBurst</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param values	the values used by this operation.
+	 */
 	public void doPublishBurst(double[][] values) {
 		if (values == null) {
 			this.doPublishBurst(new WindObservationSample[0]);
@@ -206,6 +469,18 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 		this.doPublishBurst(samples.toArray(new WindObservationSample[samples.size()]));
 	}
 
+	/**
+	 * Execute the <code>doPublishBurst</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param samples	the samples used by this operation.
+	 */
 	public void doPublishBurst(WindObservationSample... samples) {
 		try {
 			ArrayList<MessageI> messages = new ArrayList<MessageI>();
@@ -226,6 +501,18 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 		}
 	}
 
+	/**
+	 * Execute the <code>doAsyncPublishBurstAndNotify</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param values	the values used by this operation.
+	 */
 	public void doAsyncPublishBurstAndNotify(double[][] values) {
 		if (values == null) {
 			this.doAsyncPublishBurstAndNotify(new WindObservationSample[0]);
@@ -240,6 +527,18 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 		this.doAsyncPublishBurstAndNotify(samples.toArray(new WindObservationSample[samples.size()]));
 	}
 
+	/**
+	 * Execute the <code>doAsyncPublishBurstAndNotify</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param samples	the samples used by this operation.
+	 */
 	public void doAsyncPublishBurstAndNotify(WindObservationSample... samples) {
 		try {
 			ArrayList<MessageI> messages = new ArrayList<MessageI>();
@@ -258,6 +557,23 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>notifyAbnormalTermination</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param offeredInterface	the offered interface used by this operation.
+	 * @param inboundPortURI	the inbound port uri used by this operation.
+	 * @param serviceName	the service name used by this operation.
+	 * @param actualParameters	the actual parameters used by this operation.
+	 * @param t	the t used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public void notifyAbnormalTermination(
 			Class<? extends OfferedCI> offeredInterface,
@@ -268,11 +584,35 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 		this.traceMessage("[" + stationId + "] abnormal termination notified by " + serviceName + ": " + t + "\n");
 	}
 
+	/**
+	 * Implementation of the inherited <code>finalise</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public synchronized void finalise() throws Exception {
 		super.finalise();
 	}
 
+	/**
+	 * Implementation of the inherited <code>shutdown</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws ComponentShutdownException	if the operation cannot be completed.
+	 */
 	@Override
 	public synchronized void shutdown() throws ComponentShutdownException {
 		try {
@@ -285,6 +625,19 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 		super.shutdown();
 	}
 
+	/**
+	 * Execute the <code>asyncReceiveFromBroker</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param message	the message used by this operation.
+	 */
 	public void asyncReceiveFromBroker(String channel, MessageI message) {
 		this.traceMessage("[ASYNC-IN] owner=" + this.getClass().getSimpleName()
 				+ " channel=" + channel + " one message\n");
@@ -295,6 +648,19 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 		this.receivingPlugin.receive(channel, message);
 	}
 
+	/**
+	 * Execute the <code>asyncReceiveFromBroker</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param messages	the messages used by this operation.
+	 */
 	public void asyncReceiveFromBroker(String channel, MessageI[] messages) {
 		int n = messages == null ? 0 : messages.length;
 		this.traceMessage("[ASYNC-IN] owner=" + this.getClass().getSimpleName()
