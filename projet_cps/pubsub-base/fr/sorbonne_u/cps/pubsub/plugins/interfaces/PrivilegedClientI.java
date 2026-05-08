@@ -42,4 +42,3 @@ public interface PrivilegedClientI extends PluginI
 	throws UnknownClientException,
 		   UnknownChannelException;
 }
-

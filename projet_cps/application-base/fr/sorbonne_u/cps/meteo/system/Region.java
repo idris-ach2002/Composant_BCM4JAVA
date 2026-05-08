@@ -2,60 +2,171 @@ package fr.sorbonne_u.cps.meteo.system;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import fr.sorbonne_u.cps.meteo.interfaces.PositionI;
 import fr.sorbonne_u.cps.meteo.interfaces.RegionI;
 
+/** Convex polygonal region. */
 public class Region implements RegionI, Serializable {
+	/**
+	 * Attribute storing the serial version uid associated with this instance.
+	 */
+	private static final long serialVersionUID = 1L;
 
-    private static final long serialVersionUID = 1L;
-    private final List<PositionI> positions;
+	/**
+	 * Attribute storing the vertices associated with this instance.
+	 */
+	private final List<PositionI> vertices;
 
-    public Region() {
-        this.positions = new ArrayList<>();
-    }
+	/**
+	 * Create an instance of <code>Region</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
+	public Region() {
+		this.vertices = new ArrayList<PositionI>();
+	}
 
-    public Region(List<PositionI> initialPositions) {
-        this.positions = new ArrayList<>(initialPositions);
-    }
+	/**
+	 * Create an instance of <code>Region</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param initialPositions	the initial positions used by this operation.
+	 */
+	public Region(List<PositionI> initialPositions) {
+		if (initialPositions == null) {
+			throw new IllegalArgumentException("initialPositions must not be null");
+		}
+		this.vertices = new ArrayList<PositionI>(initialPositions);
+	}
 
-    public void addPosition(PositionI p) {
-        if (!positions.contains(p)) {
-            positions.add(p);
-        }
-    }
+	/**
+	 * Return the rectangle value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param xmin	the xmin used by this operation.
+	 * @param ymin	the ymin used by this operation.
+	 * @param xmax	the xmax used by this operation.
+	 * @param ymax	the ymax used by this operation.
+	 * @return	the result produced by this operation.
+	 */
+	public static Region rectangle(double xmin, double ymin, double xmax, double ymax) {
+		ArrayList<PositionI> points = new ArrayList<PositionI>();
+		points.add(new Position(xmin, ymin));
+		points.add(new Position(xmax, ymin));
+		points.add(new Position(xmax, ymax));
+		points.add(new Position(xmin, ymax));
+		return new Region(points);
+	}
 
-    public List<PositionI> getPositions() {
-        return new ArrayList<>(positions);
-    }
+	/**
+	 * Execute the <code>addPosition</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param p	the p used by this operation.
+	 */
+	public void addPosition(PositionI p) {
+		if (p == null) {
+			throw new IllegalArgumentException("position must not be null");
+		}
+		if (!this.vertices.contains(p)) {
+			this.vertices.add(p);
+		}
+	}
 
-    @Override
-    public boolean in(PositionI p) {
-        int n = positions.size();
-        if (n < 3) return false; // pas de polygone
+	/**
+	 * Return the get positions value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 */
+	public List<PositionI> getPositions() {
+		return Collections.unmodifiableList(new ArrayList<PositionI>(this.vertices));
+	}
 
-        boolean positive = false;
-        boolean negative = false;
+	/**
+	 * Implementation of the inherited <code>in</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param p	the p used by this operation.
+	 * @return	the result produced by this operation.
+	 */
+	@Override
+	public boolean in(PositionI p) {
+		if (p == null || this.vertices.size() < 3) {
+			return false;
+		}
 
-        int px = ((Position) p).getX();
-        int py = ((Position) p).getY();
+		boolean positive = false;
+		boolean negative = false;
+		for (int i = 0; i < this.vertices.size(); i++) {
+			Position a = (Position) this.vertices.get(i);
+			PositionI b = this.vertices.get((i + 1) % this.vertices.size());
+			double cross = a.signedAreaTwice(b, p);
+			if (cross > 0.0) {
+				positive = true;
+			} else if (cross < 0.0) {
+				negative = true;
+			}
+			if (positive && negative) {
+				return false;
+			}
+		}
+		return true;
+	}
 
-        for (int i = 0; i < n; i++) {
-            PositionI a = positions.get(i);
-            PositionI b = positions.get((i + 1) % n);
-
-            int ax = ((Position) a).getX();
-            int ay = ((Position) a).getY();
-            int bx = ((Position) b).getX();
-            int by = ((Position) b).getY();
-
-            int cross = (bx - ax) * (py - ay) - (by - ay) * (px - ax);
-            if (cross > 0) positive = true;
-            else if (cross < 0) negative = true;
-
-            if (positive && negative) return false; // signe mixte donc à l'extérieur
-        }
-        return true;
-    }
+	/**
+	 * Implementation of the inherited <code>toString</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 */
+	@Override
+	public String toString() {
+		return "Region" + this.vertices;
+	}
 }

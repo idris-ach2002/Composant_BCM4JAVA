@@ -14,9 +14,41 @@ import fr.sorbonne_u.cps.pubsub.exceptions.UnknownPropertyException;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.system.Message;
 
+/**
+ * The class <code>MessageTest</code> documents the role played by this type
+ * in the CPS component-based publish/subscribe application.
+ *
+ * <p><strong>Description</strong></p>
+ *
+ * <p>This type is part of the documented project sources and follows the
+ * contract-oriented documentation style used by the provided interfaces.</p>
+ *
+ * <p><strong>Implementation Invariants</strong></p>
+ *
+ * <pre>
+ * invariant	{@code true}	// no implementation invariant.
+ * </pre>
+ *
+ * <p><strong>Invariants</strong></p>
+ *
+ * <pre>
+ * invariant	{@code true}	// no invariant.
+ * </pre>
+ */
 public class MessageTest {
 
     // état initial
+    /**
+     * Execute the <code>testInitialState</code> operation.
+     *
+     * <p><strong>Contract</strong></p>
+     *
+     * <pre>
+     * pre	{@code true}	// no precondition.
+     * post	{@code true}	// no postcondition.
+     * </pre>
+     *
+     */
     @Test
     void testInitialState() {
         Instant now = Instant.now();
@@ -29,6 +61,18 @@ public class MessageTest {
     }
 
     // ajout + lecture de propriété
+    /**
+     * Execute the <code>testPutAndGetProperty</code> operation.
+     *
+     * <p><strong>Contract</strong></p>
+     *
+     * <pre>
+     * pre	{@code true}	// no precondition.
+     * post	{@code true}	// no postcondition.
+     * </pre>
+     *
+     * @throws Exception	if the operation cannot be completed.
+     */
     @Test
     void testPutAndGetProperty() throws Exception {
         Message m = new Message(null, Instant.now());
@@ -39,6 +83,17 @@ public class MessageTest {
     }
 
     // accès propriété inconnue
+    /**
+     * Execute the <code>testGetUnknownPropertyThrowsException</code> operation.
+     *
+     * <p><strong>Contract</strong></p>
+     *
+     * <pre>
+     * pre	{@code true}	// no precondition.
+     * post	{@code true}	// no postcondition.
+     * </pre>
+     *
+     */
     @Test
     void testGetUnknownPropertyThrowsException() {
         Message m = new Message(null, Instant.now());
@@ -48,6 +103,18 @@ public class MessageTest {
     }
 
     // suppression d'une propriété
+    /**
+     * Execute the <code>testRemoveProperty</code> operation.
+     *
+     * <p><strong>Contract</strong></p>
+     *
+     * <pre>
+     * pre	{@code true}	// no precondition.
+     * post	{@code true}	// no postcondition.
+     * </pre>
+     *
+     * @throws Exception	if the operation cannot be completed.
+     */
     @Test
     void testRemoveProperty() throws Exception {
         Message m = new Message(null, Instant.now());
@@ -59,6 +126,17 @@ public class MessageTest {
     }
 
     // suppression d'une propriété inconnue
+    /**
+     * Execute the <code>testRemoveUnknownPropertyThrowsException</code> operation.
+     *
+     * <p><strong>Contract</strong></p>
+     *
+     * <pre>
+     * pre	{@code true}	// no precondition.
+     * post	{@code true}	// no postcondition.
+     * </pre>
+     *
+     */
     @Test
     void testRemoveUnknownPropertyThrowsException() {
         Message m = new Message(null, Instant.now());
@@ -68,6 +146,18 @@ public class MessageTest {
     }
 
     // on teste ici la copie profonde
+    /**
+     * Execute the <code>testCopyIndependence</code> operation.
+     *
+     * <p><strong>Contract</strong></p>
+     *
+     * <pre>
+     * pre	{@code true}	// no precondition.
+     * post	{@code true}	// no postcondition.
+     * </pre>
+     *
+     * @throws Exception	if the operation cannot be completed.
+     */
     @Test
     void testCopyIndependence() throws Exception {
         Message original = new Message("data", Instant.now());
@@ -81,6 +171,18 @@ public class MessageTest {
     }
 
     // on teste le constructeur avec Hashtable
+    /**
+     * Execute the <code>testConstructorWithProperties</code> operation.
+     *
+     * <p><strong>Contract</strong></p>
+     *
+     * <pre>
+     * pre	{@code true}	// no precondition.
+     * post	{@code true}	// no postcondition.
+     * </pre>
+     *
+     * @throws Exception	if the operation cannot be completed.
+     */
     @Test
     void testConstructorWithProperties() throws Exception {
         Hashtable<String, Object> props = new Hashtable<>();

@@ -1,0 +1,148 @@
+package fr.sorbonne_u.cps.pubsub.system.distributed.messages;
+
+import java.time.Instant;
+import java.util.UUID;
+
+import fr.sorbonne_u.cps.gossip.interfaces.GossipMessageI;
+import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBroker;
+
+/**
+ * The class <code>AbstractDistributedGossipMessage</code> documents the role played by this type
+ * in the CPS component-based publish/subscribe application.
+ *
+ * <p><strong>Description</strong></p>
+ *
+ * <p>This type is part of the documented project sources and follows the
+ * contract-oriented documentation style used by the provided interfaces.</p>
+ *
+ * <p><strong>Implementation Invariants</strong></p>
+ *
+ * <pre>
+ * invariant	{@code true}	// no implementation invariant.
+ * </pre>
+ *
+ * <p><strong>Invariants</strong></p>
+ *
+ * <pre>
+ * invariant	{@code true}	// no invariant.
+ * </pre>
+ */
+public abstract class AbstractDistributedGossipMessage implements GossipMessageI {
+	/**
+	 * Attribute storing the serial version uid associated with this instance.
+	 */
+	private static final long serialVersionUID = 1L;
+
+	/**
+	 * Attribute storing the gossip message uri associated with this instance.
+	 */
+	protected final String gossipMessageURI;
+	/**
+	 * Attribute storing the timestamp associated with this instance.
+	 */
+	protected final Instant timestamp;
+	/**
+	 * Attribute storing the emitter uri associated with this instance.
+	 */
+	protected final String emitterURI;
+
+	/**
+	 * Create an instance of <code>AbstractDistributedGossipMessage</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param emitterURI	the emitter uri used by this operation.
+	 */
+	protected AbstractDistributedGossipMessage(String emitterURI) {
+		this(UUID.randomUUID().toString(), Instant.now(), emitterURI);
+	}
+
+	/**
+	 * Create an instance of <code>AbstractDistributedGossipMessage</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param gossipMessageURI	the gossip message uri used by this operation.
+	 * @param timestamp	the timestamp used by this operation.
+	 * @param emitterURI	the emitter uri used by this operation.
+	 */
+	protected AbstractDistributedGossipMessage(String gossipMessageURI, Instant timestamp, String emitterURI) {
+		this.gossipMessageURI = gossipMessageURI;
+		this.timestamp = timestamp;
+		this.emitterURI = emitterURI;
+	}
+
+	/**
+	 * Implementation of the inherited <code>gossipMessageURI</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 */
+	@Override
+	public String gossipMessageURI() {
+		return this.gossipMessageURI;
+	}
+
+	/**
+	 * Implementation of the inherited <code>timestamp</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 */
+	@Override
+	public Instant timestamp() {
+		return this.timestamp;
+	}
+
+	/**
+	 * Return the emitter uri value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 */
+	public String emitterURI() {
+		return this.emitterURI;
+	}
+	
+	/**
+	 * Execute the <code>accept</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param visitor	the visitor used by this operation.
+	 */
+	public abstract void accept(DistributedBroker visitor);
+}

@@ -35,7 +35,6 @@ package fr.sorbonne_u.cps.pubsub.plugins.interfaces;
 
 import java.time.Duration;
 import java.util.concurrent.Future;
-
 import fr.sorbonne_u.components.PluginI;
 import fr.sorbonne_u.cps.pubsub.exceptions.NotSubscribedChannelException;
 import fr.sorbonne_u.cps.pubsub.exceptions.UnauthorisedClientException;
@@ -156,10 +155,10 @@ extends		PluginI
 	 * post	{@code !subscribed(channel)}
 	 * </pre>
 	 *
-	 * @param channel						name of an existing channel.
-	 * @throws UnknownClientException		when the component is not registered on the publication/subscription system yet.
-	 * @throws UnknownChannelException		when {@code channel} does not exist.
-	 * @throws UnauthorisedClientException	when the client is not authorised to use {@code channel}.
+	 * @param channel							name of an existing channel.
+	 * @throws UnknownClientException			when the component is not registered on the publication/subscription system yet.
+	 * @throws UnknownChannelException			when {@code channel} does not exist.
+	 * @throws UnauthorisedClientException		when the client is not authorised to use {@code channel}.
 	 * @throws NotSubscribedChannelException	when the client has not subscribed to {@code channel}.
 	 */
 	public void			unsubscribe(String channel)
@@ -197,7 +196,9 @@ extends		PluginI
 	// Signatures that are called by the broker
 
 	/**
-	 * receive passively {@code message} from {@code channel}.
+	 * receive passively {@code message} from {@code channel}; the call is
+	 * executed asynchronously to free the client component thread as soon as
+	 * the corresponding task is submitted to the receiver.
 	 * 
 	 * <p><strong>Contract</strong></p>
 	 * 
@@ -212,7 +213,9 @@ extends		PluginI
 	public void			receive(String channel, MessageI message);
 
 	/**
-	 * receive {@code messages} from {@code channel}.
+	 * receive passively {@code messages} from {@code channel}; the call is
+	 * executed asynchronously to free the client component thread as soon as
+	 * the corresponding task is submitted to the receiver.
 	 * 
 	 * <p><strong>Contract</strong></p>
 	 * 

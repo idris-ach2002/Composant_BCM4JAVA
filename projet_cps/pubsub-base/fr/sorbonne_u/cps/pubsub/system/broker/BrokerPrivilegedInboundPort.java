@@ -1,132 +1,383 @@
 package fr.sorbonne_u.cps.pubsub.system.broker;
 
+import java.io.Serializable;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
 
 import fr.sorbonne_u.components.ComponentI;
+import fr.sorbonne_u.components.exceptions.BCMRuntimeException;
 import fr.sorbonne_u.components.ports.AbstractInboundPort;
-import fr.sorbonne_u.cps.pubsub.exceptions.AlreadyExistingChannelException;
-import fr.sorbonne_u.cps.pubsub.exceptions.ChannelQuotaExceededException;
-import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
-import fr.sorbonne_u.cps.pubsub.exceptions.UnknownIdentifierException;
+import fr.sorbonne_u.components.tasks_management.BCM4JavaComponentThread;
+import fr.sorbonne_u.components.tasks_management.connection.AbnormalTerminationNotificationOutboundPort;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.PrivilegedClientCI;
 
 /**
- * Inbound port exposing {@link PrivilegedClientCI}.
+ * The class <code>BrokerPrivilegedInboundPort</code> documents the role played by this type
+ * in the CPS component-based publish/subscribe application.
+ *
+ * <p><strong>Description</strong></p>
+ *
+ * <p>This type is part of the documented project sources and follows the
+ * contract-oriented documentation style used by the provided interfaces.</p>
+ *
+ * <p><strong>Implementation Invariants</strong></p>
+ *
+ * <pre>
+ * invariant	{@code true}	// no implementation invariant.
+ * </pre>
+ *
+ * <p><strong>Invariants</strong></p>
+ *
+ * <pre>
+ * invariant	{@code true}	// no invariant.
+ * </pre>
  */
-public class BrokerPrivilegedInboundPort extends AbstractInboundPort
-implements PrivilegedClientCI
-{
+public class BrokerPrivilegedInboundPort extends AbstractInboundPort implements PrivilegedClientCI {
+	/**
+	 * Attribute storing the serial version uid associated with this instance.
+	 */
 	private static final long serialVersionUID = 1L;
+	/**
+	 * Attribute storing the publish executor index associated with this instance.
+	 */
+	protected final int publishExecutorIndex;
+	/**
+	 * Attribute storing the notification port associated with this instance.
+	 */
+	protected final AbnormalTerminationNotificationOutboundPort notificationPort;
 
-	public BrokerPrivilegedInboundPort(String uri, ComponentI owner) throws Exception {
+	/**
+	 * Create an instance of <code>BrokerPrivilegedInboundPort</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param uri	the uri used by this operation.
+	 * @param publishExecutorIndex	the publish executor index used by this operation.
+	 * @param owner	the owner used by this operation.
+	 * @param notificationPort	the notification port used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
+	public BrokerPrivilegedInboundPort(
+			String uri,
+			int publishExecutorIndex,
+			ComponentI owner,
+			AbnormalTerminationNotificationOutboundPort notificationPort) throws Exception {
 		super(uri, PrivilegedClientCI.class, owner);
+		this.publishExecutorIndex = publishExecutorIndex;
+		this.notificationPort = notificationPort;
 		assert owner instanceof Broker;
 	}
 
+	/**
+	 * Implementation of the inherited <code>hasCreatedChannel</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @param channel	the channel used by this operation.
+	 * @return	the result produced by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
-	public boolean channelExists(String channel) throws RemoteException {
+	public boolean hasCreatedChannel(String receptionPortURI, String channel) throws Exception {
 		try {
-			return this.getOwner().handleRequest(o -> ((Broker) o).channelExists(channel));
+			return this.getOwner().handleRequest(o -> ((Broker) o).hasCreatedChannel(receptionPortURI, channel));
 		} catch (Exception e) {
+			if (e instanceof RemoteException) throw e;
 			throw new RemoteException(e.getMessage(), e);
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>channelQuotaReached</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @return	the result produced by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
-	public boolean channelQuotaReached(String receptionPortURI)
-	throws RemoteException, UnknownIdentifierException
-	{
+	public boolean channelQuotaReached(String receptionPortURI) throws Exception {
 		try {
 			return this.getOwner().handleRequest(o -> ((Broker) o).channelQuotaReached(receptionPortURI));
-		} catch (UnknownIdentifierException e) {
-			throw e;
 		} catch (Exception e) {
+			if (e instanceof RemoteException) throw e;
 			throw new RemoteException(e.getMessage(), e);
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>createChannel</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @param channel	the channel used by this operation.
+	 * @param autorisedUsers	the autorised users used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
-	public void createChannel(String receptionPortURI, String channel)
-	throws RemoteException, UnknownIdentifierException,
-			AlreadyExistingChannelException, ChannelQuotaExceededException
-	{
+	public void createChannel(String receptionPortURI, String channel, String autorisedUsers) throws Exception {
 		try {
 			this.getOwner().handleRequest(o -> {
-				((Broker) o).createChannel(receptionPortURI, channel);
+				((Broker) o).createChannel(receptionPortURI, channel, autorisedUsers);
 				return null;
 			});
-		} catch (UnknownIdentifierException | AlreadyExistingChannelException | ChannelQuotaExceededException e) {
-			throw e;
 		} catch (Exception e) {
+			if (e instanceof RemoteException) throw e;
 			throw new RemoteException(e.getMessage(), e);
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>modifyAuthorisedUsers</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @param channel	the channel used by this operation.
+	 * @param autorisedUsers	the autorised users used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
-	public void destroyChannel(String receptionPortURI, String channel)
-	throws RemoteException, UnknownIdentifierException, UnknownChannelException
-	{
+	public void modifyAuthorisedUsers(String receptionPortURI, String channel, String autorisedUsers) throws Exception {
+		try {
+			this.getOwner().handleRequest(o -> {
+				((Broker) o).modifyAuthorisedUsers(receptionPortURI, channel, autorisedUsers);
+				return null;
+			});
+		} catch (Exception e) {
+			if (e instanceof RemoteException) throw e;
+			throw new RemoteException(e.getMessage(), e);
+		}
+	}
+
+	/**
+	 * Implementation of the inherited <code>destroyChannel</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @param channel	the channel used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
+	@Override
+	public void destroyChannel(String receptionPortURI, String channel) throws Exception {
 		try {
 			this.getOwner().handleRequest(o -> {
 				((Broker) o).destroyChannel(receptionPortURI, channel);
 				return null;
 			});
-		} catch (UnknownIdentifierException | UnknownChannelException e) {
-			throw e;
 		} catch (Exception e) {
+			if (e instanceof RemoteException) throw e;
 			throw new RemoteException(e.getMessage(), e);
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>destroyChannelNow</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @param channel	the channel used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
-	public void destroyChannelNow(String receptionPortURI, String channel)
-	throws RemoteException, UnknownIdentifierException, UnknownChannelException
-	{
+	public void destroyChannelNow(String receptionPortURI, String channel) throws Exception {
 		try {
 			this.getOwner().handleRequest(o -> {
 				((Broker) o).destroyChannelNow(receptionPortURI, channel);
 				return null;
 			});
-		} catch (UnknownIdentifierException | UnknownChannelException e) {
-			throw e;
+		} catch (Exception e) {
+			if (e instanceof RemoteException) throw e;
+			throw new RemoteException(e.getMessage(), e);
+		}
+	}
+
+	/**
+	 * Implementation of the inherited <code>publish</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @param channel	the channel used by this operation.
+	 * @param message	the message used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
+	@Override
+	public void publish(String receptionPortURI, String channel, MessageI message) throws Exception {
+		try {
+			this.getOwner().runTask(this.publishExecutorIndex, o -> {
+				try {
+					((Broker) o).traceMessage("[BrokerPrivilegedInboundPort] inbound publish one channel=" + channel + "\n");
+					((Broker) o).publish(receptionPortURI, channel, message);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+			});
 		} catch (Exception e) {
 			throw new RemoteException(e.getMessage(), e);
 		}
 	}
 
-	// -------------------------------------------------------------------------
-	// PublishingCI part
-	// -------------------------------------------------------------------------
-
+	/**
+	 * Implementation of the inherited <code>publish</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @param channel	the channel used by this operation.
+	 * @param messages	the messages used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
-	public void publish(String receptionPortURI, String channel, MessageI message)
-	throws RemoteException, UnknownChannelException
-	{
+	public void publish(String receptionPortURI, String channel, ArrayList<MessageI> messages) throws Exception {
 		try {
-			this.getOwner().handleRequest(o -> {
-				((Broker) o).publish(receptionPortURI, channel, message);
-				return null;
+			this.getOwner().runTask(this.publishExecutorIndex, o -> {
+				try {
+					((Broker) o).traceMessage("[BrokerPrivilegedInboundPort] inbound publish batch channel=" + channel + " size=" + (messages == null ? 0 : messages.size()) + "\n");
+					((Broker) o).publish(receptionPortURI, channel, messages);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
 			});
-		} catch (UnknownChannelException e) {
-			throw e;
 		} catch (Exception e) {
 			throw new RemoteException(e.getMessage(), e);
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>asyncPublishAndNotify</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @param channel	the channel used by this operation.
+	 * @param message	the message used by this operation.
+	 * @param notificationInbounhdPortURI	the notification inbounhd port uri used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
-	public void publish(String receptionPortURI, String channel, ArrayList<MessageI> messages)
-	throws RemoteException, UnknownChannelException
-	{
+	public void asyncPublishAndNotify(
+			String receptionPortURI,
+			String channel,
+			MessageI message,
+			String notificationInbounhdPortURI) throws Exception {
 		try {
-			this.getOwner().handleRequest(o -> {
-				((Broker) o).publish(receptionPortURI, channel, messages);
-				return null;
+			final String portURI = this.getPortURI();
+			this.getOwner().runTask(this.publishExecutorIndex, o -> {
+				try {
+					((BCM4JavaComponentThread) Thread.currentThread()).setServiceInvocationInfo(
+							this.notificationPort,
+							notificationInbounhdPortURI,
+							PrivilegedClientCI.class,
+							portURI,
+							"asyncPublishAndNotify",
+							new Serializable[] { receptionPortURI, channel, message });
+					((Broker) o).traceMessage("[BrokerPrivilegedInboundPort] inbound async publish one channel=" + channel + "\n");
+					((Broker) o).asyncPublishAndNotify(receptionPortURI, channel, message, notificationInbounhdPortURI);
+				} catch (Exception e) {
+					throw new BCMRuntimeException(e);
+				}
 			});
-		} catch (UnknownChannelException e) {
-			throw e;
+		} catch (Exception e) {
+			throw new RemoteException(e.getMessage(), e);
+		}
+	}
+
+	/**
+	 * Implementation of the inherited <code>asyncPublishAndNotify</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @param channel	the channel used by this operation.
+	 * @param messages	the messages used by this operation.
+	 * @param notificationInbounhdPortURI	the notification inbounhd port uri used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
+	@Override
+	public void asyncPublishAndNotify(
+			String receptionPortURI,
+			String channel,
+			ArrayList<MessageI> messages,
+			String notificationInbounhdPortURI) throws Exception {
+		try {
+			final String portURI = this.getPortURI();
+			this.getOwner().runTask(this.publishExecutorIndex, o -> {
+				try {
+					((BCM4JavaComponentThread) Thread.currentThread()).setServiceInvocationInfo(
+							this.notificationPort,
+							notificationInbounhdPortURI,
+							PrivilegedClientCI.class,
+							portURI,
+							"asyncPublishAndNotify",
+							new Serializable[] { receptionPortURI, channel, messages });
+					((Broker) o).traceMessage("[BrokerPrivilegedInboundPort] inbound async publish batch channel=" + channel + " size=" + (messages == null ? 0 : messages.size()) + "\n");
+					((Broker) o).asyncPublishAndNotify(receptionPortURI, channel, messages, notificationInbounhdPortURI);
+				} catch (Exception e) {
+					throw new BCMRuntimeException(e);
+				}
+			});
 		} catch (Exception e) {
 			throw new RemoteException(e.getMessage(), e);
 		}

@@ -10,76 +10,196 @@ import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
 import fr.sorbonne_u.cps.pubsub.exceptions.UnknownClientException;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.PublishingCI;
-import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI;
 import fr.sorbonne_u.cps.pubsub.plugins.interfaces.ClientPublicationI;
 import fr.sorbonne_u.cps.pubsub.system.broker.PublishingConnector;
 import fr.sorbonne_u.cps.pubsub.system.ports.ClientOutboundPort;
 
 /**
- * Client-side plug-in encapsulating the outbound PublishingCI port towards the
- * broker.
+ * The class <code>PublishingPlugin</code> documents the role played by this type
+ * in the CPS component-based publish/subscribe application.
+ *
+ * <p><strong>Description</strong></p>
+ *
+ * <p>This type is part of the documented project sources and follows the
+ * contract-oriented documentation style used by the provided interfaces.</p>
+ *
+ * <p><strong>Implementation Invariants</strong></p>
+ *
+ * <pre>
+ * invariant	{@code true}	// no implementation invariant.
+ * </pre>
+ *
+ * <p><strong>Invariants</strong></p>
+ *
+ * <pre>
+ * invariant	{@code true}	// no invariant.
+ * </pre>
  */
 public class PublishingPlugin extends AbstractPlugin implements ClientPublicationI {
+	/**
+	 * Attribute storing the serial version uid associated with this instance.
+	 */
 	private static final long serialVersionUID = 1L;
 
+	/**
+	 * Attribute storing the pub out associated with this instance.
+	 */
 	protected ClientOutboundPort pubOut;
+	/**
+	 * Attribute storing the pub out uri associated with this instance.
+	 */
 	protected String pubOutURI;
-
+	/**
+	 * Attribute storing the broker publishing inbound uri associated with this instance.
+	 */
 	protected String brokerPublishingInboundURI;
+	/**
+	 * Attribute storing the reception port uri associated with this instance.
+	 */
 	protected String receptionPortURI;
-	protected RegistrationCI registration;
-	protected boolean connected;
+	/**
+	 * Attribute storing the abnormal termination notification inbound port uri associated with this instance.
+	 */
+	protected String abnormalTerminationNotificationInboundPortURI;
+	/**
+	 * Attribute storing the registration plugin associated with this instance.
+	 */
+	protected RegistrationPlugin registrationPlugin;
 
-	// -------------------------------------------------------------------------
-	// Configuration helpers (must be set before installPlugin)
-	// -------------------------------------------------------------------------
-
+	/**
+	 * Execute the <code>setBrokerPublishingInboundURI</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param uri	the uri used by this operation.
+	 */
 	public void setBrokerPublishingInboundURI(String uri) {
 		this.brokerPublishingInboundURI = uri;
 	}
 
+	/**
+	 * Execute the <code>setReceptionPortURI</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param uri	the uri used by this operation.
+	 */
 	public void setReceptionPortURI(String uri) {
 		this.receptionPortURI = uri;
 	}
 
-	public void setRegistrationServicesReference(RegistrationCI registration) {
-		this.registration = registration;
+	/**
+	 * Execute the <code>setRegistrationPlugin</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param registrationPlugin	the registration plugin used by this operation.
+	 */
+	public void setRegistrationPlugin(RegistrationPlugin registrationPlugin) {
+		this.registrationPlugin = registrationPlugin;
 	}
 
+	/**
+	 * Execute the <code>setAbnormalTerminationNotificationInboundPortURI</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param abnormalTerminationNotificationInboundPortURI	the abnormal termination notification inbound port uri used by this operation.
+	 */
+	public void setAbnormalTerminationNotificationInboundPortURI(String abnormalTerminationNotificationInboundPortURI) {
+		this.abnormalTerminationNotificationInboundPortURI = abnormalTerminationNotificationInboundPortURI;
+	}
+
+	/**
+	 * Return the get publication services reference value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 */
 	public PublishingCI getPublicationServicesReference() {
 		return this.pubOut;
 	}
 
-	// -------------------------------------------------------------------------
-	// Life cycle
-	// -------------------------------------------------------------------------
-
+	/**
+	 * Implementation of the inherited <code>installOn</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param owner	the owner used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public void installOn(ComponentI owner) throws Exception {
 		super.installOn(owner);
 		this.addRequiredInterface(PublishingCI.class);
-
 		this.pubOutURI = AbstractPort.generatePortURI();
 		this.pubOut = new ClientOutboundPort(this.pubOutURI, owner);
 		this.pubOut.publishPort();
 	}
 
+	/**
+	 * Implementation of the inherited <code>initialise</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public void initialise() throws Exception {
-		if (this.brokerPublishingInboundURI == null || this.brokerPublishingInboundURI.isEmpty()) {
-			throw new IllegalStateException(
-					"brokerPublishingInboundURI must be set before installing PublicationPlugin");
-		}
-		this.getOwner().doPortConnection(this.pubOut.getPortURI(), this.brokerPublishingInboundURI,
-				PublishingConnector.class.getCanonicalName());
-		this.connected = true;
 		super.initialise();
 	}
 
+	/**
+	 * Implementation of the inherited <code>finalise</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public void finalise() throws Exception {
 		try {
-			// Vérifie que le port existe et est connecté avant déconnexion
 			if (this.pubOut != null && this.pubOut.connected()) {
 				this.getOwner().doPortDisconnection(this.pubOut.getPortURI());
 			}
@@ -88,14 +208,24 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 		super.finalise();
 	}
 
+	/**
+	 * Implementation of the inherited <code>uninstall</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public void uninstall() throws Exception {
 		try {
-			// Déconnecte le port s'il est encore connecté avant de le dépublier
 			if (this.pubOut != null && this.pubOut.connected()) {
 				this.getOwner().doPortDisconnection(this.pubOut.getPortURI());
 			}
-
 			if (this.pubOut != null) {
 				this.pubOut.unpublishPort();
 				this.pubOut.destroyPort();
@@ -106,28 +236,119 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 		super.uninstall();
 	}
 
-	// -------------------------------------------------------------------------
-	// Helpers
-	// -------------------------------------------------------------------------
-
-	protected void ensureRegistered() throws UnknownClientException {
-		if (this.registration == null) {
-			throw new UnknownClientException("registration services not set in PublicationPlugin");
+	/**
+	 * Execute the <code>ensureRegistrationPlugin</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 */
+	protected void ensureRegistrationPlugin() throws UnknownClientException {
+		if (this.registrationPlugin == null) {
+			throw new UnknownClientException("registration plugin not set in PublishingPlugin");
 		}
+	}
+
+	/**
+	 * Execute the <code>ensureRegistered</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 */
+	protected void ensureRegistered() throws UnknownClientException {
+		this.ensureRegistrationPlugin();
+		if (!this.registrationPlugin.registered()) {
+			throw new UnknownClientException("client not registered: " + this.receptionPortURI);
+		}
+	}
+
+	/**
+	 * Return the resolve publishing inbound uri value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 */
+	protected String resolvePublishingInboundURI() throws UnknownClientException {
+		if (this.brokerPublishingInboundURI != null && !this.brokerPublishingInboundURI.isEmpty()) {
+			return this.brokerPublishingInboundURI;
+		}
+		this.ensureRegistrationPlugin();
+		String uri = this.registrationPlugin.getBrokerPublishingInboundURI();
+		if (uri == null || uri.isEmpty()) {
+			throw new UnknownClientException("no broker publishing URI available; register first");
+		}
+		return uri;
+	}
+
+	/**
+	 * Execute the <code>ensureConnected</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 */
+	protected void ensureConnected() throws UnknownClientException {
+		String targetURI = this.resolvePublishingInboundURI();
 		try {
-			if (!this.registration.registered(this.receptionPortURI)) {
-				throw new UnknownClientException("client not registered: " + this.receptionPortURI);
+			if (this.pubOut.connected()) {
+				String currentTarget = this.pubOut.getServerPortURI();
+				if (targetURI.equals(currentTarget)) {
+					return;
+				}
+				this.getOwner().doPortDisconnection(this.pubOut.getPortURI());
 			}
-		} catch (UnknownClientException e) {
-			throw e;
+			this.getOwner().doPortConnection(
+					this.pubOut.getPortURI(),
+					targetURI,
+					PublishingConnector.class.getCanonicalName());
+			this.brokerPublishingInboundURI = targetURI;
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
 	}
 
-	protected void ensureChannelExists(String channel) throws UnknownChannelException {
+	/**
+	 * Execute the <code>ensureChannelExists</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 * @throws UnknownChannelException	if the operation cannot be completed.
+	 */
+	protected void ensureChannelExists(String channel)
+	throws UnknownClientException, UnknownChannelException {
+		this.ensureRegistrationPlugin();
 		try {
-			if (!this.registration.channelExists(channel)) {
+			if (!this.registrationPlugin.channelExist(channel)) {
 				throw new UnknownChannelException(channel);
 			}
 		} catch (UnknownChannelException e) {
@@ -137,49 +358,184 @@ public class PublishingPlugin extends AbstractPlugin implements ClientPublicatio
 		}
 	}
 
-	// -------------------------------------------------------------------------
-	// ClientPublicationI
-	// -------------------------------------------------------------------------
-
+	/**
+	 * Implementation of the inherited <code>channelExist</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @return	the result produced by this operation.
+	 */
 	@Override
 	public boolean channelExist(String channel) {
 		try {
-			return this.registration != null && this.registration.channelExists(channel);
+			return this.registrationPlugin != null && this.registrationPlugin.channelExist(channel);
 		} catch (Exception e) {
 			return false;
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>channelAuthorised</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @return	the result produced by this operation.
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 * @throws UnknownChannelException	if the operation cannot be completed.
+	 */
 	@Override
-	public boolean channelAuthorised(String channel) throws UnknownClientException, UnknownChannelException {
-		ensureRegistered();
-		ensureChannelExists(channel);
-		return true;
+	public boolean channelAuthorised(String channel)
+	throws UnknownClientException, UnknownChannelException {
+		this.ensureRegistered();
+		this.ensureChannelExists(channel);
+		return this.registrationPlugin.channelAuthorised(channel);
 	}
 
+	/**
+	 * Implementation of the inherited <code>publish</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param message	the message used by this operation.
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 * @throws UnknownChannelException	if the operation cannot be completed.
+	 * @throws UnauthorisedClientException	if the operation cannot be completed.
+	 */
 	@Override
 	public void publish(String channel, MessageI message)
-			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
-		ensureRegistered();
-		ensureChannelExists(channel);
+	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
+		this.ensureRegistered();
+		this.ensureConnected();
+		this.ensureChannelExists(channel);
+		if (!this.channelAuthorised(channel)) {
+			throw new UnauthorisedClientException(this.receptionPortURI + " not authorised on " + channel);
+		}
 		try {
 			this.pubOut.publish(this.receptionPortURI, channel, message);
-		} catch (UnknownChannelException e) {
-			throw e;
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
 	}
 
+	/**
+	 * Implementation of the inherited <code>publish</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param messages	the messages used by this operation.
+	 * @throws UnknownClientException	if the operation cannot be completed.
+	 * @throws UnknownChannelException	if the operation cannot be completed.
+	 * @throws UnauthorisedClientException	if the operation cannot be completed.
+	 */
 	@Override
 	public void publish(String channel, ArrayList<MessageI> messages)
-			throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
-		ensureRegistered();
-		ensureChannelExists(channel);
+	throws UnknownClientException, UnknownChannelException, UnauthorisedClientException {
+		this.ensureRegistered();
+		this.ensureConnected();
+		this.ensureChannelExists(channel);
+		if (!this.channelAuthorised(channel)) {
+			throw new UnauthorisedClientException(this.receptionPortURI + " not authorised on " + channel);
+		}
 		try {
 			this.pubOut.publish(this.receptionPortURI, channel, messages);
-		} catch (UnknownChannelException e) {
-			throw e;
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	/**
+	 * Implementation of the inherited <code>asyncPublishAndNotify</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param message	the message used by this operation.
+	 */
+	@Override
+	public void asyncPublishAndNotify(String channel, MessageI message) {
+		try {
+			this.ensureRegistered();
+			this.ensureConnected();
+			this.ensureChannelExists(channel);
+			if (!this.channelAuthorised(channel)) {
+				throw new UnauthorisedClientException(this.receptionPortURI + " not authorised on " + channel);
+			}
+			if (this.abnormalTerminationNotificationInboundPortURI == null
+					|| this.abnormalTerminationNotificationInboundPortURI.isEmpty()) {
+				this.pubOut.publish(this.receptionPortURI, channel, message);
+			} else {
+				this.pubOut.asyncPublishAndNotify(
+						this.receptionPortURI,
+						channel,
+						message,
+						this.abnormalTerminationNotificationInboundPortURI);
+			}
+		} catch (Exception e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	/**
+	 * Implementation of the inherited <code>asyncPublishAndNotify</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param messages	the messages used by this operation.
+	 */
+	@Override
+	public void asyncPublishAndNotify(String channel, ArrayList<MessageI> messages) {
+		try {
+			this.ensureRegistered();
+			this.ensureConnected();
+			this.ensureChannelExists(channel);
+			if (!this.channelAuthorised(channel)) {
+				throw new UnauthorisedClientException(this.receptionPortURI + " not authorised on " + channel);
+			}
+			if (this.abnormalTerminationNotificationInboundPortURI == null
+					|| this.abnormalTerminationNotificationInboundPortURI.isEmpty()) {
+				this.pubOut.publish(this.receptionPortURI, channel, messages);
+			} else {
+				this.pubOut.asyncPublishAndNotify(
+						this.receptionPortURI,
+						channel,
+						messages,
+						this.abnormalTerminationNotificationInboundPortURI);
+			}
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}

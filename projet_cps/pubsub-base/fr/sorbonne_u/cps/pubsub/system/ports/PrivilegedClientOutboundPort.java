@@ -1,116 +1,274 @@
 package fr.sorbonne_u.cps.pubsub.system.ports;
 
-import java.rmi.RemoteException;
 import java.util.ArrayList;
 
 import fr.sorbonne_u.components.ComponentI;
 import fr.sorbonne_u.components.ports.AbstractOutboundPort;
-import fr.sorbonne_u.cps.pubsub.exceptions.AlreadyExistingChannelException;
-import fr.sorbonne_u.cps.pubsub.exceptions.ChannelQuotaExceededException;
-import fr.sorbonne_u.cps.pubsub.exceptions.UnknownChannelException;
-import fr.sorbonne_u.cps.pubsub.exceptions.UnknownIdentifierException;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.PrivilegedClientCI;
 
-/** Outbound port for {@link PrivilegedClientCI}. */
-public class PrivilegedClientOutboundPort extends AbstractOutboundPort
-implements PrivilegedClientCI
-{
+/**
+ * The class <code>PrivilegedClientOutboundPort</code> documents the role played by this type
+ * in the CPS component-based publish/subscribe application.
+ *
+ * <p><strong>Description</strong></p>
+ *
+ * <p>This type is part of the documented project sources and follows the
+ * contract-oriented documentation style used by the provided interfaces.</p>
+ *
+ * <p><strong>Implementation Invariants</strong></p>
+ *
+ * <pre>
+ * invariant	{@code true}	// no implementation invariant.
+ * </pre>
+ *
+ * <p><strong>Invariants</strong></p>
+ *
+ * <pre>
+ * invariant	{@code true}	// no invariant.
+ * </pre>
+ */
+public class PrivilegedClientOutboundPort extends AbstractOutboundPort implements PrivilegedClientCI {
+	/**
+	 * Attribute storing the serial version uid associated with this instance.
+	 */
 	private static final long serialVersionUID = 1L;
 
+	/**
+	 * Create an instance of <code>PrivilegedClientOutboundPort</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param uri	the uri used by this operation.
+	 * @param owner	the owner used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	public PrivilegedClientOutboundPort(String uri, ComponentI owner) throws Exception {
 		super(uri, PrivilegedClientCI.class, owner);
 	}
 
+	/**
+	 * Implementation of the inherited <code>hasCreatedChannel</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @param channel	the channel used by this operation.
+	 * @return	the result produced by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
-	public boolean channelExists(String channel) throws RemoteException {
-		try {
-			return ((PrivilegedClientCI) this.getConnector()).channelExists(channel);
-		} catch (Exception e) {
-			throw new RemoteException(e.getMessage(), e);
-		}
+	public boolean hasCreatedChannel(String receptionPortURI, String channel) throws Exception {
+		return ((PrivilegedClientCI) this.getConnector()).hasCreatedChannel(receptionPortURI, channel);
 	}
 
+	/**
+	 * Implementation of the inherited <code>channelQuotaReached</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @return	the result produced by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
-	public boolean channelQuotaReached(String receptionPortURI)
-	throws RemoteException, UnknownIdentifierException
-	{
-		try {
-			return ((PrivilegedClientCI) this.getConnector()).channelQuotaReached(receptionPortURI);
-		} catch (UnknownIdentifierException e) {
-			throw e;
-		} catch (Exception e) {
-			throw new RemoteException(e.getMessage(), e);
-		}
+	public boolean channelQuotaReached(String receptionPortURI) throws Exception {
+		return ((PrivilegedClientCI) this.getConnector()).channelQuotaReached(receptionPortURI);
 	}
 
+	/**
+	 * Implementation of the inherited <code>createChannel</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @param channel	the channel used by this operation.
+	 * @param autorisedUsers	the autorised users used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
-	public void createChannel(String receptionPortURI, String channel)
-	throws RemoteException, UnknownIdentifierException,
-			AlreadyExistingChannelException, ChannelQuotaExceededException
-	{
-		try {
-			((PrivilegedClientCI) this.getConnector()).createChannel(receptionPortURI, channel);
-		} catch (UnknownIdentifierException | AlreadyExistingChannelException | ChannelQuotaExceededException e) {
-			throw e;
-		} catch (Exception e) {
-			throw new RemoteException(e.getMessage(), e);
-		}
+	public void createChannel(String receptionPortURI, String channel, String autorisedUsers) throws Exception {
+		((PrivilegedClientCI) this.getConnector()).createChannel(receptionPortURI, channel, autorisedUsers);
 	}
 
+
+
+	/**
+	 * Implementation of the inherited <code>modifyAuthorisedUsers</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @param channel	the channel used by this operation.
+	 * @param autorisedUsers	the autorised users used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
-	public void destroyChannel(String receptionPortURI, String channel)
-	throws RemoteException, UnknownIdentifierException, UnknownChannelException
-	{
-		try {
-			((PrivilegedClientCI) this.getConnector()).destroyChannel(receptionPortURI, channel);
-		} catch (UnknownIdentifierException | UnknownChannelException e) {
-			throw e;
-		} catch (Exception e) {
-			throw new RemoteException(e.getMessage(), e);
-		}
+	public void modifyAuthorisedUsers(String receptionPortURI, String channel, String autorisedUsers)
+	throws Exception {
+		((PrivilegedClientCI) this.getConnector()).modifyAuthorisedUsers(receptionPortURI, channel, autorisedUsers);
 	}
 
+
+
+	/**
+	 * Implementation of the inherited <code>destroyChannel</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @param channel	the channel used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
-	public void destroyChannelNow(String receptionPortURI, String channel)
-	throws RemoteException, UnknownIdentifierException, UnknownChannelException
-	{
-		try {
-			((PrivilegedClientCI) this.getConnector()).destroyChannelNow(receptionPortURI, channel);
-		} catch (UnknownIdentifierException | UnknownChannelException e) {
-			throw e;
-		} catch (Exception e) {
-			throw new RemoteException(e.getMessage(), e);
-		}
+	public void destroyChannel(String receptionPortURI, String channel) throws Exception {
+		((PrivilegedClientCI) this.getConnector()).destroyChannel(receptionPortURI, channel);
 	}
 
-	// -------------------------------------------------------------------------
-	// PublishingCI part
-	// -------------------------------------------------------------------------
-
+	/**
+	 * Implementation of the inherited <code>destroyChannelNow</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @param channel	the channel used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
-	public void publish(String receptionPortURI, String channel, MessageI message)
-	throws RemoteException, UnknownChannelException
-	{
-		try {
-			((PrivilegedClientCI) this.getConnector()).publish(receptionPortURI, channel, message);
-		} catch (UnknownChannelException e) {
-			throw e;
-		} catch (Exception e) {
-			throw new RemoteException(e.getMessage(), e);
-		}
+	public void destroyChannelNow(String receptionPortURI, String channel) throws Exception {
+		((PrivilegedClientCI) this.getConnector()).destroyChannelNow(receptionPortURI, channel);
 	}
 
+	/**
+	 * Implementation of the inherited <code>publish</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @param channel	the channel used by this operation.
+	 * @param message	the message used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
-	public void publish(String receptionPortURI, String channel, ArrayList<MessageI> messages)
-	throws RemoteException, UnknownChannelException
-	{
-		try {
-			((PrivilegedClientCI) this.getConnector()).publish(receptionPortURI, channel, messages);
-		} catch (UnknownChannelException e) {
-			throw e;
-		} catch (Exception e) {
-			throw new RemoteException(e.getMessage(), e);
-		}
+	public void publish(String receptionPortURI, String channel, MessageI message) throws Exception {
+		((PrivilegedClientCI) this.getConnector()).publish(receptionPortURI, channel, message);
+	}
+
+	/**
+	 * Implementation of the inherited <code>publish</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @param channel	the channel used by this operation.
+	 * @param messages	the messages used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
+	@Override
+	public void publish(String receptionPortURI, String channel, ArrayList<MessageI> messages) throws Exception {
+		((PrivilegedClientCI) this.getConnector()).publish(receptionPortURI, channel, messages);
+	}
+
+	/**
+	 * Implementation of the inherited <code>asyncPublishAndNotify</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @param channel	the channel used by this operation.
+	 * @param message	the message used by this operation.
+	 * @param notificationInbounhdPortURI	the notification inbounhd port uri used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
+	@Override
+	public void asyncPublishAndNotify(
+			String receptionPortURI,
+			String channel,
+			MessageI message,
+			String notificationInbounhdPortURI) throws Exception {
+		((PrivilegedClientCI) this.getConnector()).asyncPublishAndNotify(
+				receptionPortURI,
+				channel,
+				message,
+				notificationInbounhdPortURI);
+	}
+
+	/**
+	 * Implementation of the inherited <code>asyncPublishAndNotify</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param receptionPortURI	the reception port uri used by this operation.
+	 * @param channel	the channel used by this operation.
+	 * @param messages	the messages used by this operation.
+	 * @param notificationInbounhdPortURI	the notification inbounhd port uri used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
+	@Override
+	public void asyncPublishAndNotify(
+			String receptionPortURI,
+			String channel,
+			ArrayList<MessageI> messages,
+			String notificationInbounhdPortURI) throws Exception {
+		((PrivilegedClientCI) this.getConnector()).asyncPublishAndNotify(
+				receptionPortURI,
+				channel,
+				messages,
+				notificationInbounhdPortURI);
 	}
 }

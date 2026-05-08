@@ -1,8 +1,8 @@
 package fr.sorbonne_u.cps.meteo.composants.eolienne;
 
-import java.io.Serializable;
+import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Random;
+import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import fr.sorbonne_u.components.AbstractComponent;
@@ -10,93 +10,343 @@ import fr.sorbonne_u.components.exceptions.ComponentShutdownException;
 import fr.sorbonne_u.components.utils.tests.TestScenario;
 import fr.sorbonne_u.cps.meteo.interfaces.MeteoAlertI;
 import fr.sorbonne_u.cps.meteo.interfaces.PositionI;
+import fr.sorbonne_u.cps.meteo.interfaces.RegionI;
 import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
+import fr.sorbonne_u.cps.meteo.system.EolienneFilterProfile;
+import fr.sorbonne_u.cps.meteo.system.MeteoFilters;
+import fr.sorbonne_u.cps.meteo.system.MeteoRegion;
 import fr.sorbonne_u.cps.meteo.system.Position;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI;
-import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI.MultiValuesFilterI;
+import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
 import fr.sorbonne_u.cps.pubsub.plugins.RegistrationPlugin;
 import fr.sorbonne_u.cps.pubsub.plugins.client.ReceivingPlugin;
-import fr.sorbonne_u.cps.pubsub.system.MessageFilter;
-import fr.sorbonne_u.cps.pubsub.system.MessageFilter.ComparableValueFilter;
-import fr.sorbonne_u.cps.pubsub.system.MessageFilter.ComparableValueFilter.Operator;
+import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBrokerPortURIs;
 import fr.sorbonne_u.utils.aclocks.ClocksServer;
 
 /**
- * Eolienne : subscribe avec filtres variés + traitement (orientation + shutdown
- * sur RED). Compatible tests temporisés (TestScenario).
+ * Wind turbine component used in the meteo application scenario.
+ *
+ * It subscribes with typed application filters, consumes WindDataI and
+ * MeteoAlertI payloads, computes a distance-weighted resulting wind and enters
+ * or leaves protection mode according to alerts that geometrically concern its
+ * position.
  */
 public class Eolienne extends AbstractComponent {
-	public static final int NB_THREADS = 1;
-	public static final int NB_SCHEDULABLE_THREADS = 1;
+	/**
+	 * Attribute storing the nb threads associated with this instance.
+	 */
+	public static final int NB_THREADS = 2;
+	/**
+	 * Attribute storing the nb schedulable threads associated with this instance.
+	 */
+	public static final int NB_SCHEDULABLE_THREADS = 2;
 
-	private static final AtomicInteger compteur = new AtomicInteger(0);
+	/**
+	 * Attribute storing the counter associated with this instance.
+	 */
+	private static final AtomicInteger COUNTER = new AtomicInteger(0);
 
+	/**
+	 * Attribute storing the reg plugin uri associated with this instance.
+	 */
 	protected static final String REG_PLUGIN_URI = "eolienne-registration-plugin";
+	/**
+	 * Attribute storing the rec plugin uri associated with this instance.
+	 */
 	protected static final String REC_PLUGIN_URI = "eolienne-receiving-plugin";
 
-	protected final Random rng = new Random();
-
-	private int getNextValue() {
-		return compteur.incrementAndGet();
-	}
-
-	protected final TestScenario testScenario; // null => mode classique
+	/**
+	 * Attribute storing the test scenario associated with this instance.
+	 */
+	protected final TestScenario testScenario;
+	/**
+	 * Attribute storing the eol id associated with this instance.
+	 */
 	protected final String eolId;
-	protected final String region;
+	/**
+	 * Attribute storing the region associated with this instance.
+	 */
+	protected final MeteoRegion region;
+	/**
+	 * Attribute storing the wind channel associated with this instance.
+	 */
 	protected final String windChannel;
+	/**
+	 * Attribute storing the alert channel associated with this instance.
+	 */
 	protected final String alertChannel;
+	/**
+	 * Attribute storing the eolienne position associated with this instance.
+	 */
 	protected final PositionI eoliennePosition;
-	protected final int filterProfile; // 0..3 (diversité)
+	/**
+	 * Attribute storing the filter profile associated with this instance.
+	 */
+	protected final EolienneFilterProfile filterProfile;
 
+	/**
+	 * Attribute storing the reg plugin associated with this instance.
+	 */
 	protected RegistrationPlugin regPlugin;
+	/**
+	 * Attribute storing the receiving plugin associated with this instance.
+	 */
 	protected ReceivingPlugin receivingPlugin;
 
-	protected final ArrayList<WindDataI> buffer = new ArrayList<>();
+	/**
+	 * Attribute storing the buffer associated with this instance.
+	 */
+	protected final ArrayList<WindDataI> buffer = new ArrayList<WindDataI>();
+	/**
+	 * Attribute storing the state lock associated with this instance.
+	 */
+	protected final Object stateLock = new Object();
+	/**
+	 * Attribute storing the futures lock associated with this instance.
+	 */
+	protected final Object futuresLock = new Object();
 
-	// état interne
+	/**
+	 * Attribute storing the avg x associated with this instance.
+	 */
 	protected double avgX = 0.0;
+	/**
+	 * Attribute storing the avg y associated with this instance.
+	 */
 	protected double avgY = 0.0;
+	/**
+	 * Attribute storing the avg force associated with this instance.
+	 */
 	protected double avgForce = 0.0;
+	/**
+	 * Attribute storing the orientation deg associated with this instance.
+	 */
 	protected double orientationDeg = 0.0;
+	/**
+	 * Attribute storing the shutdown mode associated with this instance.
+	 */
 	protected volatile boolean shutdownMode = false;
 
-	// classique
+	/**
+	 * Attribute storing the armed wind futures associated with this instance.
+	 */
+	protected final ArrayList<Future<MessageI>> armedWindFutures = new ArrayList<Future<MessageI>>();
+
+	/**
+	 * Create an instance of <code>Eolienne</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	protected Eolienne() throws Exception {
 		super(NB_THREADS, 0);
 		this.testScenario = null;
-		this.eolId = "E-" + getNextValue();
-		this.region = "GENERIC";
+		this.eolId = "E-" + COUNTER.incrementAndGet();
+		this.region = MeteoRegion.GENERIC;
 		this.windChannel = "channel0";
 		this.alertChannel = "channel1";
-		this.filterProfile = 0;
-		this.eoliennePosition = new Position(rng.nextInt(1000), rng.nextInt(1000));
-
-		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + eolId + ">");
-		this.getTracer().setRelativePosition(3, 0);
-		this.toggleTracing();
+		this.filterProfile = EolienneFilterProfile.NORTH_OPERATIONAL;
+		this.eoliennePosition = new Position(500.0, 500.0);
+		this.configureTracer(3, 0);
 	}
 
-	// temporisé
+	/**
+	 * Create an instance of <code>Eolienne</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
+	 * @param testScenario	the test scenario used by this operation.
+	 * @param eolId	the eol id used by this operation.
+	 * @param region	the region used by this operation.
+	 * @param windChannel	the wind channel used by this operation.
+	 * @param alertChannel	the alert channel used by this operation.
+	 * @param filterProfile	the filter profile used by this operation.
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	protected Eolienne(String reflectionInboundPortURI, TestScenario testScenario, String eolId, String region,
 			String windChannel, String alertChannel, int filterProfile, int wx, int wy) throws Exception {
+		this(reflectionInboundPortURI, testScenario, eolId, MeteoRegion.fromString(region), windChannel, alertChannel,
+				EolienneFilterProfile.fromLegacyIndex(filterProfile), defaultPositionFor(MeteoRegion.fromString(region)), wx, wy);
+	}
+
+	/**
+	 * Create an instance of <code>Eolienne</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
+	 * @param testScenario	the test scenario used by this operation.
+	 * @param eolId	the eol id used by this operation.
+	 * @param region	the region used by this operation.
+	 * @param windChannel	the wind channel used by this operation.
+	 * @param alertChannel	the alert channel used by this operation.
+	 * @param filterProfile	the filter profile used by this operation.
+	 * @param positionX	the position x used by this operation.
+	 * @param positionY	the position y used by this operation.
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
+	protected Eolienne(String reflectionInboundPortURI, TestScenario testScenario, String eolId, String region,
+			String windChannel, String alertChannel, int filterProfile, int positionX, int positionY, int wx, int wy)
+			throws Exception {
+		this(reflectionInboundPortURI, testScenario, eolId, MeteoRegion.fromString(region), windChannel, alertChannel,
+				EolienneFilterProfile.fromLegacyIndex(filterProfile), new Position(positionX, positionY), wx, wy);
+	}
+
+	/**
+	 * Create an instance of <code>Eolienne</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
+	 * @param testScenario	the test scenario used by this operation.
+	 * @param eolId	the eol id used by this operation.
+	 * @param region	the region used by this operation.
+	 * @param windChannel	the wind channel used by this operation.
+	 * @param alertChannel	the alert channel used by this operation.
+	 * @param filterProfile	the filter profile used by this operation.
+	 * @param positionX	the position x used by this operation.
+	 * @param positionY	the position y used by this operation.
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
+	protected Eolienne(String reflectionInboundPortURI, TestScenario testScenario, String eolId, MeteoRegion region,
+			String windChannel, String alertChannel, EolienneFilterProfile filterProfile, int positionX, int positionY,
+			int wx, int wy) throws Exception {
+		this(reflectionInboundPortURI, testScenario, eolId, region, windChannel, alertChannel, filterProfile,
+				new Position(positionX, positionY), wx, wy);
+	}
+
+	/**
+	 * Create an instance of <code>Eolienne</code>.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
+	 * @param testScenario	the test scenario used by this operation.
+	 * @param eolId	the eol id used by this operation.
+	 * @param region	the region used by this operation.
+	 * @param windChannel	the wind channel used by this operation.
+	 * @param alertChannel	the alert channel used by this operation.
+	 * @param filterProfile	the filter profile used by this operation.
+	 * @param eoliennePosition	the eolienne position used by this operation.
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 * @throws Exception	if the operation cannot be completed.
+	 */
+	protected Eolienne(String reflectionInboundPortURI, TestScenario testScenario, String eolId, MeteoRegion region,
+			String windChannel, String alertChannel, EolienneFilterProfile filterProfile, PositionI eoliennePosition,
+			int wx, int wy) throws Exception {
 		super(reflectionInboundPortURI, NB_THREADS, NB_SCHEDULABLE_THREADS);
+		if (testScenario == null || eolId == null || region == null || windChannel == null || alertChannel == null
+				|| filterProfile == null || eoliennePosition == null) {
+			throw new IllegalArgumentException("eolienne constructor arguments must be non null");
+		}
 		this.testScenario = testScenario;
 		this.eolId = eolId;
 		this.region = region;
 		this.windChannel = windChannel;
 		this.alertChannel = alertChannel;
 		this.filterProfile = filterProfile;
-		this.eoliennePosition = new Position(rng.nextInt(1000), rng.nextInt(1000));
+		this.eoliennePosition = eoliennePosition;
+		this.configureTracer(wx, wy);
+	}
 
-		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + eolId + "> " + reflectionInboundPortURI);
+	/**
+	 * Return the default position for value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param region	the region used by this operation.
+	 * @return	the result produced by this operation.
+	 */
+	private static PositionI defaultPositionFor(MeteoRegion region) {
+		switch (region) {
+		case NORTH:
+			return new Position(160.0, 780.0);
+		case SOUTH:
+			return new Position(740.0, 160.0);
+		case COAST:
+			return new Position(200.0, 180.0);
+		case GENERIC:
+		default:
+			return new Position(500.0, 500.0);
+		}
+	}
+
+	/**
+	 * Execute the <code>configureTracer</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param wx	the wx used by this operation.
+	 * @param wy	the wy used by this operation.
+	 */
+	private void configureTracer(int wx, int wy) {
+		this.getTracer().setTitle(this.getClass().getSimpleName() + " <" + eolId + "> "
+				+ this.getReflectionInboundPortURI());
 		this.getTracer().setRelativePosition(wx, wy);
 		this.toggleTracing();
 	}
 
+	/**
+	 * Execute the <code>installBasePluginsIfNeeded</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	private void installBasePluginsIfNeeded() throws Exception {
 		if (this.regPlugin == null) {
 			this.regPlugin = new RegistrationPlugin();
+			this.regPlugin.setBrokerRegistrationInboundURI(DistributedBrokerPortURIs.localRegistrationPortURI());
 			this.regPlugin.setPluginURI(REG_PLUGIN_URI + "-" + eolId);
 			this.installPlugin(this.regPlugin);
 		}
@@ -107,80 +357,187 @@ public class Eolienne extends AbstractComponent {
 		}
 
 		this.regPlugin.setReceptionPortURI(this.receivingPlugin.getReceptionPortURI());
-		this.receivingPlugin.setRegistrationServicesReference(this.regPlugin.getRegistrationServicesReference());
-
-		// handler : traitement automatique dès réception
-		this.receivingPlugin.setMessageHandler((channel, msg) -> {
-			Object payload = (msg == null ? null : msg.getPayload());
-
-			if (payload instanceof WindDataI) {
-				if (shutdownMode) {
-					this.traceMessage("[" + eolId + "] IGNORE wind (shutdown mode)\n");
-					return;
-				}
-				acceptWindData((WindDataI) payload);
-				computeResultingWind();
-			} else if (payload instanceof MeteoAlertI) {
-				MeteoAlertI a = (MeteoAlertI) payload;
-				this.traceMessage(
-						"[" + eolId + "] ALERT received: level=" + a.getLevel() + " type=" + a.getAlertType() + "\n");
-				if (a.getLevel() == MeteoAlertI.Level.RED) {
-					shutdownMode = true;
-					this.traceMessage("[" + eolId + "] >>> PROTECTION MODE ON (shutdown)\n");
-				}
-			} else {
-				this.traceMessage("[" + eolId + "] received payload=" + String.valueOf(payload) + "\n");
-			}
-		});
+		this.receivingPlugin.setRegistrationPlugin(this.regPlugin);
+		this.receivingPlugin.setMessageHandler((channel, msg) -> processMessage(channel, msg));
 	}
 
-	// ---------------------------------------------------------------------
-	// Domain logic
-	// ---------------------------------------------------------------------
-
-	public void acceptWindData(WindDataI data) {
-		if (data == null)
-			return;
-		this.buffer.add(data);
-		this.traceMessage("[" + eolId + "] wind accepted x=" + data.xComponent() + " y=" + data.yComponent() + " force="
-				+ data.force() + "\n");
+	/**
+	 * Execute the <code>processMessage</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param msg	the msg used by this operation.
+	 */
+	protected void processMessage(String channel, MessageI msg) {
+		Object payload = (msg == null ? null : msg.getPayload());
+		if (payload instanceof WindDataI) {
+			WindDataI wd = (WindDataI) payload;
+			this.traceMessage("[" + eolId + "] RECV wind on " + channel + " force=" + wd.force() + "\n");
+			this.acceptWindData(wd);
+			this.computeResultingWind();
+		} else if (payload instanceof MeteoAlertI) {
+			this.handleAlert(channel, (MeteoAlertI) payload);
+		} else {
+			this.traceMessage("[" + eolId + "] received payload=" + String.valueOf(payload) + "\n");
+		}
 	}
-	
-	// Calculer l'orientation en fonction de la force du vent
-	public void computeResultingWind() {
-		if (buffer.isEmpty())
-			return;
 
-		double sumX = 0.0, sumY = 0.0;
-		for (WindDataI d : buffer) {
-			sumX += d.xComponent();
-			sumY += d.yComponent();
+	/**
+	 * Execute the <code>handleAlert</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param channel	the channel used by this operation.
+	 * @param alert	the alert used by this operation.
+	 */
+	protected void handleAlert(String channel, MeteoAlertI alert) {
+		boolean concernsMe = this.alertConcernsThisEolienne(alert);
+		this.traceMessage("[" + eolId + "] ALERT received on " + channel
+				+ ": level=" + alert.getLevel()
+				+ " type=" + alert.getAlertType()
+				+ " concernsMe=" + concernsMe + "\n");
+		if (!concernsMe) {
+			return;
 		}
 
-		this.avgX = sumX / buffer.size();
-		this.avgY = sumY / buffer.size();
-		this.avgForce = Math.sqrt(this.avgX * this.avgX + this.avgY * this.avgY);
-
-		// orientation (0..360)
-		double angle = Math.toDegrees(Math.atan2(this.avgY, this.avgX));
-		if (angle < 0)
-			angle += 360.0;
-		this.orientationDeg = angle;
-
-		this.buffer.clear();
-
-		this.traceMessage(
-				"[" + eolId + "] resulting wind avgForce=" + avgForce + " orientationDeg=" + orientationDeg + "\n");
+		if (alert.getLevel() == MeteoAlertI.Level.RED || alert.getLevel() == MeteoAlertI.Level.SCARLET) {
+			synchronized (stateLock) {
+				shutdownMode = true;
+				buffer.clear();
+			}
+			this.traceMessage("[" + eolId + "] >>> PROTECTION MODE ON (shutdown)\n");
+		} else if (alert.getLevel() == MeteoAlertI.Level.GREEN || alert.getLevel() == MeteoAlertI.Level.YELLOW) {
+			synchronized (stateLock) {
+				shutdownMode = false;
+			}
+			this.traceMessage("[" + eolId + "] >>> PROTECTION MODE OFF (normal operation)\n");
+		}
 	}
 
-	// ---------------------------------------------------------------------
-	// Life cycle
-	// ---------------------------------------------------------------------
+	/**
+	 * Return the alert concerns this eolienne value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param alert	the alert used by this operation.
+	 * @return	the result produced by this operation.
+	 */
+	private boolean alertConcernsThisEolienne(MeteoAlertI alert) {
+		RegionI[] regions = alert.getRegions();
+		if (regions == null) {
+			return false;
+		}
+		for (int i = 0; i < regions.length; i++) {
+			if (regions[i] != null && regions[i].in(this.eoliennePosition)) {
+				return true;
+			}
+		}
+		return false;
+	}
 
+	/**
+	 * Execute the <code>acceptWindData</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param data	the data used by this operation.
+	 */
+	public void acceptWindData(WindDataI data) {
+		if (data == null) {
+			return;
+		}
+		synchronized (this.stateLock) {
+			if (this.shutdownMode) {
+				this.traceMessage("[" + eolId + "] IGNORE wind (shutdown mode)\n");
+				return;
+			}
+			this.buffer.add(data);
+		}
+		this.traceMessage("[" + eolId + "] wind accepted x=" + data.xComponent() + " y=" + data.yComponent()
+				+ " force=" + data.force() + " from=" + data.getPosition() + "\n");
+	}
+
+	/**
+	 * Execute the <code>computeResultingWind</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
+	public void computeResultingWind() {
+		synchronized (this.stateLock) {
+			if (this.shutdownMode || this.buffer.isEmpty()) {
+				return;
+			}
+
+			double sumX = 0.0;
+			double sumY = 0.0;
+			double totalWeight = 0.0;
+			for (WindDataI d : this.buffer) {
+				double distance = ((Position) this.eoliennePosition).distanceTo(d.getPosition());
+				double weight = 1.0 / Math.max(1.0, distance);
+				sumX += d.xComponent() * weight;
+				sumY += d.yComponent() * weight;
+				totalWeight += weight;
+			}
+
+			this.avgX = sumX / totalWeight;
+			this.avgY = sumY / totalWeight;
+			this.avgForce = Math.sqrt(this.avgX * this.avgX + this.avgY * this.avgY);
+
+			// The turbine faces the wind, hence it orients against the resulting vector.
+			double angle = Math.toDegrees(Math.atan2(-this.avgY, -this.avgX));
+			if (angle < 0.0) {
+				angle += 360.0;
+			}
+			this.orientationDeg = angle;
+			this.buffer.clear();
+		}
+
+		this.traceMessage("[" + eolId + "] resulting weighted wind avgForce=" + avgForce
+				+ " orientationAgainstWindDeg=" + orientationDeg + "\n");
+	}
+
+	/**
+	 * Implementation of the inherited <code>execute</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public synchronized void execute() throws Exception {
 		super.execute();
-
 		installBasePluginsIfNeeded();
 
 		if (this.testScenario != null) {
@@ -189,153 +546,272 @@ public class Eolienne extends AbstractComponent {
 			return;
 		}
 
-		// classique (ancien scénario)
 		this.regPlugin.register(RegistrationClass.FREE);
-
-		// exemple : filtre ORANGE sur channel1 + accepte tout sur channel0
-		MessageFilterI filter = new MessageFilter(
-				new MessageFilter.PropertyFilterI[] { new MessageFilter.PropertyFilter("level",
-						new MessageFilter.EqualsValueFilter(MeteoAlertI.Level.ORANGE)) },
-				null, null);
-
-		this.receivingPlugin.subscribe("channel1", filter);
-		this.receivingPlugin.subscribe("channel0", new MessageFilter(null, null, null));
-
+		this.receivingPlugin.subscribe(this.alertChannel, buildAlertFilter());
+		this.receivingPlugin.subscribe(this.windChannel, buildWindFilter());
 		Thread.sleep(6000);
 	}
 
-	// ---------------------------------------------------------------------
-	// Test actions
-	// ---------------------------------------------------------------------
-
+	/**
+	 * Execute the <code>doRegisterFree</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
 	public void doRegisterFree() {
 		try {
 			this.regPlugin.register(RegistrationClass.FREE);
-			this.traceMessage("[" + eolId + "] registered FREE.\n");
+			this.traceMessage("[" + eolId + "] registered FREE. position=" + eoliennePosition + "\n");
 		} catch (Exception e) {
 			this.traceMessage("[" + eolId + "] register FREE failed: " + e + "\n");
 		}
 	}
 
+	/**
+	 * Execute the <code>doSubscribe</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
 	public void doSubscribe() {
 		try {
-			MessageFilterI windFilter = buildWindFilter();
-			MessageFilterI alertFilter = buildAlertFilter();
-
-			this.receivingPlugin.subscribe(this.windChannel, windFilter);
+			this.receivingPlugin.subscribe(this.windChannel, buildWindFilter());
 			this.traceMessage("[" + eolId + "] subscribed wind=" + windChannel + " profile=" + filterProfile + "\n");
 
-			this.receivingPlugin.subscribe(this.alertChannel, alertFilter);
+			this.receivingPlugin.subscribe(this.alertChannel, buildAlertFilter());
 			this.traceMessage("[" + eolId + "] subscribed alerts=" + alertChannel + " region=" + region + "\n");
 		} catch (Exception e) {
 			this.traceMessage("[" + eolId + "] subscribe failed: " + e + "\n");
 		}
 	}
 
-	// ---------------------------------------------------------------------
-	// Filters (diversité)
-	// ---------------------------------------------------------------------
+	/**
+	 * Execute the <code>doArmWindFuture</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
+	public void doArmWindFuture() {
+		try {
+			Future<MessageI> f = this.receivingPlugin.getNextMessage(this.windChannel);
+			synchronized (this.futuresLock) {
+				this.armedWindFutures.add(f);
+				this.traceMessage("[" + eolId + "] armed future " + this.armedWindFutures.size()
+						+ " on " + this.windChannel + "\n");
+			}
+		} catch (Exception e) {
+			this.traceMessage("[" + eolId + "] arm future failed: " + e + "\n");
+		}
+	}
 
+	/**
+	 * Execute the <code>doCheckWindFuture</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
+	public void doCheckWindFuture() {
+		try {
+			synchronized (this.futuresLock) {
+				if (this.armedWindFutures.isEmpty()) {
+					this.traceMessage("[" + eolId + "] no armed future on wind\n");
+					return;
+				}
+				for (int i = 0; i < this.armedWindFutures.size(); i++) {
+					Future<MessageI> f = this.armedWindFutures.get(i);
+					if (!f.isDone()) {
+						this.traceMessage("[" + eolId + "] wind future #" + (i + 1) + " not completed yet\n");
+						continue;
+					}
+					MessageI m = f.get();
+					Object p = m == null ? null : m.getPayload();
+					this.traceMessage("[" + eolId + "] wind future #" + (i + 1)
+							+ " completed payload=" + String.valueOf(p) + "\n");
+					this.processMessage(this.windChannel, m);
+				}
+			}
+		} catch (Exception e) {
+			this.traceMessage("[" + eolId + "] check future failed: " + e + "\n");
+		}
+	}
+
+	/**
+	 * Execute the <code>doWaitForAlertTimeout</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @param millis	the millis used by this operation.
+	 */
+	public void doWaitForAlertTimeout(long millis) {
+		try {
+			MessageI m = this.receivingPlugin.waitForNextMessage(this.alertChannel, Duration.ofMillis(millis));
+			if (m == null) {
+				this.traceMessage("[" + eolId + "] timed wait on alerts => timeout\n");
+			} else {
+				this.traceMessage("[" + eolId + "] timed wait on alerts => received " + m.getPayload() + "\n");
+				this.processMessage(this.alertChannel, m);
+			}
+		} catch (Exception e) {
+			this.traceMessage("[" + eolId + "] timed wait failed: " + e + "\n");
+		}
+	}
+
+	/**
+	 * Execute the <code>doSwitchToExtremeWindFilter</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
+	public void doSwitchToExtremeWindFilter() {
+		try {
+			this.receivingPlugin.modifyFilter(this.windChannel, MeteoFilters.extremeWind(this.region, 20.0, 35.0));
+			this.traceMessage("[" + eolId + "] modified filter on " + windChannel + " => EXTREME\n");
+		} catch (Exception e) {
+			this.traceMessage("[" + eolId + "] modify filter failed: " + e + "\n");
+		}
+	}
+
+	/**
+	 * Execute the <code>doUnsubscribeWind</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
+	public void doUnsubscribeWind() {
+		try {
+			this.receivingPlugin.unsubscribe(this.windChannel);
+			this.traceMessage("[" + eolId + "] unsubscribed from " + windChannel + "\n");
+		} catch (Exception e) {
+			this.traceMessage("[" + eolId + "] unsubscribe wind failed: " + e + "\n");
+		}
+	}
+
+	/**
+	 * Execute the <code>doResubscribeWind</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 */
+	public void doResubscribeWind() {
+		try {
+			this.receivingPlugin.subscribe(this.windChannel, buildWindFilter());
+			this.traceMessage("[" + eolId + "] resubscribed to " + windChannel + " with base profile\n");
+		} catch (Exception e) {
+			this.traceMessage("[" + eolId + "] resubscribe wind failed: " + e + "\n");
+		}
+	}
+
+	/**
+	 * Return the build alert filter value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 */
 	protected MessageFilterI buildAlertFilter() {
-		// alertes de ma region, niveau >= ORANGE
-		return new MessageFilter(
-				new MessageFilter.PropertyFilterI[] {
-						new MessageFilter.PropertyFilter("kind", new MessageFilter.EqualsValueFilter("alert")),
-						new MessageFilter.PropertyFilter("region", new MessageFilter.EqualsValueFilter(region)),
-						new MessageFilter.PropertyFilter("level",
-								new MessageFilter.ComparableValueFilter<MeteoAlertI.Level>(MeteoAlertI.Level.ORANGE,
-										Operator.GREATER_OR_EQUAL)) },
-				null, null);
+		return MeteoFilters.alertsForRegion(this.region);
 	}
 
+	/**
+	 * Return the build wind filter value computed by this operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @return	the result produced by this operation.
+	 */
 	protected MessageFilterI buildWindFilter() {
-		// Tous les filtres incluent kind=wind
 		switch (this.filterProfile) {
-
-		// NORTH_SPEED: region=NORTH && windSpeed>=12
-		case 0:
-			return new MessageFilter(new MessageFilter.PropertyFilterI[] {
-					new MessageFilter.PropertyFilter("kind", new MessageFilter.EqualsValueFilter("wind")),
-					new MessageFilter.PropertyFilter("region", new MessageFilter.EqualsValueFilter("NORTH")),
-					new MessageFilter.PropertyFilter("windSpeed",
-							new ComparableValueFilter<Double>(12.0, Operator.GREATER_OR_EQUAL)) },
-					null, null);
-
-		// SOUTH_DIRECTION: region=SOUTH && windSpeed>=8 && 90<=dir<=180
-		case 1:
-			return new MessageFilter(new MessageFilter.PropertyFilterI[] {
-					new MessageFilter.PropertyFilter("kind", new MessageFilter.EqualsValueFilter("wind")),
-					new MessageFilter.PropertyFilter("region", new MessageFilter.EqualsValueFilter("SOUTH")),
-					new MessageFilter.PropertyFilter("windSpeed",
-							new ComparableValueFilter<Double>(8.0, Operator.GREATER_OR_EQUAL)),
-					new MessageFilter.PropertyFilter("directionDeg",
-							new ComparableValueFilter<Double>(90.0, Operator.GREATER_OR_EQUAL)),
-					new MessageFilter.PropertyFilter("directionDeg",
-							new ComparableValueFilter<Double>(180.0, Operator.LESS_OR_EQUAL)) },
-					null, null);
-
-		// COAST_GUST: region=COAST && gust>=25
-		case 2:
-			return new MessageFilter(new MessageFilter.PropertyFilterI[] {
-					new MessageFilter.PropertyFilter("kind", new MessageFilter.EqualsValueFilter("wind")),
-					new MessageFilter.PropertyFilter("region", new MessageFilter.EqualsValueFilter("COAST")),
-					new MessageFilter.PropertyFilter("gust",
-							new ComparableValueFilter<Double>(25.0, Operator.GREATER_OR_EQUAL)) },
-					null, null);
-
-		// EXTREME_MULTI: multi-filtre windSpeed>=20 && gust>=35 (sur toutes régions)
+		case NORTH_OPERATIONAL:
+			return MeteoFilters.windForRegionWithMinimumSpeed(this.region, 12.0);
+		case SOUTH_CROSSWIND:
+			return MeteoFilters.windForRegionDirectionWindow(this.region, 8.0, 90.0, 180.0);
+		case COAST_GUST:
+			return MeteoFilters.coastalGust(this.region, 25.0);
+		case NORTH_EXTREME:
 		default:
-			MultiValuesFilterI mv = new WindExtremeMultiFilter(20.0, 35.0);
-			return new MessageFilter(
-					new MessageFilter.PropertyFilterI[] {
-							new MessageFilter.PropertyFilter("kind", new MessageFilter.EqualsValueFilter("wind")) },
-					new MessageFilter.PropertiesFilterI[] { new MessageFilter.PropertiesFilter(mv) }, null);
+			return MeteoFilters.extremeWind(this.region, 20.0, 35.0);
 		}
 	}
 
-	// Multi-filtre : windSpeed + gust
-	public static class WindExtremeMultiFilter implements MultiValuesFilterI {
-		private static final long serialVersionUID = 1L;
-		private final double minSpeed;
-		private final double minGust;
-
-		public WindExtremeMultiFilter(double minSpeed, double minGust) {
-			this.minSpeed = minSpeed;
-			this.minGust = minGust;
-		}
-
-		@Override
-		public String[] getNames() {
-			return new String[] { "windSpeed", "gust" };
-		}
-
-		@Override
-		public boolean match(Serializable... values) {
-			if (values == null || values.length != 2)
-				return false;
-			if (!(values[0] instanceof Double) || !(values[1] instanceof Double))
-				return false;
-			double speed = (Double) values[0];
-			double gust = (Double) values[1];
-			return speed >= minSpeed && gust >= minGust;
-		}
-	}
-
+	/**
+	 * Implementation of the inherited <code>finalise</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws Exception	if the operation cannot be completed.
+	 */
 	@Override
 	public synchronized void finalise() throws Exception {
-		try {
-			if (this.isInstalled(REC_PLUGIN_URI + "-" + eolId))
-				this.uninstallPlugin(REC_PLUGIN_URI + "-" + eolId);
-		} catch (Exception ignore) {
-		}
-		try {
-			if (this.isInstalled(REG_PLUGIN_URI + "-" + eolId))
-				this.uninstallPlugin(REG_PLUGIN_URI + "-" + eolId);
-		} catch (Exception ignore) {
-		}
 		super.finalise();
 	}
 
+	/**
+	 * Implementation of the inherited <code>shutdown</code> operation.
+	 *
+	 * <p><strong>Contract</strong></p>
+	 *
+	 * <pre>
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code true}	// no postcondition.
+	 * </pre>
+	 *
+	 * @throws ComponentShutdownException	if the operation cannot be completed.
+	 */
 	@Override
 	public synchronized void shutdown() throws ComponentShutdownException {
 		super.shutdown();

@@ -1,0 +1,8 @@
+fr.sorbonne_u.cps.examples.prodcons
+fr.sorbonne_u.cps.examples.prodcons.components
+fr.sorbonne_u.cps.examples.prodcons.interfaces
+fr.sorbonne_u.cps.examples.prodcons.simple
+fr.sorbonne_u.cps.prodcons.components
+fr.sorbonne_u.cps.prodcons.connections
+fr.sorbonne_u.cps.prodcons.interfaces
+fr.sorbonne_u.cps.prodcons.plugins
