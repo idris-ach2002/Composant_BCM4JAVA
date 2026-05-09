@@ -7,13 +7,10 @@ import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.ReceivingCI;
 
 /**
- * The class <code>ReceivingConnector</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
+ * The class <code>ReceivingConnector</code> implements one component of the CPS publish/subscribe application.
  *
  * <p><strong>Description</strong></p>
  *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
  *
  * <p><strong>Implementation Invariants</strong></p>
  *
@@ -35,8 +32,9 @@ public class ReceivingConnector extends AbstractConnector implements ReceivingCI
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * post	the received message is submitted to the local receiver logic.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -58,8 +56,10 @@ public class ReceivingConnector extends AbstractConnector implements ReceivingCI
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null}
+	 * pre	{@code java.util.stream.Stream.of(messages).allMatch(e -> e != null)}
+	 * post	the received message is submitted to the local receiver logic.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.

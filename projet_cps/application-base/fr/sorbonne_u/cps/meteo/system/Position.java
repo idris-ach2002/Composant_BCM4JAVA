@@ -10,16 +10,16 @@ import fr.sorbonne_u.cps.meteo.interfaces.PositionI;
  */
 public class Position implements PositionI {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * Attribute storing the x associated with this instance.
+	 * The x associated with this instance.
 	 */
 	private final double x;
 	/**
-	 * Attribute storing the y associated with this instance.
+	 * The y associated with this instance.
 	 */
 	private final double y;
 
@@ -30,7 +30,7 @@ public class Position implements PositionI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code getClass() == Position.class}
 	 * </pre>
 	 *
 	 * @param x	the x used by this operation.
@@ -46,8 +46,10 @@ public class Position implements PositionI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code !Double.isNaN(x)}
+	 * pre	{@code !Double.isNaN(y)}
+	 * post	{@code this.x == x}
+	 * post	{@code this.y == y}
 	 * </pre>
 	 *
 	 * @param x	the x used by this operation.
@@ -77,8 +79,8 @@ public class Position implements PositionI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code other != null}
+	 * post	{@code !Double.isNaN(return)}
 	 * </pre>
 	 *
 	 * @param other	the other used by this operation.
@@ -97,8 +99,8 @@ public class Position implements PositionI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code other != null}
+	 * post	{@code !Double.isNaN(return)}
 	 * </pre>
 	 *
 	 * @param other	the other used by this operation.
@@ -127,8 +129,8 @@ public class Position implements PositionI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code other != null}
+	 * post	{@code return} iff both coordinates are equal.
 	 * </pre>
 	 *
 	 * @param other	the other used by this operation.
@@ -148,8 +150,8 @@ public class Position implements PositionI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code p != null}
+	 * post	{@code return == (Position) p}
 	 * </pre>
 	 *
 	 * @param p	the p used by this operation.
@@ -168,8 +170,8 @@ public class Position implements PositionI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code p != null}
+	 * post	{@code return == (sameCoordinates(p))}
 	 * </pre>
 	 *
 	 * @param p	the p used by this operation.
@@ -187,7 +189,7 @@ public class Position implements PositionI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == (obj instanceof Position && sameCoordinates((Position) obj))}
 	 * </pre>
 	 *
 	 * @param obj	the obj used by this operation.
@@ -205,7 +207,7 @@ public class Position implements PositionI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code equals(p) => return == p.hashCode()} for any non-null {@code p}.
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -226,7 +228,7 @@ public class Position implements PositionI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == "Position(" + this.x + ", " + this.y + ")"}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.

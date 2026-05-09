@@ -11,45 +11,10 @@ import fr.sorbonne_u.cps.meteo.system.Position;
 import fr.sorbonne_u.cps.meteo.system.Region;
 import fr.sorbonne_u.cps.meteo.interfaces.PositionI;
 
-/**
- * The class <code>RegionTest</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
- *
- * <p><strong>Description</strong></p>
- *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
- *
- * <p><strong>Implementation Invariants</strong></p>
- *
- * <pre>
- * invariant	{@code true}	// no implementation invariant.
- * </pre>
- *
- * <p><strong>Invariants</strong></p>
- *
- * <pre>
- * invariant	{@code true}	// no invariant.
- * </pre>
- */
 public class RegionTest {
 
-	/**
-	 * Attribute storing the region associated with this instance.
-	 */
 	private Region region;
 
-	/**
-	 * Execute the <code>setUp</code> operation.
-	 *
-	 * <p><strong>Contract</strong></p>
-	 *
-	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
-	 * </pre>
-	 *
-	 */
 	@BeforeEach
 	public void setUp() {
 		// Définir un carré simple pour le test : (0,0), (0,10), (10,10), (10,0)
@@ -57,17 +22,6 @@ public class RegionTest {
 				Arrays.asList(new Position(0, 0), new Position(0, 10), new Position(10, 10), new Position(10, 0)));
 	}
 
-	/**
-	 * Execute the <code>testPointInside</code> operation.
-	 *
-	 * <p><strong>Contract</strong></p>
-	 *
-	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
-	 * </pre>
-	 *
-	 */
 	@Test
 	public void testPointInside() {
 		PositionI inside1 = new Position(5, 5);
@@ -79,17 +33,6 @@ public class RegionTest {
 		assertTrue(region.in(inside3), "Point (9,9) devrait être à l'intérieur");
 	}
 
-	/**
-	 * Execute the <code>testPointOutside</code> operation.
-	 *
-	 * <p><strong>Contract</strong></p>
-	 *
-	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
-	 * </pre>
-	 *
-	 */
 	@Test
 	public void testPointOutside() {
 		PositionI outside1 = new Position(-1, 5);
@@ -101,17 +44,6 @@ public class RegionTest {
 		assertFalse(region.in(outside3), "Point (15,0) devrait être à l'extérieur");
 	}
 
-	/**
-	 * Execute the <code>testPointOnEdge</code> operation.
-	 *
-	 * <p><strong>Contract</strong></p>
-	 *
-	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
-	 * </pre>
-	 *
-	 */
 	@Test
 	public void testPointOnEdge() {
 		PositionI edge1 = new Position(0, 5);
@@ -123,17 +55,6 @@ public class RegionTest {
 		assertTrue(region.in(edge3), "Point sur l'arête (5,0) devrait être à l'intérieur");
 	}
 
-	/**
-	 * Execute the <code>testEmptyRegion</code> operation.
-	 *
-	 * <p><strong>Contract</strong></p>
-	 *
-	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
-	 * </pre>
-	 *
-	 */
 	@Test
 	public void testEmptyRegion() {
 		Region emptyRegion = new Region();
@@ -141,17 +62,6 @@ public class RegionTest {
 		assertFalse(emptyRegion.in(point), "Aucune position dans la région ne doit renvoyer false");
 	}
 
-	/**
-	 * Execute the <code>testAddPosition</code> operation.
-	 *
-	 * <p><strong>Contract</strong></p>
-	 *
-	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
-	 * </pre>
-	 *
-	 */
 	@Test
 	public void testAddPosition() {
 		Region r = new Region();
@@ -160,17 +70,6 @@ public class RegionTest {
 		assertTrue(r.getPositions().contains(p), "La position ajoutée doit être dans la liste");
 	}
 
-	/**
-	 * Execute the <code>testTriangle</code> operation.
-	 *
-	 * <p><strong>Contract</strong></p>
-	 *
-	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
-	 * </pre>
-	 *
-	 */
 	@Test
 	public void testTriangle() {
 		Region triangle = new Region(Arrays.asList(new Position(0, 0), new Position(5, 0), new Position(2, 4)));
@@ -178,17 +77,6 @@ public class RegionTest {
 		assertFalse(triangle.in(new Position(5, 5)), "Point à l'extérieur du triangle");
 	}
 
-	/**
-	 * Execute the <code>testPentagon</code> operation.
-	 *
-	 * <p><strong>Contract</strong></p>
-	 *
-	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
-	 * </pre>
-	 *
-	 */
 	@Test
 	public void testPentagon() {
 		Region pentagon = new Region(Arrays.asList(new Position(0, 0), new Position(2, 4), new Position(5, 5),

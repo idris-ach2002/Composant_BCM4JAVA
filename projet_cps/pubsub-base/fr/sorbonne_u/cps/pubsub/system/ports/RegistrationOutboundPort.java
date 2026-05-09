@@ -13,13 +13,10 @@ import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI;
 
 /**
- * The class <code>RegistrationOutboundPort</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
+ * The class <code>RegistrationOutboundPort</code> implements one component of the CPS publish/subscribe application.
  *
  * <p><strong>Description</strong></p>
  *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
  *
  * <p><strong>Implementation Invariants</strong></p>
  *
@@ -35,7 +32,7 @@ import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI;
  */
 public class RegistrationOutboundPort extends AbstractOutboundPort implements RegistrationCI {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
@@ -45,8 +42,9 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code uri != null && !uri.isEmpty()}
+	 * pre	{@code owner != null}
+	 * post	{@code getClass() == RegistrationOutboundPort.class}
 	 * </pre>
 	 *
 	 * @param uri	the uri used by this operation.
@@ -63,8 +61,8 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	{@code return == (((RegistrationCI) this.getConnector()).registered(receptionPortURI))}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -86,8 +84,9 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code rc != null}
+	 * post	{@code return == (((RegistrationCI) this.getConnector()).registered(receptionPortURI, rc))}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -110,8 +109,10 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code rc != null}
+	 * post	{@code registered(receptionPortURI)}
+	 * post	{@code return != null && !return.isEmpty()}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -138,8 +139,10 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code rc != null}
+	 * post	{@code registered(receptionPortURI, rc)}
+	 * post	{@code return != null && !return.isEmpty()}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -166,8 +169,8 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	{@code !registered(receptionPortURI)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -191,8 +194,8 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == (((RegistrationCI) this.getConnector()).channelExist(channel))}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -214,8 +217,9 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == (((RegistrationCI) this.getConnector()).channelAuthorised(receptionPortURI, channel))}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -243,8 +247,9 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == (((RegistrationCI) this.getConnector()).subscribed(receptionPortURI, channel))}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -272,8 +277,10 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code filter != null}
+	 * post	{@code subscribed(receptionPortURI, channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -302,8 +309,10 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code subscribed(receptionPortURI, channel)}
+	 * post	{@code !subscribed(receptionPortURI, channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -334,8 +343,11 @@ public class RegistrationOutboundPort extends AbstractOutboundPort implements Re
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code filter != null}
+	 * pre	{@code subscribed(receptionPortURI, channel)}
+	 * post	{@code return => subscribed(receptionPortURI, channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.

@@ -7,13 +7,10 @@ import fr.sorbonne_u.cps.gossip.interfaces.GossipMessageI;
 import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBroker;
 
 /**
- * The class <code>AbstractDistributedGossipMessage</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
+ * The class <code>AbstractDistributedGossipMessage</code> implements one component of the CPS publish/subscribe application.
  *
  * <p><strong>Description</strong></p>
  *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
  *
  * <p><strong>Implementation Invariants</strong></p>
  *
@@ -29,20 +26,20 @@ import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBroker;
  */
 public abstract class AbstractDistributedGossipMessage implements GossipMessageI {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * Attribute storing the gossip message uri associated with this instance.
+	 * The gossip message uri associated with this instance.
 	 */
 	protected final String gossipMessageURI;
 	/**
-	 * Attribute storing the timestamp associated with this instance.
+	 * The timestamp associated with this instance.
 	 */
 	protected final Instant timestamp;
 	/**
-	 * Attribute storing the emitter uri associated with this instance.
+	 * The emitter uri associated with this instance.
 	 */
 	protected final String emitterURI;
 
@@ -52,8 +49,8 @@ public abstract class AbstractDistributedGossipMessage implements GossipMessageI
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code emitterURI != null && !emitterURI.isEmpty()}
+	 * post	{@code getClass() == AbstractDistributedGossipMessage.class}
 	 * </pre>
 	 *
 	 * @param emitterURI	the emitter uri used by this operation.
@@ -68,8 +65,12 @@ public abstract class AbstractDistributedGossipMessage implements GossipMessageI
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code gossipMessageURI != null && !gossipMessageURI.isEmpty()}
+	 * pre	{@code timestamp != null}
+	 * pre	{@code emitterURI != null && !emitterURI.isEmpty()}
+	 * post	{@code this.gossipMessageURI == gossipMessageURI}
+	 * post	{@code this.timestamp == timestamp}
+	 * post	{@code this.emitterURI == emitterURI}
 	 * </pre>
 	 *
 	 * @param gossipMessageURI	the gossip message uri used by this operation.
@@ -89,7 +90,7 @@ public abstract class AbstractDistributedGossipMessage implements GossipMessageI
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.gossipMessageURI}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -106,7 +107,7 @@ public abstract class AbstractDistributedGossipMessage implements GossipMessageI
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.timestamp}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -123,7 +124,7 @@ public abstract class AbstractDistributedGossipMessage implements GossipMessageI
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.emitterURI}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -139,7 +140,7 @@ public abstract class AbstractDistributedGossipMessage implements GossipMessageI
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the message has been dispatched to the visitor broker.
 	 * </pre>
 	 *
 	 * @param visitor	the visitor used by this operation.

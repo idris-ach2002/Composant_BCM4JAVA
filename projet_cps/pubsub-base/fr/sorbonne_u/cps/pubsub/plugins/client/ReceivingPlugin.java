@@ -23,13 +23,10 @@ import fr.sorbonne_u.cps.pubsub.plugins.RegistrationPlugin;
 import fr.sorbonne_u.cps.pubsub.plugins.interfaces.ClientSubscriptionI;
 
 /**
- * The class <code>ReceivingPlugin</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
+ * The class <code>ReceivingPlugin</code> implements one component of the CPS publish/subscribe application.
  *
  * <p><strong>Description</strong></p>
  *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
  *
  * <p><strong>Implementation Invariants</strong></p>
  *
@@ -45,22 +42,19 @@ import fr.sorbonne_u.cps.pubsub.plugins.interfaces.ClientSubscriptionI;
  */
 public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptionI {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 	/**
-	 * Attribute storing the executor index associated with this instance.
+	 * The executor index associated with this instance.
 	 */
 	protected int executorIndex = 0;
 
 	/**
-	 * The interface <code>MessageHandlerI</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The interface <code>MessageHandlerI</code> defines an internal contract of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -82,7 +76,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 		 *
 		 * <pre>
 		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+		 * post	the received message is handled by the user callback.
 		 * </pre>
 		 *
 		 * @param channel	the channel used by this operation.
@@ -93,13 +87,10 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	}
 
 	/**
-	 * The class <code>MessageEntry</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>MessageEntry</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -115,11 +106,11 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 */
 	public static final class MessageEntry {
 		/**
-		 * Attribute storing the channel associated with this instance.
+		 * The channel associated with this instance.
 		 */
 		public final String channel;
 		/**
-		 * Attribute storing the message associated with this instance.
+		 * The message associated with this instance.
 		 */
 		public final MessageI message;
 
@@ -129,8 +120,10 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * post	{@code this.channel == channel}
+	 * post	{@code this.message == message}
 		 * </pre>
 		 *
 		 * @param channel	the channel used by this operation.
@@ -143,13 +136,10 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	}
 
 	/**
-	 * The class <code>MessageReservation</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>MessageReservation</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -165,19 +155,16 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 */
 	protected static final class MessageReservation {
 		/**
-		 * Attribute storing the future associated with this instance.
+		 * The future associated with this instance.
 		 */
 		final CompletableFuture<MessageI> future = new CompletableFuture<MessageI>();
 	}
 
 	/**
-	 * The class <code>ChannelMailbox</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>ChannelMailbox</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -193,37 +180,37 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 */
 	protected static final class ChannelMailbox {
 		/**
-		 * Attribute storing the reservations associated with this instance.
+		 * The reservations associated with this instance.
 		 */
 		final ArrayDeque<MessageReservation> reservations = new ArrayDeque<MessageReservation>();
 	}
 
 	/**
-	 * Attribute storing the receiving inbound uri associated with this instance.
+	 * The receiving inbound uri associated with this instance.
 	 */
 	protected String receivingInboundURI;
 	/**
-	 * Attribute storing the receiving inbound port associated with this instance.
+	 * The receiving inbound port associated with this instance.
 	 */
 	protected AbstractInboundPort receivingInboundPort;
 
 	/**
-	 * Attribute storing the reception port uri associated with this instance.
+	 * The reception port uri associated with this instance.
 	 */
 	protected String receptionPortURI;
 	/**
-	 * Attribute storing the registration plugin associated with this instance.
+	 * The registration plugin associated with this instance.
 	 */
 	protected RegistrationPlugin registrationPlugin;
 
 	/**
-	 * Attribute storing the string associated with this instance.
+	 * The string associated with this instance.
 	 */
 	protected final ConcurrentHashMap<String, ChannelMailbox> mailboxes =
 			new ConcurrentHashMap<String, ChannelMailbox>();
 
 	/**
-	 * Attribute storing the message handler associated with this instance.
+	 * The message handler associated with this instance.
 	 */
 	protected volatile MessageHandlerI messageHandler;
 
@@ -233,8 +220,8 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code msg != null}
+	 * post	the trace message has been submitted when tracing is available.
 	 * </pre>
 	 *
 	 * @param msg	the msg used by this operation.
@@ -254,8 +241,8 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code owner != null}
+	 * post	the required plug-ins and ports are installed on the component.
 	 * </pre>
 	 *
 	 * @param owner	the owner used by this operation.
@@ -274,7 +261,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the required plug-ins and ports are installed on the component.
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -303,7 +290,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code this.receivingInboundPort == null}
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -334,7 +321,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code this.registrationPlugin == registrationPlugin}.
 	 * </pre>
 	 *
 	 * @param registrationPlugin	the registration plugin used by this operation.
@@ -350,7 +337,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code this.messageHandler == handler}
 	 * </pre>
 	 *
 	 * @param handler	the handler used by this operation.
@@ -366,7 +353,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.receivingInboundURI}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -382,7 +369,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.receptionPortURI}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -397,8 +384,8 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code index >= 0}
+	 * post	{@code this.executorIndex == index}.
 	 * </pre>
 	 *
 	 * @param index	the index used by this operation.
@@ -413,8 +400,8 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == mb}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -437,7 +424,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code this.registrationPlugin != null}.
 	 * </pre>
 	 *
 	 */
@@ -454,7 +441,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the client is registered in the broker.
 	 * </pre>
 	 *
 	 * @throws UnknownClientException	if the operation cannot be completed.
@@ -478,8 +465,8 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code subscribed(channel)}.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -512,8 +499,8 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == (this.registrationPlugin.channelExist(channel))}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -535,8 +522,8 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == (this.registrationPlugin.channelAuthorised(channel))}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -562,8 +549,8 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == (this.registrationPlugin.subscribed(channel))}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -589,8 +576,9 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code filter != null}
+	 * post	{@code subscribed(channel)}.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -618,8 +606,8 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code !subscribed(channel)}.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -647,8 +635,9 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code filter != null}
+	 * post	the subscription filter associated with the channel is replaced.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -678,8 +667,8 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == reservation.future.get()}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -707,8 +696,9 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code d != null}
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -748,8 +738,8 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == this.reserveMessage(channel).future}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -772,8 +762,8 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == reservation}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -802,8 +792,8 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return} iff the reservation was still pending and has been removed.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -829,8 +819,9 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * post	the received message is submitted to the local receiver logic.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -874,8 +865,10 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null}
+	 * pre	{@code java.util.stream.Stream.of(messages).allMatch(e -> e != null)}
+	 * post	the received message is submitted to the local receiver logic.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.

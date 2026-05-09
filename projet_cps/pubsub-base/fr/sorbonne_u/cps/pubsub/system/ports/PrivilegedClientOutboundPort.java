@@ -8,13 +8,10 @@ import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.PrivilegedClientCI;
 
 /**
- * The class <code>PrivilegedClientOutboundPort</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
+ * The class <code>PrivilegedClientOutboundPort</code> implements one component of the CPS publish/subscribe application.
  *
  * <p><strong>Description</strong></p>
  *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
  *
  * <p><strong>Implementation Invariants</strong></p>
  *
@@ -30,7 +27,7 @@ import fr.sorbonne_u.cps.pubsub.interfaces.PrivilegedClientCI;
  */
 public class PrivilegedClientOutboundPort extends AbstractOutboundPort implements PrivilegedClientCI {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
@@ -40,8 +37,9 @@ public class PrivilegedClientOutboundPort extends AbstractOutboundPort implement
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code uri != null && !uri.isEmpty()}
+	 * pre	{@code owner != null}
+	 * post	{@code getClass() == PrivilegedClientOutboundPort.class}
 	 * </pre>
 	 *
 	 * @param uri	the uri used by this operation.
@@ -58,8 +56,9 @@ public class PrivilegedClientOutboundPort extends AbstractOutboundPort implement
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == (((PrivilegedClientCI) this.getConnector()).hasCreatedChannel(receptionPortURI, channel))}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -78,8 +77,8 @@ public class PrivilegedClientOutboundPort extends AbstractOutboundPort implement
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	{@code return == (((PrivilegedClientCI) this.getConnector()).channelQuotaReached(receptionPortURI))}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -97,8 +96,11 @@ public class PrivilegedClientOutboundPort extends AbstractOutboundPort implement
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code autorisedUsers != null}
+	 * post	{@code channelExist(channel)}
+	 * post	{@code hasCreatedChannel(receptionPortURI, channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -119,8 +121,11 @@ public class PrivilegedClientOutboundPort extends AbstractOutboundPort implement
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code autorisedUsers != null}
+	 * pre	{@code hasCreatedChannel(receptionPortURI, channel)}
+	 * post	the channel authorisation expression is updated.
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -142,8 +147,10 @@ public class PrivilegedClientOutboundPort extends AbstractOutboundPort implement
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code hasCreatedChannel(receptionPortURI, channel)}
+	 * post	{@code !isAcceptingPublications(channel) || !channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -161,8 +168,10 @@ public class PrivilegedClientOutboundPort extends AbstractOutboundPort implement
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code hasCreatedChannel(receptionPortURI, channel)}
+	 * post	{@code !channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -180,8 +189,10 @@ public class PrivilegedClientOutboundPort extends AbstractOutboundPort implement
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -200,8 +211,10 @@ public class PrivilegedClientOutboundPort extends AbstractOutboundPort implement
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -220,8 +233,11 @@ public class PrivilegedClientOutboundPort extends AbstractOutboundPort implement
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * pre	{@code notificationInbounhdPortURI != null && !notificationInbounhdPortURI.isEmpty()}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -249,8 +265,11 @@ public class PrivilegedClientOutboundPort extends AbstractOutboundPort implement
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null}
+	 * pre	{@code notificationInbounhdPortURI != null && !notificationInbounhdPortURI.isEmpty()}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.

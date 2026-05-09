@@ -43,13 +43,10 @@ import fr.sorbonne_u.cps.pubsub.system.distributed.messages.RegistrationGossipMe
 @OfferedInterfaces(offered = { RegistrationCI.class, PublishingCI.class, PrivilegedClientCI.class,
 		GossipReceiverCI.class })
 /**
- * The class <code>DistributedBroker</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
+ * The class <code>DistributedBroker</code> implements one component of the CPS publish/subscribe application.
  *
  * <p><strong>Description</strong></p>
  *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
  *
  * <p><strong>Implementation Invariants</strong></p>
  *
@@ -66,56 +63,56 @@ import fr.sorbonne_u.cps.pubsub.system.distributed.messages.RegistrationGossipMe
 @RequiredInterfaces(required = { ReceivingCI.class, GossipSenderCI.class, AbnormalTerminationNotificationCI.class })
 public class DistributedBroker extends Broker implements GossipImplementationI {
 	/**
-	 * Attribute storing the seen retention associated with this instance.
+	 * The seen retention associated with this instance.
 	 */
 	protected static final Duration SEEN_RETENTION = Duration.ofMinutes(10);
 	/**
-	 * Attribute storing the buffer limit associated with this instance.
+	 * The buffer limit associated with this instance.
 	 */
 	protected static final int BUFFER_LIMIT = 10;
 	/**
-	 * Attribute storing the flush period ms associated with this instance.
+	 * The flush period ms associated with this instance.
 	 */
 	protected static final long FLUSH_PERIOD_MS = 100L;
 	/**
-	 * Attribute storing the failure log cooldown ms associated with this instance.
+	 * The failure log cooldown ms associated with this instance.
 	 */
 	protected static final long FAILURE_LOG_COOLDOWN_MS = 5000L;
 
 	/**
-	 * Attribute storing the neighbour broker ids associated with this instance.
+	 * The neighbour broker ids associated with this instance.
 	 */
 	protected final String[] neighbourBrokerIds;
 	/**
-	 * Attribute storing the string associated with this instance.
+	 * The string associated with this instance.
 	 */
 	protected final Map<String, GossipSenderOutboundPort> gossipOutboundPorts;
 	/**
-	 * Attribute storing the local client uris associated with this instance.
+	 * The local client uris associated with this instance.
 	 */
 	protected final Set<String> localClientURIs;
 	/**
-	 * Attribute storing the string associated with this instance.
+	 * The string associated with this instance.
 	 */
 	protected final ConcurrentHashMap<String, Instant> seenGossipMessages;
 	/**
-	 * Attribute storing the gossip executor index associated with this instance.
+	 * The gossip executor index associated with this instance.
 	 */
 	protected final int gossipExecutorIndex;
 	/**
-	 * Attribute storing the gossip inbound port associated with this instance.
+	 * The gossip inbound port associated with this instance.
 	 */
 	protected final GossipReceiverInboundPort gossipInboundPort;
 	/**
-	 * Attribute storing the string associated with this instance.
+	 * The string associated with this instance.
 	 */
 	protected final ConcurrentHashMap<String, ConcurrentLinkedQueue<GossipMessageI>> outboxBuffers;
 	/**
-	 * Attribute storing the flush executor index associated with this instance.
+	 * The flush executor index associated with this instance.
 	 */
 	protected final int flushExecutorIndex;
 	/**
-	 * Attribute storing the string associated with this instance.
+	 * The string associated with this instance.
 	 */
 	protected final ConcurrentHashMap<String, Long> lastFlushFailureLogs;
 
@@ -125,8 +122,18 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code brokerId != null && !brokerId.isEmpty()}
+	 * pre	{@code neighbourBrokerIds != null}
+	 * pre	{@code stdChannelQuota >= 0}
+	 * pre	{@code premiumChannelQuota >= 0}
+	 * pre	{@code publishThreads > 0}
+	 * pre	{@code filterThreads > 0}
+	 * pre	{@code receiveThreads > 0}
+	 * post	{@code this.gossipOutboundPorts != null}
+	 * post	{@code this.seenGossipMessages != null}
+	 * post	{@code this.outboxBuffers != null}
+	 * post	{@code this.lastFlushFailureLogs != null}
+	 * post	{@code this.out != null}
 	 * </pre>
 	 *
 	 * @param brokerId	the broker id used by this operation.
@@ -188,7 +195,7 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code isStarted()}
 	 * </pre>
 	 *
 	 * @throws ComponentStartException	if the operation cannot be completed.
@@ -219,7 +226,7 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code true}	// component ports are disconnected.
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -241,7 +248,7 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code true}	// component resources are released.
 	 * </pre>
 	 *
 	 * @throws fr.sorbonne_u.components.exceptions.ComponentShutdownException	if the operation cannot be completed.
@@ -264,8 +271,10 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code rc != null}
+	 * post	{@code registered(receptionPortURI)}
+	 * post	{@code return != null && !return.isEmpty()}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -288,8 +297,10 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code rc != null}
+	 * post	{@code registered(receptionPortURI, rc)}
+	 * post	{@code return != null && !return.isEmpty()}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -313,8 +324,8 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	{@code !registered(receptionPortURI)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -345,8 +356,11 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code authorisedUsers != null && !authorisedUsers.isEmpty()}
+	 * post	{@code channelExist(channel)}
+	 * post	{@code hasCreatedChannel(receptionPortURI, channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -370,8 +384,11 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code authorisedUsers != null && !authorisedUsers.isEmpty()}
+	 * pre	{@code hasCreatedChannel(receptionPortURI, channel)}
+	 * post	the channel authorisation expression is updated.
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -395,8 +412,10 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code hasCreatedChannel(receptionPortURI, channel)}
+	 * post	{@code !isAcceptingPublications(channel) || !channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -418,8 +437,10 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code hasCreatedChannel(receptionPortURI, channel)}
+	 * post	{@code !channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -441,8 +462,12 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code publisherReceptionPortURI != null && !publisherReceptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * pre	{@code registered(publisherReceptionPortURI)}
+	 * pre	{@code channelExist(channel)}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param publisherReceptionPortURI	the publisher reception port uri used by this operation.
@@ -465,8 +490,12 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code publisherReceptionPortURI != null && !publisherReceptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null}
+	 * pre	{@code registered(publisherReceptionPortURI)}
+	 * pre	{@code channelExist(channel)}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param publisherReceptionPortURI	the publisher reception port uri used by this operation.
@@ -497,8 +526,13 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code publisherReceptionPortURI != null && !publisherReceptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * pre	{@code abnormalNotificationInboundPortURI != null && !abnormalNotificationInboundPortURI.isEmpty()}
+	 * pre	{@code registered(publisherReceptionPortURI)}
+	 * pre	{@code channelExist(channel)}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param publisherReceptionPortURI	the publisher reception port uri used by this operation.
@@ -523,8 +557,13 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code publisherReceptionPortURI != null && !publisherReceptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null}
+	 * pre	{@code abnormalNotificationInboundPortURI != null && !abnormalNotificationInboundPortURI.isEmpty()}
+	 * pre	{@code registered(publisherReceptionPortURI)}
+	 * pre	{@code channelExist(channel)}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param publisherReceptionPortURI	the publisher reception port uri used by this operation.
@@ -557,8 +596,8 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code message != null}
+	 * post	the gossip message is scheduled for transmission to eligible neighbours.
 	 * </pre>
 	 *
 	 * @param message	the message used by this operation.
@@ -575,8 +614,9 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code message != null}
+	 * pre	{@code neighbourToSkip != null}
+	 * post	the gossip message is scheduled for transmission to eligible neighbours.
 	 * </pre>
 	 *
 	 * @param message	the message used by this operation.
@@ -603,7 +643,7 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	each neighbour outbox has been considered for flushing.
 	 * </pre>
 	 *
 	 */
@@ -619,8 +659,8 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code neighbourURI != null && !neighbourURI.isEmpty()}
+	 * post	the selected neighbour outbox has been flushed or restored unchanged on failure.
 	 * </pre>
 	 *
 	 * @param neighbourURI	the neighbour uri used by this operation.
@@ -659,8 +699,8 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code neighbourURI != null && !neighbourURI.isEmpty()}
+	 * post	a failure trace is emitted only when the cooldown allows it.
 	 * </pre>
 	 *
 	 * @param neighbourURI	the neighbour uri used by this operation.
@@ -681,7 +721,7 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	expired gossip identifiers are removed from the seen-message cache.
 	 * </pre>
 	 *
 	 */
@@ -696,8 +736,9 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code gossipMessages != null}
+	 * pre	{@code java.util.stream.Stream.of(gossipMessages).allMatch(e -> e != null)}
+	 * post	the received message is submitted to the local receiver logic.
 	 * </pre>
 	 *
 	 * @param gossipMessages	the gossip messages used by this operation.
@@ -714,8 +755,9 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code fromSender != null}
+	 * pre	{@code java.util.stream.Stream.of(fromSender).allMatch(e -> e != null)}
+	 * post	the gossip update is applied to the local broker state when it is new.
 	 * </pre>
 	 *
 	 * @param fromSender	the from sender used by this operation.
@@ -753,8 +795,8 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code gm != null}
+	 * post	the gossip update is applied to the local broker state when it is new.
 	 * </pre>
 	 *
 	 * @param gm	the gm used by this operation.
@@ -783,8 +825,8 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code gm != null}
+	 * post	the gossip update is applied to the local broker state when it is new.
 	 * </pre>
 	 *
 	 * @param gm	the gm used by this operation.
@@ -816,8 +858,8 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code gm != null}
+	 * post	the gossip update is applied to the local broker state when it is new.
 	 * </pre>
 	 *
 	 * @param gm	the gm used by this operation.
@@ -832,8 +874,8 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code out != null}
+	 * post	{@code true}	// the operation is idempotent.
 	 * </pre>
 	 *
 	 * @param out	the out used by this operation.
@@ -853,8 +895,8 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code in != null}
+	 * post	{@code true}	// the operation is idempotent.
 	 * </pre>
 	 *
 	 * @param in	the in used by this operation.
@@ -874,8 +916,8 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code out != null}
+	 * post	{@code true}	// the operation is idempotent.
 	 * </pre>
 	 *
 	 * @param out	the out used by this operation.
@@ -895,8 +937,8 @@ public class DistributedBroker extends Broker implements GossipImplementationI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code out != null}
+	 * post	{@code true}	// the operation is idempotent.
 	 * </pre>
 	 *
 	 * @param out	the out used by this operation.

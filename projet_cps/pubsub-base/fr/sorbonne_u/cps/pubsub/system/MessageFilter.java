@@ -8,13 +8,10 @@ import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 
 /**
- * The class <code>MessageFilter</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
+ * The class <code>MessageFilter</code> implements one component of the CPS publish/subscribe application.
  *
  * <p><strong>Description</strong></p>
  *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
  *
  * <p><strong>Implementation Invariants</strong></p>
  *
@@ -31,20 +28,20 @@ import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 public class MessageFilter implements MessageFilterI {
 
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * Attribute storing the property filters associated with this instance.
+	 * The property filters associated with this instance.
 	 */
 	protected PropertyFilterI[] propertyFilters;
 	/**
-	 * Attribute storing the properties filters associated with this instance.
+	 * The properties filters associated with this instance.
 	 */
 	protected PropertiesFilterI[] propertiesFilters;
 	/**
-	 * Attribute storing the time filter associated with this instance.
+	 * The time filter associated with this instance.
 	 */
 	protected TimeFilterI timeFilter;
 
@@ -54,8 +51,12 @@ public class MessageFilter implements MessageFilterI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code propertyFilters != null}
+	 * pre	{@code propertiesFilters != null}
+	 * pre	{@code timeFilter != null}
+	 * post	{@code this.propertyFilters == propertyFilters}
+	 * post	{@code this.propertiesFilters == propertiesFilters}
+	 * post	{@code this.timeFilter == timeFilter}
 	 * </pre>
 	 *
 	 * @param propertyFilters	the property filters used by this operation.
@@ -69,13 +70,10 @@ public class MessageFilter implements MessageFilterI {
 	}
 
 	/**
-	 * The class <code>EqualsValueFilter</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>EqualsValueFilter</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -91,11 +89,11 @@ public class MessageFilter implements MessageFilterI {
 	 */
 	public static class EqualsValueFilter implements ValueFilterI {
 		/**
-		 * Attribute storing the serial version uid associated with this instance.
+		 * The serial version uid associated with this instance.
 		 */
 		private static final long serialVersionUID = 1L;
 		/**
-		 * Attribute storing the expected associated with this instance.
+		 * The expected associated with this instance.
 		 */
 		protected final Serializable expected;
 
@@ -105,8 +103,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code this.expected == expected}
 		 * </pre>
 		 *
 		 * @param expected	the expected used by this operation.
@@ -121,8 +119,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code return == (expected == null ? value == null : expected.equals(value))}
 		 * </pre>
 		 *
 		 * @param value	the value used by this operation.
@@ -135,13 +133,10 @@ public class MessageFilter implements MessageFilterI {
 	}
 
 	/**
-	 * The class <code>ComparableValueFilter</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>ComparableValueFilter</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -158,7 +153,7 @@ public class MessageFilter implements MessageFilterI {
 	public static class ComparableValueFilter<T extends Serializable & Comparable<T>> implements ValueFilterI {
 
 		/**
-		 * Attribute storing the serial version uid associated with this instance.
+		 * The serial version uid associated with this instance.
 		 */
 		private static final long serialVersionUID = 1L;
 
@@ -168,8 +163,6 @@ public class MessageFilter implements MessageFilterI {
 		 *
 		 * <p><strong>Description</strong></p>
 		 *
-		 * <p>This type is part of the documented project sources and follows the
-		 * contract-oriented documentation style used by the provided interfaces.</p>
 		 *
 		 * <p><strong>Implementation Invariants</strong></p>
 		 *
@@ -188,11 +181,11 @@ public class MessageFilter implements MessageFilterI {
 		}
 
 		/**
-		 * Attribute storing the reference associated with this instance.
+		 * The reference associated with this instance.
 		 */
 		protected final T reference;
 		/**
-		 * Attribute storing the op associated with this instance.
+		 * The op associated with this instance.
 		 */
 		protected final Operator op;
 
@@ -202,8 +195,9 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code this.reference == reference}
+	 * post	{@code this.op == op}
 		 * </pre>
 		 *
 		 * @param reference	the reference used by this operation.
@@ -220,8 +214,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code return} iff the tested value satisfies this filter.
 		 * </pre>
 		 *
 		 * @param value	the value used by this operation.
@@ -250,13 +244,10 @@ public class MessageFilter implements MessageFilterI {
 	}
 
 	/**
-	 * The class <code>PropertyFilter</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>PropertyFilter</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -272,16 +263,16 @@ public class MessageFilter implements MessageFilterI {
 	 */
 	public static class PropertyFilter implements PropertyFilterI {
 		/**
-		 * Attribute storing the serial version uid associated with this instance.
+		 * The serial version uid associated with this instance.
 		 */
 		private static final long serialVersionUID = 1L;
 
 		/**
-		 * Attribute storing the name associated with this instance.
+		 * The name associated with this instance.
 		 */
 		protected final String name;
 		/**
-		 * Attribute storing the value filter associated with this instance.
+		 * The value filter associated with this instance.
 		 */
 		protected final ValueFilterI valueFilter;
 
@@ -291,8 +282,10 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code name != null && !name.isEmpty()}
+	 * pre	{@code valueFilter != null}
+	 * post	{@code this.name == name}
+	 * post	{@code this.valueFilter == valueFilter}
 		 * </pre>
 		 *
 		 * @param name	the name used by this operation.
@@ -309,8 +302,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code return == name}
 		 * </pre>
 		 *
 		 * @return	the result produced by this operation.
@@ -326,8 +319,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code return == valueFilter}
 		 * </pre>
 		 *
 		 * @return	the result produced by this operation.
@@ -343,8 +336,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code property != null}
+	 * post	{@code return == (property.getName().equals(name) && valueFilter.match(property.getValue()))}
 		 * </pre>
 		 *
 		 * @param property	the property used by this operation.
@@ -357,13 +350,10 @@ public class MessageFilter implements MessageFilterI {
 	}
 
 	/**
-	 * The class <code>AnyValueFilter</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>AnyValueFilter</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -379,7 +369,7 @@ public class MessageFilter implements MessageFilterI {
 	 */
 	public static class AnyValueFilter implements ValueFilterI {
 		/**
-		 * Attribute storing the serial version uid associated with this instance.
+		 * The serial version uid associated with this instance.
 		 */
 		private static final long serialVersionUID = 1L;
 
@@ -389,8 +379,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code return == (true)}
 		 * </pre>
 		 *
 		 * @param value	the value used by this operation.
@@ -403,13 +393,10 @@ public class MessageFilter implements MessageFilterI {
 	}
 
 	/**
-	 * The class <code>MultiValuesFilter</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>MultiValuesFilter</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -425,11 +412,11 @@ public class MessageFilter implements MessageFilterI {
 	 */
 	public abstract class MultiValuesFilter implements MultiValuesFilterI {
 		/**
-		 * Attribute storing the serial version uid associated with this instance.
+		 * The serial version uid associated with this instance.
 		 */
 		private static final long serialVersionUID = 1L;
 		/**
-		 * Attribute storing the names associated with this instance.
+		 * The names associated with this instance.
 		 */
 		protected final String[] names;
 
@@ -439,8 +426,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code names != null}
+	 * post	{@code this.names == names}
 		 * </pre>
 		 *
 		 * @param names	the names used by this operation.
@@ -455,8 +442,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code return == names}
 		 * </pre>
 		 *
 		 * @return	the result produced by this operation.
@@ -472,8 +459,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code values != null}
+	 * post	{@code return} iff the tested value satisfies this filter.
 		 * </pre>
 		 *
 		 * @param values	the values used by this operation.
@@ -484,13 +471,10 @@ public class MessageFilter implements MessageFilterI {
 	}
 
 	/**
-	 * The class <code>PropertiesFilter</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>PropertiesFilter</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -506,11 +490,11 @@ public class MessageFilter implements MessageFilterI {
 	 */
 	public static class PropertiesFilter implements PropertiesFilterI {
 		/**
-		 * Attribute storing the serial version uid associated with this instance.
+		 * The serial version uid associated with this instance.
 		 */
 		private static final long serialVersionUID = 1L;
 		/**
-		 * Attribute storing the multi values filter associated with this instance.
+		 * The multi values filter associated with this instance.
 		 */
 		protected final MultiValuesFilterI multiValuesFilter;
 
@@ -520,8 +504,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code multiValuesFilter != null}
+	 * post	{@code this.multiValuesFilter == multiValuesFilter}
 		 * </pre>
 		 *
 		 * @param multiValuesFilter	the multi values filter used by this operation.
@@ -536,8 +520,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code return == multiValuesFilter}
 		 * </pre>
 		 *
 		 * @return	the result produced by this operation.
@@ -553,8 +537,9 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code properties != null}
+	 * pre	{@code java.util.stream.Stream.of(properties).allMatch(e -> e != null)}
+	 * post	{@code return} iff the tested value satisfies this filter.
 		 * </pre>
 		 *
 		 * @param properties	the properties used by this operation.
@@ -580,13 +565,10 @@ public class MessageFilter implements MessageFilterI {
 	}
 
 	/**
-	 * The class <code>AfterTimeFilter</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>AfterTimeFilter</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -602,11 +584,11 @@ public class MessageFilter implements MessageFilterI {
 	 */
 	public static class AfterTimeFilter implements TimeFilterI {
 		/**
-		 * Attribute storing the serial version uid associated with this instance.
+		 * The serial version uid associated with this instance.
 		 */
 		private static final long serialVersionUID = 1L;
 		/**
-		 * Attribute storing the limit associated with this instance.
+		 * The limit associated with this instance.
 		 */
 		protected final Instant limit;
 
@@ -616,8 +598,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code limit != null}
+	 * post	{@code this.limit == limit}
 		 * </pre>
 		 *
 		 * @param limit	the limit used by this operation.
@@ -632,8 +614,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code timestamp != null}
+	 * post	{@code return == (!timestamp.isBefore(limit))}
 		 * </pre>
 		 *
 		 * @param timestamp	the timestamp used by this operation.
@@ -646,13 +628,10 @@ public class MessageFilter implements MessageFilterI {
 	}
 
 	/**
-	 * The class <code>BeforeTimeFilter</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>BeforeTimeFilter</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -668,11 +647,11 @@ public class MessageFilter implements MessageFilterI {
 	 */
 	public static class BeforeTimeFilter implements TimeFilterI {
 		/**
-		 * Attribute storing the serial version uid associated with this instance.
+		 * The serial version uid associated with this instance.
 		 */
 		private static final long serialVersionUID = 1L;
 		/**
-		 * Attribute storing the limit associated with this instance.
+		 * The limit associated with this instance.
 		 */
 		protected final Instant limit;
 
@@ -682,8 +661,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code limit != null}
+	 * post	{@code this.limit == limit}
 		 * </pre>
 		 *
 		 * @param limit	the limit used by this operation.
@@ -698,8 +677,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code timestamp != null}
+	 * post	{@code return == (!timestamp.isAfter(limit))}
 		 * </pre>
 		 *
 		 * @param timestamp	the timestamp used by this operation.
@@ -712,13 +691,10 @@ public class MessageFilter implements MessageFilterI {
 	}
 
 	/**
-	 * The class <code>IntervalTimeFilter</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>IntervalTimeFilter</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -734,15 +710,15 @@ public class MessageFilter implements MessageFilterI {
 	 */
 	public static class IntervalTimeFilter implements TimeFilterI {
 		/**
-		 * Attribute storing the serial version uid associated with this instance.
+		 * The serial version uid associated with this instance.
 		 */
 		private static final long serialVersionUID = 1L;
 		/**
-		 * Attribute storing the start associated with this instance.
+		 * The start associated with this instance.
 		 */
 		protected final Instant start;
 		/**
-		 * Attribute storing the end associated with this instance.
+		 * The end associated with this instance.
 		 */
 		protected final Instant end;
 
@@ -752,8 +728,10 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code start != null}
+	 * pre	{@code end != null}
+	 * post	{@code this.start == start}
+	 * post	{@code this.end == end}
 		 * </pre>
 		 *
 		 * @param start	the start used by this operation.
@@ -770,8 +748,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code timestamp != null}
+	 * post	{@code return == (!timestamp.isBefore(start) && !timestamp.isAfter(end))}
 		 * </pre>
 		 *
 		 * @param timestamp	the timestamp used by this operation.
@@ -784,13 +762,10 @@ public class MessageFilter implements MessageFilterI {
 	}
 
 	/**
-	 * The class <code>AnyTimeFilter</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>AnyTimeFilter</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -806,7 +781,7 @@ public class MessageFilter implements MessageFilterI {
 	 */
 	public static class AnyTimeFilter implements TimeFilterI {
 		/**
-		 * Attribute storing the serial version uid associated with this instance.
+		 * The serial version uid associated with this instance.
 		 */
 		private static final long serialVersionUID = 1L;
 
@@ -816,8 +791,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code timestamp != null}
+	 * post	{@code return == (true)}
 		 * </pre>
 		 *
 		 * @param timestamp	the timestamp used by this operation.
@@ -836,7 +811,7 @@ public class MessageFilter implements MessageFilterI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == propertyFilters}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -853,7 +828,7 @@ public class MessageFilter implements MessageFilterI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == propertiesFilters}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -870,7 +845,7 @@ public class MessageFilter implements MessageFilterI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == timeFilter}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -886,8 +861,8 @@ public class MessageFilter implements MessageFilterI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code message != null}
+	 * post	{@code return} iff the tested value satisfies this filter.
 	 * </pre>
 	 *
 	 * @param message	the message used by this operation.

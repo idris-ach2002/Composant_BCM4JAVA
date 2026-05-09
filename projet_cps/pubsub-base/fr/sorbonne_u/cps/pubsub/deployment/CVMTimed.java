@@ -30,27 +30,27 @@ import fr.sorbonne_u.utils.aclocks.ClocksServer;
 public class CVMTimed extends AbstractCVM {
 
 	/**
-	 * Attribute storing the clock uri associated with this instance.
+	 * The clock uri associated with this instance.
 	 */
 	public static final String CLOCK_URI = "meteo-test-clock";
 	/**
-	 * Attribute storing the start instant associated with this instance.
+	 * The start instant associated with this instance.
 	 */
 	public static final String START_INSTANT = "2026-02-24T09:00:00.00Z";
 	/**
-	 * Attribute storing the end instant associated with this instance.
+	 * The end instant associated with this instance.
 	 */
 	public static final String END_INSTANT   = "2026-02-24T09:04:20.00Z";
 
 	public static final long DELAY_TO_START = 7000L;
 	public static final long END_SLEEP_DURATION = 8000L;
 	/**
-	 * Attribute storing the acceleration factor associated with this instance.
+	 * The acceleration factor associated with this instance.
 	 */
 	public static final double ACCELERATION_FACTOR = 10.0;
 
 	/**
-	 * Attribute storing the execution duration associated with this instance.
+	 * The execution duration associated with this instance.
 	 */
 	public static final long EXECUTION_DURATION =
 			(long) (DELAY_TO_START + 1000L +
@@ -58,67 +58,67 @@ public class CVMTimed extends AbstractCVM {
 					/ ACCELERATION_FACTOR));
 
 	/**
-	 * Attribute storing the admin uri associated with this instance.
+	 * The admin uri associated with this instance.
 	 */
 	public static final String ADMIN_URI = "admin-premium";
 	/**
-	 * Attribute storing the manager uri associated with this instance.
+	 * The manager uri associated with this instance.
 	 */
 	public static final String MANAGER_URI = "manager-standard";
 
 	/**
-	 * Attribute storing the ms north uri associated with this instance.
+	 * The ms north uri associated with this instance.
 	 */
 	public static final String MS_NORTH_URI = "meteo-station-north";
 	/**
-	 * Attribute storing the ms south uri associated with this instance.
+	 * The ms south uri associated with this instance.
 	 */
 	public static final String MS_SOUTH_URI = "meteo-station-south";
 	/**
-	 * Attribute storing the ms coast uri associated with this instance.
+	 * The ms coast uri associated with this instance.
 	 */
 	public static final String MS_COAST_URI = "meteo-station-coast";
 
 	/**
-	 * Attribute storing the mo north uri associated with this instance.
+	 * The mo north uri associated with this instance.
 	 */
 	public static final String MO_NORTH_URI = "meteo-office-north";
 	/**
-	 * Attribute storing the mo coast uri associated with this instance.
+	 * The mo coast uri associated with this instance.
 	 */
 	public static final String MO_COAST_URI = "meteo-office-coast";
 
 	/**
-	 * Attribute storing the eol north uri associated with this instance.
+	 * The eol north uri associated with this instance.
 	 */
 	public static final String EOL_NORTH_URI = "eolienne-north";
 	/**
-	 * Attribute storing the eol south uri associated with this instance.
+	 * The eol south uri associated with this instance.
 	 */
 	public static final String EOL_SOUTH_URI = "eolienne-south";
 	/**
-	 * Attribute storing the eol coast uri associated with this instance.
+	 * The eol coast uri associated with this instance.
 	 */
 	public static final String EOL_COAST_URI = "eolienne-coast";
 	/**
-	 * Attribute storing the eol backup uri associated with this instance.
+	 * The eol backup uri associated with this instance.
 	 */
 	public static final String EOL_BACKUP_URI = "eolienne-backup";
 
 	/**
-	 * Attribute storing the wind north associated with this instance.
+	 * The wind north associated with this instance.
 	 */
 	public static final String WIND_NORTH = "wind-north";
 	/**
-	 * Attribute storing the wind south associated with this instance.
+	 * The wind south associated with this instance.
 	 */
 	public static final String WIND_SOUTH = "wind-south";
 	/**
-	 * Attribute storing the wind coast associated with this instance.
+	 * The wind coast associated with this instance.
 	 */
 	public static final String WIND_COAST = "wind-coast";
 	/**
-	 * Attribute storing the alerts associated with this instance.
+	 * The alerts associated with this instance.
 	 */
 	public static final String ALERTS = "alerts";
 
@@ -129,7 +129,7 @@ public class CVMTimed extends AbstractCVM {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code getClass() == CVMTimed.class}
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -145,7 +145,7 @@ public class CVMTimed extends AbstractCVM {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the CVM deployment has installed the declared components.
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -210,8 +210,8 @@ public class CVMTimed extends AbstractCVM {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code args != null}
+	 * post	the requested CVM life cycle has been launched.
 	 * </pre>
 	 *
 	 * @param args	the args used by this operation.
@@ -237,7 +237,7 @@ public class CVMTimed extends AbstractCVM {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.

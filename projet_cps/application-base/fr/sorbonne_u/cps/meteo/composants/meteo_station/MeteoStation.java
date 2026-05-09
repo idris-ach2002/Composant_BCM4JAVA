@@ -29,13 +29,10 @@ import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBrokerPortURIs;
 import fr.sorbonne_u.utils.aclocks.ClocksServer;
 
 /**
- * The class <code>MeteoStation</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
+ * The class <code>MeteoStation</code> implements one component of the CPS publish/subscribe application.
  *
  * <p><strong>Description</strong></p>
  *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
  *
  * <p><strong>Implementation Invariants</strong></p>
  *
@@ -52,67 +49,67 @@ import fr.sorbonne_u.utils.aclocks.ClocksServer;
 @OfferedInterfaces(offered = { AbnormalTerminationNotificationCI.class })
 public class MeteoStation extends AbstractComponent implements AbnormalTerminationNotificationImplI {
 	/**
-	 * Attribute storing the nb threads associated with this instance.
+	 * The nb threads associated with this instance.
 	 */
 	public static final int NB_THREADS = 2;
 	/**
-	 * Attribute storing the nb schedulable threads associated with this instance.
+	 * The nb schedulable threads associated with this instance.
 	 */
 	public static final int NB_SCHEDULABLE_THREADS = 2;
 
 	/**
-	 * Attribute storing the counter associated with this instance.
+	 * The counter associated with this instance.
 	 */
 	private static final AtomicInteger COUNTER = new AtomicInteger(0);
 
 	/**
-	 * Attribute storing the reg plugin uri associated with this instance.
+	 * The reg plugin uri associated with this instance.
 	 */
 	protected static final String REG_PLUGIN_URI = "meteo-station-registration-plugin";
 	/**
-	 * Attribute storing the rec plugin uri associated with this instance.
+	 * The rec plugin uri associated with this instance.
 	 */
 	protected static final String REC_PLUGIN_URI = "meteo-station-receiving-plugin";
 	/**
-	 * Attribute storing the pub plugin uri associated with this instance.
+	 * The pub plugin uri associated with this instance.
 	 */
 	protected static final String PUB_PLUGIN_URI = "meteo-station-publication-plugin";
 
 	/**
-	 * Attribute storing the station position associated with this instance.
+	 * The station position associated with this instance.
 	 */
 	protected final PositionI stationPosition;
 	/**
-	 * Attribute storing the test scenario associated with this instance.
+	 * The test scenario associated with this instance.
 	 */
 	protected final TestScenario testScenario;
 	/**
-	 * Attribute storing the station id associated with this instance.
+	 * The station id associated with this instance.
 	 */
 	protected final StationIdentifier stationId;
 	/**
-	 * Attribute storing the region associated with this instance.
+	 * The region associated with this instance.
 	 */
 	protected final MeteoRegion region;
 	/**
-	 * Attribute storing the wind channel associated with this instance.
+	 * The wind channel associated with this instance.
 	 */
 	protected final String windChannel;
 
 	/**
-	 * Attribute storing the reg plugin associated with this instance.
+	 * The reg plugin associated with this instance.
 	 */
 	protected RegistrationPlugin regPlugin;
 	/**
-	 * Attribute storing the receiving plugin associated with this instance.
+	 * The receiving plugin associated with this instance.
 	 */
 	protected ReceivingPlugin receivingPlugin;
 	/**
-	 * Attribute storing the pub plugin associated with this instance.
+	 * The pub plugin associated with this instance.
 	 */
 	protected PublishingPlugin pubPlugin;
 	/**
-	 * Attribute storing the notification inbound port associated with this instance.
+	 * The notification inbound port associated with this instance.
 	 */
 	protected final AbnormalTerminationNotificationInboundPort notificationInboundPort;
 
@@ -123,7 +120,11 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code this.testScenario == null}
+	 * post	{@code this.testScenario == null}
+	 * post	{@code this.region == MeteoRegion.GENERIC}
+	 * post	{@code this.stationPosition != null}
+	 * post	{@code this.notificationInboundPort != null}
 	 * </pre>
 	 *
 	 * @param wx	the wx used by this operation.
@@ -148,8 +149,11 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code reflectionInboundPortURI != null && !reflectionInboundPortURI.isEmpty()}
+	 * pre	{@code stationId != null && !stationId.isEmpty()}
+	 * pre	{@code region != null}
+	 * pre	{@code windChannel != null && !windChannel.isEmpty()}
+	 * post	{@code getClass() == MeteoStation.class}
 	 * </pre>
 	 *
 	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
@@ -173,8 +177,11 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code reflectionInboundPortURI != null && !reflectionInboundPortURI.isEmpty()}
+	 * pre	{@code stationId != null && !stationId.isEmpty()}
+	 * pre	{@code region != null}
+	 * pre	{@code windChannel != null && !windChannel.isEmpty()}
+	 * post	{@code getClass() == MeteoStation.class}
 	 * </pre>
 	 *
 	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
@@ -200,8 +207,17 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code reflectionInboundPortURI != null && !reflectionInboundPortURI.isEmpty()}
+	 * pre	{@code stationId != null}
+	 * pre	{@code region != null}
+	 * pre	{@code windChannel != null && !windChannel.isEmpty()}
+	 * pre	{@code stationPosition != null}
+	 * post	{@code this.testScenario == testScenario}
+	 * post	{@code this.stationId == stationId}
+	 * post	{@code this.region == region}
+	 * post	{@code this.windChannel == windChannel}
+	 * post	{@code this.stationPosition == stationPosition}
+	 * post	{@code this.notificationInboundPort != null}
 	 * </pre>
 	 *
 	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
@@ -236,8 +252,8 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code region != null}
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @param region	the region used by this operation.
@@ -264,7 +280,7 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the component tracer title and position are configured.
 	 * </pre>
 	 *
 	 * @param wx	the wx used by this operation.
@@ -283,8 +299,8 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code sample != null}
+	 * post	{@code return == new WindObservationMessage(this.stationId, this.region, this.stationPosition, sample, Instant.now())}
 	 * </pre>
 	 *
 	 * @param sample	the sample used by this operation.
@@ -301,7 +317,7 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the required plug-ins and ports are installed on the component.
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -329,7 +345,7 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the component execution phase has been started.
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -362,7 +378,7 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the component is registered in the publication/subscription system.
 	 * </pre>
 	 *
 	 */
@@ -383,7 +399,7 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the required plug-ins and ports are installed on the component.
 	 * </pre>
 	 *
 	 */
@@ -407,8 +423,10 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code !Double.isNaN(windSpeed) && windSpeed >= 0.0}
+	 * pre	{@code !Double.isNaN(directionDeg)}
+	 * pre	{@code !Double.isNaN(gust) && gust >= 0.0}
+	 * post	the publication has been submitted to the broker.
 	 * </pre>
 	 *
 	 * @param windSpeed	the wind speed used by this operation.
@@ -425,8 +443,8 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code sample != null}
+	 * post	the publication has been submitted to the broker.
 	 * </pre>
 	 *
 	 * @param sample	the sample used by this operation.
@@ -449,8 +467,8 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code values != null}
+	 * post	the publication has been submitted to the broker.
 	 * </pre>
 	 *
 	 * @param values	the values used by this operation.
@@ -475,8 +493,8 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code samples != null}
+	 * post	the publication has been submitted to the broker.
 	 * </pre>
 	 *
 	 * @param samples	the samples used by this operation.
@@ -507,8 +525,8 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code values != null}
+	 * post	the asynchronous publication has been submitted to the broker.
 	 * </pre>
 	 *
 	 * @param values	the values used by this operation.
@@ -533,8 +551,8 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code samples != null}
+	 * post	the asynchronous publication has been submitted to the broker.
 	 * </pre>
 	 *
 	 * @param samples	the samples used by this operation.
@@ -563,8 +581,11 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code offeredInterface != null}
+	 * pre	{@code inboundPortURI != null && !inboundPortURI.isEmpty()}
+	 * pre	{@code serviceName != null && !serviceName.isEmpty()}
+	 * pre	{@code actualParameters != null}
+	 * post	the abnormal termination notification has been taken into account.
 	 * </pre>
 	 *
 	 * @param offeredInterface	the offered interface used by this operation.
@@ -591,7 +612,7 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code true}	// component ports are disconnected.
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -608,7 +629,7 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code true}	// component resources are released.
 	 * </pre>
 	 *
 	 * @throws ComponentShutdownException	if the operation cannot be completed.
@@ -631,8 +652,9 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * post	the received message is submitted to the local receiver logic.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -654,8 +676,10 @@ public class MeteoStation extends AbstractComponent implements AbnormalTerminati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null}
+	 * pre	{@code java.util.stream.Stream.of(messages).allMatch(e -> e != null)}
+	 * post	the received message is submitted to the local receiver logic.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.

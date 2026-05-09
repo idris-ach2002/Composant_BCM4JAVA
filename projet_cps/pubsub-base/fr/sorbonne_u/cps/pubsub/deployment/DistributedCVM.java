@@ -23,45 +23,45 @@ import fr.sorbonne_u.utils.aclocks.ClocksServer;
  */
 public class DistributedCVM extends AbstractDistributedCVM {
 	/**
-	 * Attribute storing the north jvm uri associated with this instance.
+	 * The north jvm uri associated with this instance.
 	 */
 	public static final String NORTH_JVM_URI = "northjvm";
 	/**
-	 * Attribute storing the south jvm uri associated with this instance.
+	 * The south jvm uri associated with this instance.
 	 */
 	public static final String SOUTH_JVM_URI = "southjvm";
 	/**
-	 * Attribute storing the coast jvm uri associated with this instance.
+	 * The coast jvm uri associated with this instance.
 	 */
 	public static final String COAST_JVM_URI = "coastjvm";
 
 	/**
-	 * Attribute storing the clock uri associated with this instance.
+	 * The clock uri associated with this instance.
 	 */
 	public static final String CLOCK_URI = CVMTimed.CLOCK_URI;
 	/**
-	 * Attribute storing the start instant associated with this instance.
+	 * The start instant associated with this instance.
 	 */
 	public static final String START_INSTANT = CVMTimed.START_INSTANT;
 	/**
-	 * Attribute storing the end instant associated with this instance.
+	 * The end instant associated with this instance.
 	 */
 	public static final String END_INSTANT = CVMTimed.END_INSTANT;
 	/**
-	 * Attribute storing the delay to start associated with this instance.
+	 * The delay to start associated with this instance.
 	 */
 	public static final long DELAY_TO_START = CVMTimed.DELAY_TO_START;
 	/**
-	 * Attribute storing the end sleep duration associated with this instance.
+	 * The end sleep duration associated with this instance.
 	 */
 	public static final long END_SLEEP_DURATION = CVMTimed.END_SLEEP_DURATION;
 	/**
-	 * Attribute storing the acceleration factor associated with this instance.
+	 * The acceleration factor associated with this instance.
 	 */
 	public static final double ACCELERATION_FACTOR = CVMTimed.ACCELERATION_FACTOR;
 
 	/**
-	 * Attribute storing the execution duration associated with this instance.
+	 * The execution duration associated with this instance.
 	 */
 	public static final long EXECUTION_DURATION =
 			(long) (DELAY_TO_START + 1000L +
@@ -74,8 +74,8 @@ public class DistributedCVM extends AbstractDistributedCVM {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code args != null}
+	 * post	{@code getClass() == DistributedCVM.class}
 	 * </pre>
 	 *
 	 * @param args	the args used by this operation.
@@ -92,7 +92,7 @@ public class DistributedCVM extends AbstractDistributedCVM {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the distributed CVM has published its local components.
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -175,8 +175,8 @@ public class DistributedCVM extends AbstractDistributedCVM {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code args != null}
+	 * post	the requested CVM life cycle has been launched.
 	 * </pre>
 	 *
 	 * @param args	the args used by this operation.

@@ -16,41 +16,9 @@ import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI.ValueFilterI;
 import fr.sorbonne_u.cps.pubsub.system.Message;
 import fr.sorbonne_u.cps.pubsub.system.MessageFilter;
 
-/**
- * The class <code>MessageFilterTest</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
- *
- * <p><strong>Description</strong></p>
- *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
- *
- * <p><strong>Implementation Invariants</strong></p>
- *
- * <pre>
- * invariant	{@code true}	// no implementation invariant.
- * </pre>
- *
- * <p><strong>Invariants</strong></p>
- *
- * <pre>
- * invariant	{@code true}	// no invariant.
- * </pre>
- */
 public class MessageFilterTest {
 
     // ===== SCÉNARIO 1 : EqualsValueFilter =====
-    /**
-     * Execute the <code>testEqualsValueFilter</code> operation.
-     *
-     * <p><strong>Contract</strong></p>
-     *
-     * <pre>
-     * pre	{@code true}	// no precondition.
-     * post	{@code true}	// no postcondition.
-     * </pre>
-     *
-     */
     @Test
     void testEqualsValueFilter() {
         ValueFilterI f = new MessageFilter.EqualsValueFilter(10);
@@ -61,17 +29,6 @@ public class MessageFilterTest {
     }
 
     // ComparableValueFilter
-    /**
-     * Execute the <code>testComparableGreaterOrEqual</code> operation.
-     *
-     * <p><strong>Contract</strong></p>
-     *
-     * <pre>
-     * pre	{@code true}	// no precondition.
-     * post	{@code true}	// no postcondition.
-     * </pre>
-     *
-     */
     @Test
     void testComparableGreaterOrEqual() {
         ValueFilterI f =
@@ -85,17 +42,6 @@ public class MessageFilterTest {
     }
 
     // PropertyFilter
-    /**
-     * Execute the <code>testPropertyFilterMatch</code> operation.
-     *
-     * <p><strong>Contract</strong></p>
-     *
-     * <pre>
-     * pre	{@code true}	// no precondition.
-     * post	{@code true}	// no postcondition.
-     * </pre>
-     *
-     */
     @Test
     void testPropertyFilterMatch() {
         Message m = new Message(null, Instant.now());
@@ -110,17 +56,6 @@ public class MessageFilterTest {
     }
 
  // PropertiesFilter (multi-valeurs)
-    /**
-     * Execute the <code>testPropertiesFilterMissingProperty</code> operation.
-     *
-     * <p><strong>Contract</strong></p>
-     *
-     * <pre>
-     * pre	{@code true}	// no precondition.
-     * post	{@code true}	// no postcondition.
-     * </pre>
-     *
-     */
     @Test
     void testPropertiesFilterMissingProperty() {
 
@@ -144,17 +79,6 @@ public class MessageFilterTest {
 
 
     // TimeFilter
-    /**
-     * Execute the <code>testIntervalTimeFilter</code> operation.
-     *
-     * <p><strong>Contract</strong></p>
-     *
-     * <pre>
-     * pre	{@code true}	// no precondition.
-     * post	{@code true}	// no postcondition.
-     * </pre>
-     *
-     */
     @Test
     void testIntervalTimeFilter() {
         Instant start = Instant.now();
@@ -169,17 +93,6 @@ public class MessageFilterTest {
     }
 
     // MessageFilter filtre accepté
-    /**
-     * Execute the <code>testMessageFilterMatchAll</code> operation.
-     *
-     * <p><strong>Contract</strong></p>
-     *
-     * <pre>
-     * pre	{@code true}	// no precondition.
-     * post	{@code true}	// no postcondition.
-     * </pre>
-     *
-     */
     @Test
     void testMessageFilterMatchAll() {
         Message m = new Message(null, Instant.now());
@@ -199,17 +112,6 @@ public class MessageFilterTest {
     }
 
     // MessageFilter filtre rejeté
-    /**
-     * Execute the <code>testMessageFilterReject</code> operation.
-     *
-     * <p><strong>Contract</strong></p>
-     *
-     * <pre>
-     * pre	{@code true}	// no precondition.
-     * post	{@code true}	// no postcondition.
-     * </pre>
-     *
-     */
     @Test
     void testMessageFilterReject() {
         Message m = new Message(null, Instant.now());
@@ -229,17 +131,6 @@ public class MessageFilterTest {
     }
 
     // filtres null (joker total)
-    /**
-     * Execute the <code>testMessageFilterWithAllNullFilters</code> operation.
-     *
-     * <p><strong>Contract</strong></p>
-     *
-     * <pre>
-     * pre	{@code true}	// no precondition.
-     * post	{@code true}	// no postcondition.
-     * </pre>
-     *
-     */
     @Test
     void testMessageFilterWithAllNullFilters() {
         Message m = new Message(null, Instant.now());
@@ -252,17 +143,6 @@ public class MessageFilterTest {
     // Le reste des test c'est pour avoir une couverture totale de la classe MessageFilter
     
     
-    /**
-     * Execute the <code>testComparableValueFilterAllOperators</code> operation.
-     *
-     * <p><strong>Contract</strong></p>
-     *
-     * <pre>
-     * pre	{@code true}	// no precondition.
-     * post	{@code true}	// no postcondition.
-     * </pre>
-     *
-     */
     @Test
     void testComparableValueFilterAllOperators() {
         ValueFilterI lt =
@@ -298,17 +178,6 @@ public class MessageFilterTest {
      }
     
     
-    /**
-     * Execute the <code>testPropertyFilterMatchTrueAndFalse</code> operation.
-     *
-     * <p><strong>Contract</strong></p>
-     *
-     * <pre>
-     * pre	{@code true}	// no precondition.
-     * post	{@code true}	// no postcondition.
-     * </pre>
-     *
-     */
     @Test
     void testPropertyFilterMatchTrueAndFalse() {
         Message m = new Message(null, Instant.now());
@@ -328,17 +197,6 @@ public class MessageFilterTest {
         assertFalse(pfFail.match(m.getProperties()[0]));
     }
 
-    /**
-     * Execute the <code>testAnyValueFilterAlwaysTrue</code> operation.
-     *
-     * <p><strong>Contract</strong></p>
-     *
-     * <pre>
-     * pre	{@code true}	// no precondition.
-     * post	{@code true}	// no postcondition.
-     * </pre>
-     *
-     */
     @Test
     void testAnyValueFilterAlwaysTrue() {
         ValueFilterI f = new MessageFilter.AnyValueFilter();
@@ -348,17 +206,6 @@ public class MessageFilterTest {
         assertTrue(f.match("test"));
     }
 
-    /**
-     * Execute the <code>testPropertiesFilterFinalMatchLine</code> operation.
-     *
-     * <p><strong>Contract</strong></p>
-     *
-     * <pre>
-     * pre	{@code true}	// no precondition.
-     * post	{@code true}	// no postcondition.
-     * </pre>
-     *
-     */
     @Test
     void testPropertiesFilterFinalMatchLine() {
 
@@ -381,17 +228,6 @@ public class MessageFilterTest {
         assertTrue(pf.match(m.getProperties()));
     }
     
-    /**
-     * Execute the <code>testAfterTimeFilterBranches</code> operation.
-     *
-     * <p><strong>Contract</strong></p>
-     *
-     * <pre>
-     * pre	{@code true}	// no precondition.
-     * post	{@code true}	// no postcondition.
-     * </pre>
-     *
-     */
     @Test
     void testAfterTimeFilterBranches() {
         Instant limit = Instant.now();
@@ -403,17 +239,6 @@ public class MessageFilterTest {
     }
 
     
-    /**
-     * Execute the <code>testBeforeTimeFilterBranches</code> operation.
-     *
-     * <p><strong>Contract</strong></p>
-     *
-     * <pre>
-     * pre	{@code true}	// no precondition.
-     * post	{@code true}	// no postcondition.
-     * </pre>
-     *
-     */
     @Test
     void testBeforeTimeFilterBranches() {
         Instant limit = Instant.now();
@@ -425,17 +250,6 @@ public class MessageFilterTest {
     }
 
     
-    /**
-     * Execute the <code>testAnyTimeFilterAlwaysTrue</code> operation.
-     *
-     * <p><strong>Contract</strong></p>
-     *
-     * <pre>
-     * pre	{@code true}	// no precondition.
-     * post	{@code true}	// no postcondition.
-     * </pre>
-     *
-     */
     @Test
     void testAnyTimeFilterAlwaysTrue() {
         TimeFilterI tf = new MessageFilter.AnyTimeFilter();
@@ -444,17 +258,6 @@ public class MessageFilterTest {
         assertTrue(tf.match(Instant.EPOCH));
     }
     
-    /**
-     * Execute the <code>testMessageFilterGetters</code> operation.
-     *
-     * <p><strong>Contract</strong></p>
-     *
-     * <pre>
-     * pre	{@code true}	// no precondition.
-     * post	{@code true}	// no postcondition.
-     * </pre>
-     *
-     */
     @Test
     void testMessageFilterGetters() {
         PropertyFilterI[] pfs = new PropertyFilterI[0];
@@ -468,17 +271,6 @@ public class MessageFilterTest {
         assertSame(tf, mf.getTimeFilter());
     }
 
-    /**
-     * Execute the <code>testGetMultiValuesFilter</code> operation.
-     *
-     * <p><strong>Contract</strong></p>
-     *
-     * <pre>
-     * pre	{@code true}	// no precondition.
-     * post	{@code true}	// no postcondition.
-     * </pre>
-     *
-     */
     @Test
     void testGetMultiValuesFilter() {
         MessageFilter enclosing = new MessageFilter(null, null, null);
@@ -498,17 +290,6 @@ public class MessageFilterTest {
     }
     
     
-    /**
-     * Execute the <code>testMessageFilterTimeFilterRejects</code> operation.
-     *
-     * <p><strong>Contract</strong></p>
-     *
-     * <pre>
-     * pre	{@code true}	// no precondition.
-     * post	{@code true}	// no postcondition.
-     * </pre>
-     *
-     */
     @Test
     void testMessageFilterTimeFilterRejects() {
         Instant limit = Instant.now();
@@ -524,17 +305,6 @@ public class MessageFilterTest {
         assertFalse(mf.match(m));
     }
     
-    /**
-     * Execute the <code>testMessageFilterPropertiesFilterRejects</code> operation.
-     *
-     * <p><strong>Contract</strong></p>
-     *
-     * <pre>
-     * pre	{@code true}	// no precondition.
-     * post	{@code true}	// no postcondition.
-     * </pre>
-     *
-     */
     @Test
     void testMessageFilterPropertiesFilterRejects() {
 

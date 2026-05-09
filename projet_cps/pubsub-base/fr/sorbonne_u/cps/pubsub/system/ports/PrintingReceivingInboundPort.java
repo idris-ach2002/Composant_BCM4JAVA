@@ -13,7 +13,7 @@ import fr.sorbonne_u.cps.pubsub.interfaces.ReceivingCI;
  */
 public class PrintingReceivingInboundPort extends AbstractInboundPort implements ReceivingCI {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
@@ -23,8 +23,9 @@ public class PrintingReceivingInboundPort extends AbstractInboundPort implements
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code uri != null && !uri.isEmpty()}
+	 * pre	{@code owner != null}
+	 * post	{@code getClass() == PrintingReceivingInboundPort.class}
 	 * </pre>
 	 *
 	 * @param uri	the uri used by this operation.
@@ -41,8 +42,9 @@ public class PrintingReceivingInboundPort extends AbstractInboundPort implements
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * post	{@code return == null}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -68,8 +70,10 @@ public class PrintingReceivingInboundPort extends AbstractInboundPort implements
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null}
+	 * pre	{@code java.util.stream.Stream.of(messages).allMatch(e -> e != null)}
+	 * post	the received message is submitted to the local receiver logic.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.

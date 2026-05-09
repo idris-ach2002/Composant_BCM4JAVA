@@ -27,13 +27,10 @@ import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBrokerPortURIs;
 import fr.sorbonne_u.utils.aclocks.ClocksServer;
 
 /**
- * The class <code>MeteoOffice</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
+ * The class <code>MeteoOffice</code> implements one component of the CPS publish/subscribe application.
  *
  * <p><strong>Description</strong></p>
  *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
  *
  * <p><strong>Implementation Invariants</strong></p>
  *
@@ -50,63 +47,63 @@ import fr.sorbonne_u.utils.aclocks.ClocksServer;
 @OfferedInterfaces(offered = { AbnormalTerminationNotificationCI.class })
 public class MeteoOffice extends AbstractComponent implements AbnormalTerminationNotificationImplI {
 	/**
-	 * Attribute storing the nb threads associated with this instance.
+	 * The nb threads associated with this instance.
 	 */
 	public static final int NB_THREADS = 2;
 	/**
-	 * Attribute storing the nb schedulable threads associated with this instance.
+	 * The nb schedulable threads associated with this instance.
 	 */
 	public static final int NB_SCHEDULABLE_THREADS = 2;
 
 	/**
-	 * Attribute storing the counter associated with this instance.
+	 * The counter associated with this instance.
 	 */
 	private static final AtomicInteger COUNTER = new AtomicInteger(0);
 
 	/**
-	 * Attribute storing the reg plugin uri associated with this instance.
+	 * The reg plugin uri associated with this instance.
 	 */
 	protected static final String REG_PLUGIN_URI = "meteo-office-registration-plugin";
 	/**
-	 * Attribute storing the rec plugin uri associated with this instance.
+	 * The rec plugin uri associated with this instance.
 	 */
 	protected static final String REC_PLUGIN_URI = "meteo-office-receiving-plugin";
 	/**
-	 * Attribute storing the pub plugin uri associated with this instance.
+	 * The pub plugin uri associated with this instance.
 	 */
 	protected static final String PUB_PLUGIN_URI = "meteo-office-publication-plugin";
 
 	/**
-	 * Attribute storing the test scenario associated with this instance.
+	 * The test scenario associated with this instance.
 	 */
 	protected final TestScenario testScenario;
 	/**
-	 * Attribute storing the office id associated with this instance.
+	 * The office id associated with this instance.
 	 */
 	protected final OfficeIdentifier officeId;
 	/**
-	 * Attribute storing the region associated with this instance.
+	 * The region associated with this instance.
 	 */
 	protected final MeteoRegion region;
 	/**
-	 * Attribute storing the alert channel associated with this instance.
+	 * The alert channel associated with this instance.
 	 */
 	protected final String alertChannel;
 
 	/**
-	 * Attribute storing the reg plugin associated with this instance.
+	 * The reg plugin associated with this instance.
 	 */
 	protected RegistrationPlugin regPlugin;
 	/**
-	 * Attribute storing the receiving plugin associated with this instance.
+	 * The receiving plugin associated with this instance.
 	 */
 	protected ReceivingPlugin receivingPlugin;
 	/**
-	 * Attribute storing the pub plugin associated with this instance.
+	 * The pub plugin associated with this instance.
 	 */
 	protected PublishingPlugin pubPlugin;
 	/**
-	 * Attribute storing the notification inbound port associated with this instance.
+	 * The notification inbound port associated with this instance.
 	 */
 	protected final AbnormalTerminationNotificationInboundPort notificationInboundPort;
 
@@ -117,7 +114,10 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code this.testScenario == null}
+	 * post	{@code this.testScenario == null}
+	 * post	{@code this.region == MeteoRegion.GENERIC}
+	 * post	{@code this.notificationInboundPort != null}
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -139,8 +139,11 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code reflectionInboundPortURI != null && !reflectionInboundPortURI.isEmpty()}
+	 * pre	{@code officeId != null && !officeId.isEmpty()}
+	 * pre	{@code region != null}
+	 * pre	{@code alertChannel != null && !alertChannel.isEmpty()}
+	 * post	{@code getClass() == MeteoOffice.class}
 	 * </pre>
 	 *
 	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
@@ -164,8 +167,15 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code reflectionInboundPortURI != null && !reflectionInboundPortURI.isEmpty()}
+	 * pre	{@code officeId != null}
+	 * pre	{@code region != null}
+	 * pre	{@code alertChannel != null && !alertChannel.isEmpty()}
+	 * post	{@code this.testScenario == testScenario}
+	 * post	{@code this.officeId == officeId}
+	 * post	{@code this.region == region}
+	 * post	{@code this.alertChannel == alertChannel}
+	 * post	{@code this.notificationInboundPort != null}
 	 * </pre>
 	 *
 	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
@@ -199,7 +209,7 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the component tracer title and position are configured.
 	 * </pre>
 	 *
 	 * @param wx	the wx used by this operation.
@@ -219,7 +229,7 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the required plug-ins and ports are installed on the component.
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -246,8 +256,8 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code level != null}
+	 * post	{@code return == new MeteoAlertMessage(this.officeId, this.region, type, level, durationMinutes, Instant.now())}
 	 * </pre>
 	 *
 	 * @param type	the type used by this operation.
@@ -266,7 +276,7 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the component execution phase has been started.
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -296,7 +306,7 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the component is registered in the publication/subscription system.
 	 * </pre>
 	 *
 	 */
@@ -317,7 +327,7 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the required plug-ins and ports are installed on the component.
 	 * </pre>
 	 *
 	 */
@@ -341,8 +351,8 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code level != null}
+	 * post	the publication has been submitted to the broker.
 	 * </pre>
 	 *
 	 * @param type	the type used by this operation.
@@ -369,8 +379,10 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code types != null}
+	 * pre	{@code levels != null}
+	 * pre	{@code durationMinutes != null}
+	 * post	the publication has been submitted to the broker.
 	 * </pre>
 	 *
 	 * @param types	the types used by this operation.
@@ -399,8 +411,8 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code level != null}
+	 * post	the asynchronous publication has been submitted to the broker.
 	 * </pre>
 	 *
 	 * @param type	the type used by this operation.
@@ -423,8 +435,11 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code offeredInterface != null}
+	 * pre	{@code inboundPortURI != null && !inboundPortURI.isEmpty()}
+	 * pre	{@code serviceName != null && !serviceName.isEmpty()}
+	 * pre	{@code actualParameters != null}
+	 * post	the abnormal termination notification has been taken into account.
 	 * </pre>
 	 *
 	 * @param offeredInterface	the offered interface used by this operation.
@@ -451,7 +466,7 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code true}	// component ports are disconnected.
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -468,7 +483,7 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code true}	// component resources are released.
 	 * </pre>
 	 *
 	 * @throws ComponentShutdownException	if the operation cannot be completed.
@@ -491,8 +506,9 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * post	the received message is submitted to the local receiver logic.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -514,8 +530,10 @@ public class MeteoOffice extends AbstractComponent implements AbnormalTerminatio
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null}
+	 * pre	{@code java.util.stream.Stream.of(messages).allMatch(e -> e != null)}
+	 * post	the received message is submitted to the local receiver logic.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.

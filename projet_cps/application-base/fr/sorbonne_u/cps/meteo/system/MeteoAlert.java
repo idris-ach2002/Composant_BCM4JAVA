@@ -9,28 +9,28 @@ import fr.sorbonne_u.cps.meteo.interfaces.RegionI;
 /** Immutable weather alert payload. */
 public class MeteoAlert implements MeteoAlertI {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * Attribute storing the alert type associated with this instance.
+	 * The alert type associated with this instance.
 	 */
 	private final AlertTypeI alertType;
 	/**
-	 * Attribute storing the level associated with this instance.
+	 * The level associated with this instance.
 	 */
 	private final LevelI level;
 	/**
-	 * Attribute storing the regions associated with this instance.
+	 * The regions associated with this instance.
 	 */
 	private final RegionI[] regions;
 	/**
-	 * Attribute storing the start time associated with this instance.
+	 * The start time associated with this instance.
 	 */
 	private final Instant startTime;
 	/**
-	 * Attribute storing the duration associated with this instance.
+	 * The duration associated with this instance.
 	 */
 	private final Duration duration;
 
@@ -40,8 +40,16 @@ public class MeteoAlert implements MeteoAlertI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code alertType != null}
+	 * pre	{@code level != null}
+	 * pre	{@code regions != null}
+	 * pre	{@code java.util.stream.Stream.of(regions).allMatch(e -> e != null)}
+	 * pre	{@code startTime != null}
+	 * pre	{@code duration != null}
+	 * post	{@code this.alertType == alertType}
+	 * post	{@code this.level == level}
+	 * post	{@code this.startTime == startTime}
+	 * post	{@code this.duration == duration}
 	 * </pre>
 	 *
 	 * @param alertType	the alert type used by this operation.
@@ -69,7 +77,7 @@ public class MeteoAlert implements MeteoAlertI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == alertType}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -86,7 +94,7 @@ public class MeteoAlert implements MeteoAlertI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == level}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -103,7 +111,7 @@ public class MeteoAlert implements MeteoAlertI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == regions.clone()}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -120,7 +128,7 @@ public class MeteoAlert implements MeteoAlertI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == startTime}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -137,7 +145,7 @@ public class MeteoAlert implements MeteoAlertI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == duration}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -154,7 +162,7 @@ public class MeteoAlert implements MeteoAlertI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == "MeteoAlert(type=" + alertType + ", level=" + level + ", start=" + startTime + ", duration=" + duration + ")"}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.

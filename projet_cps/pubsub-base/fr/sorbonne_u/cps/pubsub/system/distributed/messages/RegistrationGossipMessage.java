@@ -7,13 +7,10 @@ import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
 import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBroker;
 
 /**
- * The class <code>RegistrationGossipMessage</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
+ * The class <code>RegistrationGossipMessage</code> implements one component of the CPS publish/subscribe application.
  *
  * <p><strong>Description</strong></p>
  *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
  *
  * <p><strong>Implementation Invariants</strong></p>
  *
@@ -29,7 +26,7 @@ import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBroker;
  */
 public class RegistrationGossipMessage extends AbstractDistributedGossipMessage {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
@@ -39,8 +36,6 @@ public class RegistrationGossipMessage extends AbstractDistributedGossipMessage 
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -57,15 +52,15 @@ public class RegistrationGossipMessage extends AbstractDistributedGossipMessage 
 	public static enum Kind { REGISTER, MODIFY_SERVICE_CLASS, UNREGISTER }
 
 	/**
-	 * Attribute storing the kind associated with this instance.
+	 * The kind associated with this instance.
 	 */
 	public final Kind kind;
 	/**
-	 * Attribute storing the client reception uri associated with this instance.
+	 * The client reception uri associated with this instance.
 	 */
 	public final String clientReceptionURI;
 	/**
-	 * Attribute storing the registration class associated with this instance.
+	 * The registration class associated with this instance.
 	 */
 	public final RegistrationClass registrationClass;
 
@@ -75,8 +70,12 @@ public class RegistrationGossipMessage extends AbstractDistributedGossipMessage 
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code emitterURI != null && !emitterURI.isEmpty()}
+	 * pre	{@code clientReceptionURI != null && !clientReceptionURI.isEmpty()}
+	 * pre	{@code registrationClass != null}
+	 * post	{@code this.kind == kind}
+	 * post	{@code this.clientReceptionURI == clientReceptionURI}
+	 * post	{@code this.registrationClass == registrationClass}
 	 * </pre>
 	 *
 	 * @param emitterURI	the emitter uri used by this operation.
@@ -97,8 +96,14 @@ public class RegistrationGossipMessage extends AbstractDistributedGossipMessage 
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code gossipMessageURI != null && !gossipMessageURI.isEmpty()}
+	 * pre	{@code timestamp != null}
+	 * pre	{@code emitterURI != null && !emitterURI.isEmpty()}
+	 * pre	{@code clientReceptionURI != null && !clientReceptionURI.isEmpty()}
+	 * pre	{@code registrationClass != null}
+	 * post	{@code this.kind == kind}
+	 * post	{@code this.clientReceptionURI == clientReceptionURI}
+	 * post	{@code this.registrationClass == registrationClass}
 	 * </pre>
 	 *
 	 * @param gossipMessageURI	the gossip message uri used by this operation.
@@ -123,7 +128,7 @@ public class RegistrationGossipMessage extends AbstractDistributedGossipMessage 
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the message has been dispatched to the visitor broker.
 	 * </pre>
 	 *
 	 * @param visitor	the visitor used by this operation.
@@ -139,8 +144,8 @@ public class RegistrationGossipMessage extends AbstractDistributedGossipMessage 
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code newGossipEmitterURI != null && !newGossipEmitterURI.isEmpty()}
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @param newGossipEmitterURI	the new gossip emitter uri used by this operation.

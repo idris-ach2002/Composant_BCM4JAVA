@@ -7,13 +7,10 @@ import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.PrivilegedClientCI;
 
 /**
- * The class <code>PrivilegedClientConnector</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
+ * The class <code>PrivilegedClientConnector</code> implements one component of the CPS publish/subscribe application.
  *
  * <p><strong>Description</strong></p>
  *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
  *
  * <p><strong>Implementation Invariants</strong></p>
  *
@@ -34,8 +31,9 @@ public class PrivilegedClientConnector extends AbstractConnector implements Priv
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == (((PrivilegedClientCI) this.offering).hasCreatedChannel(receptionPortURI, channel))}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -54,8 +52,8 @@ public class PrivilegedClientConnector extends AbstractConnector implements Priv
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	{@code return == (((PrivilegedClientCI) this.offering).channelQuotaReached(receptionPortURI))}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -73,8 +71,11 @@ public class PrivilegedClientConnector extends AbstractConnector implements Priv
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code autorisedUsers != null}
+	 * post	{@code channelExist(channel)}
+	 * post	{@code hasCreatedChannel(receptionPortURI, channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -94,8 +95,11 @@ public class PrivilegedClientConnector extends AbstractConnector implements Priv
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code autorisedUsers != null}
+	 * pre	{@code hasCreatedChannel(receptionPortURI, channel)}
+	 * post	the channel authorisation expression is updated.
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -117,8 +121,10 @@ public class PrivilegedClientConnector extends AbstractConnector implements Priv
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code hasCreatedChannel(receptionPortURI, channel)}
+	 * post	{@code !isAcceptingPublications(channel) || !channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -136,8 +142,10 @@ public class PrivilegedClientConnector extends AbstractConnector implements Priv
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code hasCreatedChannel(receptionPortURI, channel)}
+	 * post	{@code !channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -155,8 +163,10 @@ public class PrivilegedClientConnector extends AbstractConnector implements Priv
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -175,8 +185,10 @@ public class PrivilegedClientConnector extends AbstractConnector implements Priv
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -195,8 +207,11 @@ public class PrivilegedClientConnector extends AbstractConnector implements Priv
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * pre	{@code notificationInbounhdPortURI != null && !notificationInbounhdPortURI.isEmpty()}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -224,8 +239,11 @@ public class PrivilegedClientConnector extends AbstractConnector implements Priv
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null}
+	 * pre	{@code notificationInbounhdPortURI != null && !notificationInbounhdPortURI.isEmpty()}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.

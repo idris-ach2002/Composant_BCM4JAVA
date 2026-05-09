@@ -13,16 +13,16 @@ import fr.sorbonne_u.cps.pubsub.interfaces.ReceivingCI;
  */
 public class ClientInboundPortForPlugin extends AbstractInboundPort implements ReceivingCI {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * Attribute storing the receiving plugin associated with this instance.
+	 * The receiving plugin associated with this instance.
 	 */
 	protected final ReceivingPlugin receivingPlugin;
 	/**
-	 * Attribute storing the executor index associated with this instance.
+	 * The executor index associated with this instance.
 	 */
 	protected final int executorIndex;
 
@@ -32,8 +32,11 @@ public class ClientInboundPortForPlugin extends AbstractInboundPort implements R
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code owner != null}
+	 * pre	{@code pluginURI != null && !pluginURI.isEmpty()}
+	 * pre	{@code executorIndex >= 0}
+	 * post	{@code this.receivingPlugin == receivingPlugin}
+	 * post	{@code this.executorIndex == executorIndex}
 	 * </pre>
 	 *
 	 * @param owner	the owner used by this operation.
@@ -59,8 +62,12 @@ public class ClientInboundPortForPlugin extends AbstractInboundPort implements R
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code uri != null && !uri.isEmpty()}
+	 * pre	{@code owner != null}
+	 * pre	{@code pluginURI != null && !pluginURI.isEmpty()}
+	 * pre	{@code executorIndex >= 0}
+	 * post	{@code this.receivingPlugin == receivingPlugin}
+	 * post	{@code this.executorIndex == executorIndex}
 	 * </pre>
 	 *
 	 * @param uri	the uri used by this operation.
@@ -88,8 +95,8 @@ public class ClientInboundPortForPlugin extends AbstractInboundPort implements R
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code msg != null}
+	 * post	the trace message has been submitted when tracing is available.
 	 * </pre>
 	 *
 	 * @param msg	the msg used by this operation.
@@ -110,8 +117,9 @@ public class ClientInboundPortForPlugin extends AbstractInboundPort implements R
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * post	the received message is submitted to the local receiver logic.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -142,8 +150,10 @@ public class ClientInboundPortForPlugin extends AbstractInboundPort implements R
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null}
+	 * pre	{@code java.util.stream.Stream.of(messages).allMatch(e -> e != null)}
+	 * post	the received message is submitted to the local receiver logic.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.

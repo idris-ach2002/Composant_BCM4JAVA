@@ -17,43 +17,43 @@ import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
  */
 public final class MeteoMessageProperties {
 	/**
-	 * Attribute storing the kind associated with this instance.
+	 * The kind associated with this instance.
 	 */
 	public static final String KIND = "kind";
 	/**
-	 * Attribute storing the station id associated with this instance.
+	 * The station id associated with this instance.
 	 */
 	public static final String STATION_ID = "stationId";
 	/**
-	 * Attribute storing the office id associated with this instance.
+	 * The office id associated with this instance.
 	 */
 	public static final String OFFICE_ID = "officeId";
 	/**
-	 * Attribute storing the region associated with this instance.
+	 * The region associated with this instance.
 	 */
 	public static final String REGION = "region";
 	/**
-	 * Attribute storing the wind speed associated with this instance.
+	 * The wind speed associated with this instance.
 	 */
 	public static final String WIND_SPEED = "windSpeed";
 	/**
-	 * Attribute storing the direction deg associated with this instance.
+	 * The direction deg associated with this instance.
 	 */
 	public static final String DIRECTION_DEG = "directionDeg";
 	/**
-	 * Attribute storing the gust associated with this instance.
+	 * The gust associated with this instance.
 	 */
 	public static final String GUST = "gust";
 	/**
-	 * Attribute storing the level associated with this instance.
+	 * The level associated with this instance.
 	 */
 	public static final String LEVEL = "level";
 	/**
-	 * Attribute storing the alert type associated with this instance.
+	 * The alert type associated with this instance.
 	 */
 	public static final String ALERT_TYPE = "alertType";
 	/**
-	 * Attribute storing the observed at associated with this instance.
+	 * The observed at associated with this instance.
 	 */
 	public static final String OBSERVED_AT = "observedAt";
 
@@ -64,7 +64,7 @@ public final class MeteoMessageProperties {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code getClass() == MeteoMessageProperties.class}
 	 * </pre>
 	 *
 	 */
@@ -77,8 +77,13 @@ public final class MeteoMessageProperties {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code stationId != null}
+	 * pre	{@code region != null}
+	 * pre	{@code wind != null}
+	 * pre	{@code !Double.isNaN(directionDeg)}
+	 * pre	{@code !Double.isNaN(gust) && gust >= 0.0}
+	 * pre	{@code observedAt != null}
+	 * post	{@code return == props}
 	 * </pre>
 	 *
 	 * @param stationId	the station id used by this operation.
@@ -116,8 +121,10 @@ public final class MeteoMessageProperties {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code officeId != null}
+	 * pre	{@code region != null}
+	 * pre	{@code level != null}
+	 * post	{@code return == props}
 	 * </pre>
 	 *
 	 * @param officeId	the office id used by this operation.

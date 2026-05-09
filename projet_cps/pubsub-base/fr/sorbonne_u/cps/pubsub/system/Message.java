@@ -9,13 +9,10 @@ import fr.sorbonne_u.cps.pubsub.exceptions.UnknownPropertyException;
 import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 
 /**
- * The class <code>Message</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
+ * The class <code>Message</code> implements one component of the CPS publish/subscribe application.
  *
  * <p><strong>Description</strong></p>
  *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
  *
  * <p><strong>Implementation Invariants</strong></p>
  *
@@ -36,8 +33,10 @@ public class Message implements MessageI{
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code timeStamp != null}
+	 * post	{@code this.payload == payload}
+	 * post	{@code this.properties != null}
+	 * post	{@code this.timeStamp == timeStamp}
 	 * </pre>
 	 *
 	 * @param payload	the payload used by this operation.
@@ -56,8 +55,11 @@ public class Message implements MessageI{
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code properties != null}
+	 * pre	{@code timeStamp != null}
+	 * post	{@code this.payload == payload}
+	 * post	{@code this.properties == properties}
+	 * post	{@code this.timeStamp == timeStamp}
 	 * </pre>
 	 *
 	 * @param payload	the payload used by this operation.
@@ -72,32 +74,29 @@ public class Message implements MessageI{
 	
 
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 	
 	/**
-	 * Attribute storing the payload associated with this instance.
+	 * The payload associated with this instance.
 	 */
 	protected Serializable payload;
 	/**
-	 * Attribute storing the time stamp associated with this instance.
+	 * The time stamp associated with this instance.
 	 */
 	protected Instant timeStamp;
 	/**
-	 * Attribute storing the string associated with this instance.
+	 * The string associated with this instance.
 	 */
 	protected Hashtable<String, Serializable> properties;
 	
 	
 	/**
-	 * The class <code>Property</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>Property</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -118,8 +117,9 @@ public class Message implements MessageI{
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code name != null && !name.isEmpty()}
+	 * post	{@code this.name == name}
+	 * post	{@code this.value == value}
 		 * </pre>
 		 *
 		 * @param name	the name used by this operation.
@@ -131,15 +131,15 @@ public class Message implements MessageI{
 		}
 
 		/**
-		 * Attribute storing the serial version uid associated with this instance.
+		 * The serial version uid associated with this instance.
 		 */
 		private static final long serialVersionUID = 1L;
 		/**
-		 * Attribute storing the name associated with this instance.
+		 * The name associated with this instance.
 		 */
 		private String name;
 		/**
-		 * Attribute storing the value associated with this instance.
+		 * The value associated with this instance.
 		 */
 		private Serializable value;
 		
@@ -150,8 +150,8 @@ public class Message implements MessageI{
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code return == name}
 		 * </pre>
 		 *
 		 * @return	the result produced by this operation.
@@ -167,8 +167,8 @@ public class Message implements MessageI{
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code return == value}
 		 * </pre>
 		 *
 		 * @return	the result produced by this operation.
@@ -186,8 +186,8 @@ public class Message implements MessageI{
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code name != null && !name.isEmpty()}
+	 * post	{@code return == (properties.containsKey(name))}
 	 * </pre>
 	 *
 	 * @param name	the name used by this operation.
@@ -204,8 +204,9 @@ public class Message implements MessageI{
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code name != null && !name.isEmpty()}
+	 * post	{@code propertyExists(name)}
+	 * post	{@code getPropertyValue(name) == value}
 	 * </pre>
 	 *
 	 * @param name	the name used by this operation.
@@ -222,8 +223,9 @@ public class Message implements MessageI{
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code name != null && !name.isEmpty()}
+	 * pre	{@code propertyExists(name)}
+	 * post	{@code !propertyExists(name)}
 	 * </pre>
 	 *
 	 * @param name	the name used by this operation.
@@ -241,8 +243,9 @@ public class Message implements MessageI{
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code name != null && !name.isEmpty()}
+	 * pre	{@code propertyExists(name)}
+	 * post	{@code return == properties.get(name)}
 	 * </pre>
 	 *
 	 * @param name	the name used by this operation.
@@ -262,7 +265,7 @@ public class Message implements MessageI{
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == p}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -284,8 +287,8 @@ public class Message implements MessageI{
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code p != null}
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @param p	the p used by this operation.
@@ -306,7 +309,8 @@ public class Message implements MessageI{
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return != null}
+	 * post	{@code return != this}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -323,7 +327,7 @@ public class Message implements MessageI{
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code getPayload() == payload}
 	 * </pre>
 	 *
 	 * @param payload	the payload used by this operation.
@@ -340,7 +344,7 @@ public class Message implements MessageI{
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == payload}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -357,7 +361,7 @@ public class Message implements MessageI{
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == timeStamp}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.

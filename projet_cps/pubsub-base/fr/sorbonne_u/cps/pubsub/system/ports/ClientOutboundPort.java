@@ -8,13 +8,10 @@ import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.interfaces.PublishingCI;
 
 /**
- * The class <code>ClientOutboundPort</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
+ * The class <code>ClientOutboundPort</code> implements one component of the CPS publish/subscribe application.
  *
  * <p><strong>Description</strong></p>
  *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
  *
  * <p><strong>Implementation Invariants</strong></p>
  *
@@ -30,7 +27,7 @@ import fr.sorbonne_u.cps.pubsub.interfaces.PublishingCI;
  */
 public class ClientOutboundPort extends AbstractOutboundPort implements PublishingCI {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
@@ -40,8 +37,9 @@ public class ClientOutboundPort extends AbstractOutboundPort implements Publishi
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code uri != null && !uri.isEmpty()}
+	 * pre	{@code owner != null}
+	 * post	{@code getClass() == ClientOutboundPort.class}
 	 * </pre>
 	 *
 	 * @param uri	the uri used by this operation.
@@ -58,8 +56,10 @@ public class ClientOutboundPort extends AbstractOutboundPort implements Publishi
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -78,8 +78,10 @@ public class ClientOutboundPort extends AbstractOutboundPort implements Publishi
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -98,8 +100,11 @@ public class ClientOutboundPort extends AbstractOutboundPort implements Publishi
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * pre	{@code notificationInbounhdPortURI != null && !notificationInbounhdPortURI.isEmpty()}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -127,8 +132,11 @@ public class ClientOutboundPort extends AbstractOutboundPort implements Publishi
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null}
+	 * pre	{@code notificationInbounhdPortURI != null && !notificationInbounhdPortURI.isEmpty()}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.

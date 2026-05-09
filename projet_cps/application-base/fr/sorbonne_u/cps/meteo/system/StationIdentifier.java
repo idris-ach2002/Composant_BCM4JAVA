@@ -5,12 +5,12 @@ import java.io.Serializable;
 /** Immutable identifier for a meteo station. */
 public final class StationIdentifier implements Serializable, Comparable<StationIdentifier> {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * Attribute storing the value associated with this instance.
+	 * The value associated with this instance.
 	 */
 	private final String value;
 
@@ -20,8 +20,8 @@ public final class StationIdentifier implements Serializable, Comparable<Station
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code value != null && !value.isEmpty()}
+	 * post	{@code getClass() == StationIdentifier.class}
 	 * </pre>
 	 *
 	 * @param value	the value used by this operation.
@@ -39,8 +39,8 @@ public final class StationIdentifier implements Serializable, Comparable<Station
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code value != null && !value.isEmpty()}
+	 * post	{@code return == new StationIdentifier(value)}
 	 * </pre>
 	 *
 	 * @param value	the value used by this operation.
@@ -57,7 +57,7 @@ public final class StationIdentifier implements Serializable, Comparable<Station
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.value}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -72,8 +72,8 @@ public final class StationIdentifier implements Serializable, Comparable<Station
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code other != null}
+	 * post	{@code return == this.value.compareTo(other.value)}
 	 * </pre>
 	 *
 	 * @param other	the other used by this operation.
@@ -94,7 +94,7 @@ public final class StationIdentifier implements Serializable, Comparable<Station
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.value.hashCode()}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -111,7 +111,7 @@ public final class StationIdentifier implements Serializable, Comparable<Station
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == (obj instanceof StationIdentifier && this.value.equals(((StationIdentifier) obj).value))}
 	 * </pre>
 	 *
 	 * @param obj	the obj used by this operation.
@@ -130,7 +130,7 @@ public final class StationIdentifier implements Serializable, Comparable<Station
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.value}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.

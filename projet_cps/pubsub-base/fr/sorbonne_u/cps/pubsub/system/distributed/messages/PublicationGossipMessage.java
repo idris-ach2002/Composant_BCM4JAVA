@@ -7,13 +7,10 @@ import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBroker;
 
 /**
- * The class <code>PublicationGossipMessage</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
+ * The class <code>PublicationGossipMessage</code> implements one component of the CPS publish/subscribe application.
  *
  * <p><strong>Description</strong></p>
  *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
  *
  * <p><strong>Implementation Invariants</strong></p>
  *
@@ -29,20 +26,20 @@ import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBroker;
  */
 public class PublicationGossipMessage extends AbstractDistributedGossipMessage {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * Attribute storing the publisher reception port uri associated with this instance.
+	 * The publisher reception port uri associated with this instance.
 	 */
 	public final String publisherReceptionPortURI;
 	/**
-	 * Attribute storing the channel associated with this instance.
+	 * The channel associated with this instance.
 	 */
 	public final String channel;
 	/**
-	 * Attribute storing the message associated with this instance.
+	 * The message associated with this instance.
 	 */
 	public final MessageI message;
 
@@ -52,8 +49,13 @@ public class PublicationGossipMessage extends AbstractDistributedGossipMessage {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code emitterURI != null && !emitterURI.isEmpty()}
+	 * pre	{@code publisherReceptionPortURI != null && !publisherReceptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * post	{@code this.publisherReceptionPortURI == publisherReceptionPortURI}
+	 * post	{@code this.channel == channel}
+	 * post	{@code this.message == message}
 	 * </pre>
 	 *
 	 * @param emitterURI	the emitter uri used by this operation.
@@ -74,8 +76,15 @@ public class PublicationGossipMessage extends AbstractDistributedGossipMessage {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code gossipMessageURI != null && !gossipMessageURI.isEmpty()}
+	 * pre	{@code timestamp != null}
+	 * pre	{@code emitterURI != null && !emitterURI.isEmpty()}
+	 * pre	{@code publisherReceptionPortURI != null && !publisherReceptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * post	{@code this.publisherReceptionPortURI == publisherReceptionPortURI}
+	 * post	{@code this.channel == channel}
+	 * post	{@code this.message == message}
 	 * </pre>
 	 *
 	 * @param gossipMessageURI	the gossip message uri used by this operation.
@@ -100,7 +109,7 @@ public class PublicationGossipMessage extends AbstractDistributedGossipMessage {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the message has been dispatched to the visitor broker.
 	 * </pre>
 	 *
 	 * @param visitor	the visitor used by this operation.
@@ -116,8 +125,8 @@ public class PublicationGossipMessage extends AbstractDistributedGossipMessage {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code newGossipEmitterURI != null && !newGossipEmitterURI.isEmpty()}
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @param newGossipEmitterURI	the new gossip emitter uri used by this operation.

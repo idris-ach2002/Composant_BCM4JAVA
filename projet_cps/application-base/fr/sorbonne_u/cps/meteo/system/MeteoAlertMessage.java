@@ -10,16 +10,16 @@ import fr.sorbonne_u.cps.pubsub.system.Message;
 /** Message dedicated to an alert emitted by a weather office. */
 public class MeteoAlertMessage extends Message {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * Attribute storing the office id associated with this instance.
+	 * The office id associated with this instance.
 	 */
 	private final OfficeIdentifier officeId;
 	/**
-	 * Attribute storing the region associated with this instance.
+	 * The region associated with this instance.
 	 */
 	private final MeteoRegion region;
 
@@ -29,8 +29,11 @@ public class MeteoAlertMessage extends Message {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code officeId != null}
+	 * pre	{@code region != null}
+	 * pre	{@code level != null}
+	 * pre	{@code timestamp != null}
+	 * post	{@code getClass() == MeteoAlertMessage.class}
 	 * </pre>
 	 *
 	 * @param officeId	the office id used by this operation.
@@ -56,8 +59,12 @@ public class MeteoAlertMessage extends Message {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code officeId != null}
+	 * pre	{@code region != null}
+	 * pre	{@code level != null}
+	 * pre	{@code duration != null}
+	 * pre	{@code timestamp != null}
+	 * post	{@code getClass() == MeteoAlertMessage.class}
 	 * </pre>
 	 *
 	 * @param officeId	the office id used by this operation.
@@ -88,8 +95,13 @@ public class MeteoAlertMessage extends Message {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code officeId != null}
+	 * pre	{@code region != null}
+	 * pre	{@code alert != null}
+	 * pre	{@code level != null}
+	 * pre	{@code timestamp != null}
+	 * post	{@code this.officeId == officeId}
+	 * post	{@code this.region == region}
 	 * </pre>
 	 *
 	 * @param officeId	the office id used by this operation.
@@ -120,7 +132,7 @@ public class MeteoAlertMessage extends Message {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.officeId}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -136,7 +148,7 @@ public class MeteoAlertMessage extends Message {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.region}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -152,7 +164,7 @@ public class MeteoAlertMessage extends Message {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == (MeteoAlertI) super.getPayload()}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.

@@ -66,77 +66,26 @@ extends		BCMException
 	// Constants and variables
 	// -------------------------------------------------------------------------
 
-	/**
-	 * Attribute storing the serial version uid associated with this instance.
-	 */
 	private static final long serialVersionUID = 1L;
 
 	// -------------------------------------------------------------------------
 	// Constructors
 	// -------------------------------------------------------------------------
 
-	/**
-	 * Create an instance of <code>UnknownClientException</code>.
-	 *
-	 * <p><strong>Contract</strong></p>
-	 *
-	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
-	 * </pre>
-	 *
-	 */
 	public				UnknownClientException()
 	{
 	}
 
-	/**
-	 * Create an instance of <code>UnknownClientException</code>.
-	 *
-	 * <p><strong>Contract</strong></p>
-	 *
-	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
-	 * </pre>
-	 *
-	 * @param message	the message used by this operation.
-	 */
 	public				UnknownClientException(String message)
 	{
 		super(message);
 	}
 
-	/**
-	 * Create an instance of <code>UnknownClientException</code>.
-	 *
-	 * <p><strong>Contract</strong></p>
-	 *
-	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
-	 * </pre>
-	 *
-	 * @param cause	the cause used by this operation.
-	 */
 	public				UnknownClientException(Throwable cause)
 	{
 		super(cause);
 	}
 
-	/**
-	 * Create an instance of <code>UnknownClientException</code>.
-	 *
-	 * <p><strong>Contract</strong></p>
-	 *
-	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
-	 * </pre>
-	 *
-	 * @param message	the message used by this operation.
-	 * @param cause	the cause used by this operation.
-	 */
 	public				UnknownClientException(
 		String message,
 		Throwable cause
@@ -145,21 +94,6 @@ extends		BCMException
 		super(message, cause);
 	}
 
-	/**
-	 * Create an instance of <code>UnknownClientException</code>.
-	 *
-	 * <p><strong>Contract</strong></p>
-	 *
-	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
-	 * </pre>
-	 *
-	 * @param message	the message used by this operation.
-	 * @param cause	the cause used by this operation.
-	 * @param enableSuppression	the enable suppression used by this operation.
-	 * @param writableStackTrace	the writable stack trace used by this operation.
-	 */
 	public				UnknownClientException(
 		String message,
 		Throwable cause,

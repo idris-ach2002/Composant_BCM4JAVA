@@ -13,13 +13,10 @@ import fr.sorbonne_u.cps.pubsub.interfaces.MessageFilterI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI;
 
 /**
- * The class <code>BrokerInBoundPort</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
+ * The class <code>BrokerInBoundPort</code> implements one component of the CPS publish/subscribe application.
  *
  * <p><strong>Description</strong></p>
  *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
  *
  * <p><strong>Implementation Invariants</strong></p>
  *
@@ -35,7 +32,7 @@ import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI;
  */
 public class BrokerInBoundPort extends AbstractInboundPort implements RegistrationCI {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
@@ -45,8 +42,9 @@ public class BrokerInBoundPort extends AbstractInboundPort implements Registrati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code uri != null && !uri.isEmpty()}
+	 * pre	{@code owner != null}
+	 * post	{@code getClass() == BrokerInBoundPort.class}
 	 * </pre>
 	 *
 	 * @param uri	the uri used by this operation.
@@ -64,8 +62,8 @@ public class BrokerInBoundPort extends AbstractInboundPort implements Registrati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	{@code return == (this.getOwner().handleRequest(o -> ((Broker) o).registered(receptionPortURI)))}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -87,8 +85,9 @@ public class BrokerInBoundPort extends AbstractInboundPort implements Registrati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code rc != null}
+	 * post	{@code return == (this.getOwner().handleRequest(o -> ((Broker) o).registered(receptionPortURI, rc)))}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -113,8 +112,10 @@ public class BrokerInBoundPort extends AbstractInboundPort implements Registrati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code rc != null}
+	 * post	{@code registered(receptionPortURI)}
+	 * post	{@code return != null && !return.isEmpty()}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -139,8 +140,10 @@ public class BrokerInBoundPort extends AbstractInboundPort implements Registrati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code rc != null}
+	 * post	{@code registered(receptionPortURI, rc)}
+	 * post	{@code return != null && !return.isEmpty()}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -165,8 +168,8 @@ public class BrokerInBoundPort extends AbstractInboundPort implements Registrati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	{@code !registered(receptionPortURI)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -192,8 +195,8 @@ public class BrokerInBoundPort extends AbstractInboundPort implements Registrati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == (this.getOwner().handleRequest(o -> ((Broker) o).channelExist(channel)))}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -215,8 +218,9 @@ public class BrokerInBoundPort extends AbstractInboundPort implements Registrati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == (this.getOwner().handleRequest( o -> ((Broker) o).channelAuthorised(receptionPortURI, channel)))}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -242,8 +246,9 @@ public class BrokerInBoundPort extends AbstractInboundPort implements Registrati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == (this.getOwner().handleRequest(o -> ((Broker) o).subscribed(receptionPortURI, channel)))}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -268,8 +273,10 @@ public class BrokerInBoundPort extends AbstractInboundPort implements Registrati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code filter != null}
+	 * post	{@code subscribed(receptionPortURI, channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -297,8 +304,10 @@ public class BrokerInBoundPort extends AbstractInboundPort implements Registrati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code subscribed(receptionPortURI, channel)}
+	 * post	{@code !subscribed(receptionPortURI, channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -326,8 +335,11 @@ public class BrokerInBoundPort extends AbstractInboundPort implements Registrati
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code filter != null}
+	 * pre	{@code subscribed(receptionPortURI, channel)}
+	 * post	{@code return => subscribed(receptionPortURI, channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.

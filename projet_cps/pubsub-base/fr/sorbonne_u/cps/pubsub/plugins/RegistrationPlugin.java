@@ -19,13 +19,10 @@ import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBrokerPortURIs;
 import fr.sorbonne_u.cps.pubsub.system.ports.RegistrationOutboundPort;
 
 /**
- * The class <code>RegistrationPlugin</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
+ * The class <code>RegistrationPlugin</code> implements one component of the CPS publish/subscribe application.
  *
  * <p><strong>Description</strong></p>
  *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
  *
  * <p><strong>Implementation Invariants</strong></p>
  *
@@ -41,36 +38,36 @@ import fr.sorbonne_u.cps.pubsub.system.ports.RegistrationOutboundPort;
  */
 public class RegistrationPlugin extends AbstractPlugin implements ClientRegistrationI {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * Attribute storing the reg out associated with this instance.
+	 * The reg out associated with this instance.
 	 */
 	protected RegistrationOutboundPort regOut;
 	/**
-	 * Attribute storing the reg out uri associated with this instance.
+	 * The reg out uri associated with this instance.
 	 */
 	protected String regOutURI;
 	/**
-	 * Attribute storing the reception port uri associated with this instance.
+	 * The reception port uri associated with this instance.
 	 */
 	protected String receptionPortURI;
 	/**
-	 * Attribute storing the current class associated with this instance.
+	 * The current class associated with this instance.
 	 */
 	protected RegistrationClass currentClass;
 	/**
-	 * Attribute storing the is registered associated with this instance.
+	 * The is registered associated with this instance.
 	 */
 	protected boolean isRegistered;
 	/**
-	 * Attribute storing the broker publishing inbound uri associated with this instance.
+	 * The broker publishing inbound uri associated with this instance.
 	 */
 	protected String brokerPublishingInboundURI;
 	/**
-	 * Attribute storing the broker registration inbound uri associated with this instance.
+	 * The broker registration inbound uri associated with this instance.
 	 */
 	protected String brokerRegistrationInboundURI;
 
@@ -80,8 +77,8 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	{@code this.receptionPortURI == receptionPortURI}.
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -97,7 +94,7 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.receptionPortURI}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -112,8 +109,8 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code brokerRegistrationInboundURI != null && !brokerRegistrationInboundURI.isEmpty()}
+	 * post	{@code this.brokerRegistrationInboundURI == brokerRegistrationInboundURI}.
 	 * </pre>
 	 *
 	 * @param brokerRegistrationInboundURI	the broker registration inbound uri used by this operation.
@@ -129,7 +126,7 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.brokerRegistrationInboundURI}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -145,7 +142,7 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -164,7 +161,7 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == DistributedBrokerPortURIs.localPrivilegedPortURI()}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -179,8 +176,8 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code owner != null}
+	 * post	the required plug-ins and ports are installed on the component.
 	 * </pre>
 	 *
 	 * @param owner	the owner used by this operation.
@@ -202,7 +199,7 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code this.brokerRegistrationInboundURI == regURI}
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -231,7 +228,7 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code true}	// component ports are disconnected.
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -254,7 +251,7 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	ports owned by the plug-in are disconnected and unpublished.
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -282,7 +279,7 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code this.receptionPortURI != null && !this.receptionPortURI.isEmpty()}.
 	 * </pre>
 	 *
 	 */
@@ -299,7 +296,7 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code this.isRegistered}.
 	 * </pre>
 	 *
 	 * @throws UnknownClientException	if the operation cannot be completed.
@@ -317,7 +314,7 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == (this.isRegistered)}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -333,8 +330,8 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code rc != null}
+	 * post	{@code return == (this.currentClass == rc)}
 	 * </pre>
 	 *
 	 * @param rc	the rc used by this operation.
@@ -353,8 +350,9 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code rc != null}
+	 * post	{@code this.currentClass == rc}
+	 * post	{@code this.isRegistered == true}
 	 * </pre>
 	 *
 	 * @param rc	the rc used by this operation.
@@ -380,8 +378,8 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code rc != null}
+	 * post	{@code this.currentClass == rc}
 	 * </pre>
 	 *
 	 * @param rc	the rc used by this operation.
@@ -408,7 +406,9 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code this.isRegistered == false}
+	 * post	{@code this.currentClass == null}
+	 * post	{@code this.brokerPublishingInboundURI == null}
 	 * </pre>
 	 *
 	 * @throws UnknownClientException	if the operation cannot be completed.
@@ -435,8 +435,8 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == (this.regOut.channelExist(channel))}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -453,8 +453,8 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == (this.regOut.channelAuthorised(this.receptionPortURI, channel))}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -482,8 +482,8 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == (this.regOut.subscribed(this.receptionPortURI, channel))}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -511,8 +511,9 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code filter != null}
+	 * post	{@code subscribed(channel)}.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -541,8 +542,8 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code !subscribed(channel)}.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -571,8 +572,9 @@ public class RegistrationPlugin extends AbstractPlugin implements ClientRegistra
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code filter != null}
+	 * post	the subscription filter associated with the channel is replaced.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.

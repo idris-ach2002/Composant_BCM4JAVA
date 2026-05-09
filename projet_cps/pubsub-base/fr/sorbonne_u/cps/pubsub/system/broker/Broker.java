@@ -34,13 +34,10 @@ import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI;
 import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
 
 /**
- * The class <code>Broker</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
+ * The class <code>Broker</code> implements one component of the CPS publish/subscribe application.
  *
  * <p><strong>Description</strong></p>
  *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
  *
  * <p><strong>Implementation Invariants</strong></p>
  *
@@ -58,61 +55,61 @@ import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
 @RequiredInterfaces(required = { ReceivingCI.class, AbnormalTerminationNotificationCI.class })
 public class Broker extends AbstractComponent {
 	/**
-	 * Attribute storing the nb default channels associated with this instance.
+	 * The nb default channels associated with this instance.
 	 */
 	public static final int NB_DEFAULT_CHANNELS = 5;
 	/**
-	 * Attribute storing the broker reg uri associated with this instance.
+	 * The broker reg uri associated with this instance.
 	 */
 	public static final String BROKER_REG_URI = "broker_registration_inbound_port_uri";
 	/**
-	 * Attribute storing the broker pub uri associated with this instance.
+	 * The broker pub uri associated with this instance.
 	 */
 	public static final String BROKER_PUB_URI = "broker_publishing_inbound_port_uri";
 	/**
-	 * Attribute storing the broker priv uri associated with this instance.
+	 * The broker priv uri associated with this instance.
 	 */
 	public static final String BROKER_PRIV_URI = "broker_privileged_inbound_port_uri";
 
 	/**
-	 * Attribute storing the pool accept uri associated with this instance.
+	 * The pool accept uri associated with this instance.
 	 */
 	public static final String POOL_ACCEPT_URI = "accepting_pool";
 	/**
-	 * Attribute storing the pool publish uri associated with this instance.
+	 * The pool publish uri associated with this instance.
 	 */
 	public static final String POOL_PUBLISH_URI = "publishing_pool";
 	/**
-	 * Attribute storing the pool filter uri associated with this instance.
+	 * The pool filter uri associated with this instance.
 	 */
 	public static final String POOL_FILTER_URI = "filters_pool";
 	/**
-	 * Attribute storing the pool receive uri associated with this instance.
+	 * The pool receive uri associated with this instance.
 	 */
 	public static final String POOL_RECEIVE_URI = "receiving_pool";
 
 	/**
-	 * Attribute storing the default standard quota associated with this instance.
+	 * The default standard quota associated with this instance.
 	 */
 	protected static final int DEFAULT_STANDARD_QUOTA = 5;
 	/**
-	 * Attribute storing the default premium quota associated with this instance.
+	 * The default premium quota associated with this instance.
 	 */
 	protected static final int DEFAULT_PREMIUM_QUOTA = 10;
 	/**
-	 * Attribute storing the default accept threads associated with this instance.
+	 * The default accept threads associated with this instance.
 	 */
 	protected static final int DEFAULT_ACCEPT_THREADS = 2;
 	/**
-	 * Attribute storing the default publish threads associated with this instance.
+	 * The default publish threads associated with this instance.
 	 */
 	protected static final int DEFAULT_PUBLISH_THREADS = 2;
 	/**
-	 * Attribute storing the default filter threads associated with this instance.
+	 * The default filter threads associated with this instance.
 	 */
 	protected static final int DEFAULT_FILTER_THREADS = 4;
 	/**
-	 * Attribute storing the default receive threads associated with this instance.
+	 * The default receive threads associated with this instance.
 	 */
 	protected static final int DEFAULT_RECEIVE_THREADS = 6;
 
@@ -123,7 +120,7 @@ public class Broker extends AbstractComponent {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == BROKER_PUB_URI}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -139,7 +136,7 @@ public class Broker extends AbstractComponent {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == BROKER_REG_URI}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -155,7 +152,7 @@ public class Broker extends AbstractComponent {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == BROKER_PRIV_URI}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -165,13 +162,10 @@ public class Broker extends AbstractComponent {
 	}
 
 	/**
-	 * The class <code>PublishEnvelope</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>PublishEnvelope</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -187,19 +181,19 @@ public class Broker extends AbstractComponent {
 	 */
 	protected static final class PublishEnvelope {
 		/**
-		 * Attribute storing the publisher reception port uri associated with this instance.
+		 * The publisher reception port uri associated with this instance.
 		 */
 		final String publisherReceptionPortURI;
 		/**
-		 * Attribute storing the channel associated with this instance.
+		 * The channel associated with this instance.
 		 */
 		final String channel;
 		/**
-		 * Attribute storing the message associated with this instance.
+		 * The message associated with this instance.
 		 */
 		final MessageI message;
 		/**
-		 * Attribute storing the abnormal notification inbound port uri associated with this instance.
+		 * The abnormal notification inbound port uri associated with this instance.
 		 */
 		final String abnormalNotificationInboundPortURI;
 
@@ -213,13 +207,10 @@ public class Broker extends AbstractComponent {
 	}
 
 	/**
-	 * The class <code>DeliveryEnvelope</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>DeliveryEnvelope</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -235,19 +226,19 @@ public class Broker extends AbstractComponent {
 	 */
 	protected static final class DeliveryEnvelope {
 		/**
-		 * Attribute storing the channel associated with this instance.
+		 * The channel associated with this instance.
 		 */
 		final String channel;
 		/**
-		 * Attribute storing the message associated with this instance.
+		 * The message associated with this instance.
 		 */
 		final MessageI message;
 		/**
-		 * Attribute storing the recipient associated with this instance.
+		 * The recipient associated with this instance.
 		 */
 		final BrokerOutBoundPort recipient;
 		/**
-		 * Attribute storing the completion marker associated with this instance.
+		 * The completion marker associated with this instance.
 		 */
 		final boolean completionMarker;
 
@@ -257,8 +248,13 @@ public class Broker extends AbstractComponent {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * pre	{@code recipient != null}
+	 * post	{@code this.channel == channel}
+	 * post	{@code this.message == message}
+	 * post	{@code this.recipient == recipient}
+	 * post	{@code this.completionMarker == completionMarker}
 		 * </pre>
 		 *
 		 * @param channel	the channel used by this operation.
@@ -280,8 +276,10 @@ public class Broker extends AbstractComponent {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * pre	{@code recipient != null}
+	 * post	{@code return == new DeliveryEnvelope(channel, message, recipient, false)}
 		 * </pre>
 		 *
 		 * @param channel	the channel used by this operation.
@@ -299,8 +297,8 @@ public class Broker extends AbstractComponent {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == new DeliveryEnvelope(channel, null, null, true)}
 		 * </pre>
 		 *
 		 * @param channel	the channel used by this operation.
@@ -312,13 +310,10 @@ public class Broker extends AbstractComponent {
 	}
 
 	/**
-	 * The class <code>ClientInfo</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>ClientInfo</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -334,19 +329,19 @@ public class Broker extends AbstractComponent {
 	 */
 	protected static final class ClientInfo {
 		/**
-		 * Attribute storing the receiving inbound uri associated with this instance.
+		 * The receiving inbound uri associated with this instance.
 		 */
 		private final String receivingInboundURI;
 		/**
-		 * Attribute storing the registration class associated with this instance.
+		 * The registration class associated with this instance.
 		 */
 		private volatile RegistrationClass registrationClass;
 		/**
-		 * Attribute storing the outbound port associated with this instance.
+		 * The outbound port associated with this instance.
 		 */
 		private final BrokerOutBoundPort outboundPort;
 		/**
-		 * Attribute storing the created channel count associated with this instance.
+		 * The created channel count associated with this instance.
 		 */
 		private final AtomicInteger createdChannelCount;
 
@@ -372,7 +367,7 @@ public class Broker extends AbstractComponent {
 		 *
 		 * <pre>
 		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+		 * post	{@code this.registrationClass == registrationClass}.
 		 * </pre>
 		 *
 		 * @param registrationClass	the registration class used by this operation.
@@ -408,7 +403,7 @@ public class Broker extends AbstractComponent {
 		 *
 		 * <pre>
 		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+		 * post	{@code getCreatedChannelCount() >= 0}.
 		 * </pre>
 		 *
 		 */
@@ -418,13 +413,10 @@ public class Broker extends AbstractComponent {
 	}
 
 	/**
-	 * The class <code>SubscriptionInfo</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>SubscriptionInfo</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -440,11 +432,11 @@ public class Broker extends AbstractComponent {
 	 */
 	protected static final class SubscriptionInfo {
 		/**
-		 * Attribute storing the client associated with this instance.
+		 * The client associated with this instance.
 		 */
 		private final ClientInfo client;
 		/**
-		 * Attribute storing the filter associated with this instance.
+		 * The filter associated with this instance.
 		 */
 		private volatile MessageFilterI filter;
 
@@ -469,13 +461,10 @@ public class Broker extends AbstractComponent {
 	}
 
 	/**
-	 * The class <code>Channel</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>Channel</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -491,35 +480,35 @@ public class Broker extends AbstractComponent {
 	 */
 	protected static final class Channel {
 		/**
-		 * Attribute storing the name associated with this instance.
+		 * The name associated with this instance.
 		 */
 		private final String name;
 		/**
-		 * Attribute storing the creator reception port uri associated with this instance.
+		 * The creator reception port uri associated with this instance.
 		 */
 		private final String creatorReceptionPortURI;
 		/**
-		 * Attribute storing the string associated with this instance.
+		 * The string associated with this instance.
 		 */
 		private final ConcurrentHashMap<String, SubscriptionInfo> subscriptions;
 		/**
-		 * Attribute storing the pending messages associated with this instance.
+		 * The pending messages associated with this instance.
 		 */
 		private final AtomicInteger pendingMessages;
 		/**
-		 * Attribute storing the authorised users regular expression associated with this instance.
+		 * The authorised users regular expression associated with this instance.
 		 */
 		private volatile String authorisedUsersRegularExpression;
 		/**
-		 * Attribute storing the authorised users pattern associated with this instance.
+		 * The authorised users pattern associated with this instance.
 		 */
 		private volatile Pattern authorisedUsersPattern;
 		/**
-		 * Attribute storing the accepting publications associated with this instance.
+		 * The accepting publications associated with this instance.
 		 */
 		private volatile boolean acceptingPublications;
 		/**
-		 * Attribute storing the destroy when empty associated with this instance.
+		 * The destroy when empty associated with this instance.
 		 */
 		private volatile boolean destroyWhenEmpty;
 
@@ -539,8 +528,8 @@ public class Broker extends AbstractComponent {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code return == this.name}
 		 * </pre>
 		 *
 		 * @return	the result produced by this operation.
@@ -559,8 +548,8 @@ public class Broker extends AbstractComponent {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code return == this.authorisedUsersRegularExpression}
 		 * </pre>
 		 *
 		 * @return	the result produced by this operation.
@@ -584,7 +573,7 @@ public class Broker extends AbstractComponent {
 		 *
 		 * <pre>
 		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+		 * post	{@code !isAcceptingPublications() && isDestroyWhenEmpty()}.
 		 * </pre>
 		 *
 		 */
@@ -600,7 +589,7 @@ public class Broker extends AbstractComponent {
 		 *
 		 * <pre>
 		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+		 * post	{@code getAuthorisedUsersRegularExpression() != null}.
 		 * </pre>
 		 *
 		 * @param regex	the regex used by this operation.
@@ -632,7 +621,7 @@ public class Broker extends AbstractComponent {
 		 *
 		 * <pre>
 		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+		 * post	{@code subscribed(receptionPortURI, channel)}.
 		 * </pre>
 		 *
 		 * @param client	the client used by this operation.
@@ -657,7 +646,7 @@ public class Broker extends AbstractComponent {
 		 *
 		 * <pre>
 		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+		 * post	{@code !isSubscribed(receptionPortURI)}.
 		 * </pre>
 		 *
 		 * @param receptionPortURI	the reception port uri used by this operation.
@@ -673,7 +662,7 @@ public class Broker extends AbstractComponent {
 		 *
 		 * <pre>
 		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+		 * post	{@code getSubscriptions().isEmpty()}.
 		 * </pre>
 		 *
 		 */
@@ -695,112 +684,112 @@ public class Broker extends AbstractComponent {
 	}
 
 	/**
-	 * Attribute storing the broker id associated with this instance.
+	 * The broker id associated with this instance.
 	 */
 	protected final String brokerId;
 	/**
-	 * Attribute storing the registration inbound uri associated with this instance.
+	 * The registration inbound uri associated with this instance.
 	 */
 	protected final String registrationInboundURI;
 	/**
-	 * Attribute storing the publishing inbound uri associated with this instance.
+	 * The publishing inbound uri associated with this instance.
 	 */
 	protected final String publishingInboundURI;
 	/**
-	 * Attribute storing the privileged inbound uri associated with this instance.
+	 * The privileged inbound uri associated with this instance.
 	 */
 	protected final String privilegedInboundURI;
 
 	/**
-	 * Attribute storing the standard channel quota associated with this instance.
+	 * The standard channel quota associated with this instance.
 	 */
 	protected final int standardChannelQuota;
 	/**
-	 * Attribute storing the premium channel quota associated with this instance.
+	 * The premium channel quota associated with this instance.
 	 */
 	protected final int premiumChannelQuota;
 	/**
-	 * Attribute storing the accept worker count associated with this instance.
+	 * The accept worker count associated with this instance.
 	 */
 	protected final int acceptWorkerCount;
 	/**
-	 * Attribute storing the publish worker count associated with this instance.
+	 * The publish worker count associated with this instance.
 	 */
 	protected final int publishWorkerCount;
 	/**
-	 * Attribute storing the filter worker count associated with this instance.
+	 * The filter worker count associated with this instance.
 	 */
 	protected final int filterWorkerCount;
 	/**
-	 * Attribute storing the receive worker count associated with this instance.
+	 * The receive worker count associated with this instance.
 	 */
 	protected final int receiveWorkerCount;
 
 	/**
-	 * Attribute storing the string associated with this instance.
+	 * The string associated with this instance.
 	 */
 	protected final ConcurrentHashMap<String, ClientInfo> registeredClients;
 	/**
-	 * Attribute storing the string associated with this instance.
+	 * The string associated with this instance.
 	 */
 	protected final ConcurrentHashMap<String, Channel> channels;
 
 	/**
-	 * Attribute storing the reception queue associated with this instance.
+	 * The reception queue associated with this instance.
 	 */
 	protected final BlockingQueue<PublishEnvelope> receptionQueue;
 	/**
-	 * Attribute storing the filtering queue associated with this instance.
+	 * The filtering queue associated with this instance.
 	 */
 	protected final BlockingQueue<PublishEnvelope> filteringQueue;
 	/**
-	 * Attribute storing the delivery queue associated with this instance.
+	 * The delivery queue associated with this instance.
 	 */
 	protected final BlockingQueue<DeliveryEnvelope> deliveryQueue;
 
 	/**
-	 * Attribute storing the accept executor index associated with this instance.
+	 * The accept executor index associated with this instance.
 	 */
 	protected final int acceptExecutorIndex;
 	/**
-	 * Attribute storing the publish executor index associated with this instance.
+	 * The publish executor index associated with this instance.
 	 */
 	protected final int publishExecutorIndex;
 	/**
-	 * Attribute storing the filter executor index associated with this instance.
+	 * The filter executor index associated with this instance.
 	 */
 	protected final int filterExecutorIndex;
 	/**
-	 * Attribute storing the receive executor index associated with this instance.
+	 * The receive executor index associated with this instance.
 	 */
 	protected final int receiveExecutorIndex;
 	/**
-	 * Attribute storing the filter parallel executor associated with this instance.
+	 * The filter parallel executor associated with this instance.
 	 */
 	protected final ForkJoinPool filterParallelExecutor;
 	/**
-	 * Attribute storing the running associated with this instance.
+	 * The running associated with this instance.
 	 */
 	protected volatile boolean running;
 	/**
-	 * Attribute storing the accepting inbound publications associated with this instance.
+	 * The accepting inbound publications associated with this instance.
 	 */
 	protected volatile boolean acceptingInboundPublications;
 
 	/**
-	 * Attribute storing the registration in associated with this instance.
+	 * The registration in associated with this instance.
 	 */
 	protected final BrokerInBoundPort registrationIn;
 	/**
-	 * Attribute storing the publishing in associated with this instance.
+	 * The publishing in associated with this instance.
 	 */
 	protected final BrokerPublishingInboundPort publishingIn;
 	/**
-	 * Attribute storing the privileged in associated with this instance.
+	 * The privileged in associated with this instance.
 	 */
 	protected final BrokerPrivilegedInboundPort privilegedIn;
 	/**
-	 * Attribute storing the notification port associated with this instance.
+	 * The notification port associated with this instance.
 	 */
 	protected final AbnormalTerminationNotificationOutboundPort notificationPort;
 
@@ -811,7 +800,7 @@ public class Broker extends AbstractComponent {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code getClass() == Broker.class}.
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -827,8 +816,9 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code stdChannelQuota >= 0}
+	 * pre	{@code premiumChannelQuota >= 0}
+	 * post	{@code getClass() == Broker.class}.
 	 * </pre>
 	 *
 	 * @param stdChannelQuota	the std channel quota used by this operation.
@@ -846,8 +836,12 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code stdChannelQuota >= 0}
+	 * pre	{@code premiumChannelQuota >= 0}
+	 * pre	{@code publishThreads > 0}
+	 * pre	{@code filterThreads > 0}
+	 * pre	{@code receiveThreads > 0}
+	 * post	{@code getClass() == Broker.class}.
 	 * </pre>
 	 *
 	 * @param stdChannelQuota	the std channel quota used by this operation.
@@ -869,8 +863,20 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code brokerId != null && !brokerId.isEmpty()}
+	 * pre	{@code registrationInboundURI != null && !registrationInboundURI.isEmpty()}
+	 * pre	{@code publishingInboundURI != null && !publishingInboundURI.isEmpty()}
+	 * pre	{@code privilegedInboundURI != null && !privilegedInboundURI.isEmpty()}
+	 * pre	{@code stdChannelQuota >= 0}
+	 * pre	{@code premiumChannelQuota >= 0}
+	 * pre	{@code publishThreads > 0}
+	 * pre	{@code filterThreads > 0}
+	 * pre	{@code receiveThreads > 0}
+	 * post	{@code this.standardChannelQuota == stdChannelQuota}
+	 * post	{@code this.acceptWorkerCount == DEFAULT_ACCEPT_THREADS}
+	 * post	{@code this.publishWorkerCount == publishThreads}
+	 * post	{@code this.filterWorkerCount == filterThreads}
+	 * post	{@code this.receiveWorkerCount == receiveThreads}
 	 * </pre>
 	 *
 	 * @param brokerId	the broker id used by this operation.
@@ -951,7 +957,7 @@ public class Broker extends AbstractComponent {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code isStarted()}
 	 * </pre>
 	 *
 	 * @throws ComponentStartException	if the operation cannot be completed.
@@ -982,8 +988,8 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code rc != null}
+	 * post	{@code return == standardChannelQuota || return == premiumChannelQuota || return == 0}.
 	 * </pre>
 	 *
 	 * @param rc	the rc used by this operation.
@@ -1006,8 +1012,8 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	{@code return == (this.registeredClients.containsKey(receptionPortURI))}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -1023,8 +1029,9 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code rc != null}
+	 * post	{@code return} iff the client URI is registered.
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -1043,8 +1050,10 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code rc != null}
+	 * post	{@code registered(receptionPortURI)}
+	 * post	{@code return != null && !return.isEmpty()}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -1089,8 +1098,8 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code port != null}
+	 * post	{@code true}	// the operation is idempotent.
 	 * </pre>
 	 *
 	 * @param port	the port used by this operation.
@@ -1120,8 +1129,10 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code rc != null}
+	 * post	{@code registered(receptionPortURI, rc)}
+	 * post	{@code return != null && !return.isEmpty()}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -1146,8 +1157,8 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	{@code !registered(receptionPortURI)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -1176,8 +1187,8 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == (this.channels.containsKey(channel))}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -1193,8 +1204,9 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == (this.getChannel(channel).isAuthorised(receptionPortURI))}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -1215,8 +1227,9 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == (this.getChannel(channel).hasSubscription(receptionPortURI))}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -1237,8 +1250,10 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code filter != null}
+	 * post	{@code subscribed(receptionPortURI, channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -1262,8 +1277,10 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code subscribed(receptionPortURI, channel)}
+	 * post	{@code !subscribed(receptionPortURI, channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -1290,8 +1307,11 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code filter != null}
+	 * pre	{@code subscribed(receptionPortURI, channel)}
+	 * post	{@code return => subscribed(receptionPortURI, channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -1322,8 +1342,9 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == (receptionPortURI.equals(this.getChannel(channel).getCreatorReceptionPortURI()))}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -1344,8 +1365,8 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	{@code return} iff the client has reached its channel quota.
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -1367,8 +1388,11 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code authorisedUsers != null && !authorisedUsers.isEmpty()}
+	 * post	{@code channelExist(channel)}
+	 * post	{@code hasCreatedChannel(receptionPortURI, channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -1405,8 +1429,9 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code uri != null && !uri.isEmpty()}
+	 * post	{@code return == (this.getChannel(channel).isAuthorised(uri))}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -1424,8 +1449,11 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code authorisedUsers != null && !authorisedUsers.isEmpty()}
+	 * pre	{@code hasCreatedChannel(receptionPortURI, channel)}
+	 * post	the channel authorisation expression is updated.
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -1449,8 +1477,10 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code hasCreatedChannel(receptionPortURI, channel)}
+	 * post	{@code !isAcceptingPublications(channel) || !channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -1473,8 +1503,10 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code hasCreatedChannel(receptionPortURI, channel)}
+	 * post	{@code !channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -1498,8 +1530,9 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code channel != null}
+	 * post	the client is the creator of the channel.
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -1519,8 +1552,12 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code publisherReceptionPortURI != null && !publisherReceptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * pre	{@code registered(publisherReceptionPortURI)}
+	 * pre	{@code channelExist(channel)}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param publisherReceptionPortURI	the publisher reception port uri used by this operation.
@@ -1541,8 +1578,12 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code publisherReceptionPortURI != null && !publisherReceptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null}
+	 * pre	{@code registered(publisherReceptionPortURI)}
+	 * pre	{@code channelExist(channel)}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param publisherReceptionPortURI	the publisher reception port uri used by this operation.
@@ -1563,8 +1604,13 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code publisherReceptionPortURI != null && !publisherReceptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * pre	{@code abnormalNotificationInboundPortURI != null && !abnormalNotificationInboundPortURI.isEmpty()}
+	 * pre	{@code registered(publisherReceptionPortURI)}
+	 * pre	{@code channelExist(channel)}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param publisherReceptionPortURI	the publisher reception port uri used by this operation.
@@ -1587,8 +1633,13 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code publisherReceptionPortURI != null && !publisherReceptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null}
+	 * pre	{@code abnormalNotificationInboundPortURI != null && !abnormalNotificationInboundPortURI.isEmpty()}
+	 * pre	{@code registered(publisherReceptionPortURI)}
+	 * pre	{@code channelExist(channel)}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param publisherReceptionPortURI	the publisher reception port uri used by this operation.
@@ -1611,8 +1662,11 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code publisherReceptionPortURI != null && !publisherReceptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null}
+	 * pre	{@code abnormalNotificationInboundPortURI != null && !abnormalNotificationInboundPortURI.isEmpty()}
+	 * post	the publication request is inserted in the broker queue when the channel is open.
 	 * </pre>
 	 *
 	 * @param publisherReceptionPortURI	the publisher reception port uri used by this operation.
@@ -1656,8 +1710,11 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code publisherReceptionPortURI != null && !publisherReceptionPortURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * pre	{@code abnormalNotificationInboundPortURI != null && !abnormalNotificationInboundPortURI.isEmpty()}
+	 * post	the publication request is inserted in the broker queue when the channel is open.
 	 * </pre>
 	 *
 	 * @param publisherReceptionPortURI	the publisher reception port uri used by this operation.
@@ -1686,7 +1743,7 @@ public class Broker extends AbstractComponent {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the worker loop stops only after the broker is no longer running or the thread is interrupted.
 	 * </pre>
 	 *
 	 */
@@ -1712,7 +1769,7 @@ public class Broker extends AbstractComponent {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the worker loop stops only after the broker is no longer running or the thread is interrupted.
 	 * </pre>
 	 *
 	 */
@@ -1780,7 +1837,7 @@ public class Broker extends AbstractComponent {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the worker loop stops only after the broker is no longer running or the thread is interrupted.
 	 * </pre>
 	 *
 	 */
@@ -1817,8 +1874,8 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channelName != null && !channelName.isEmpty()}
+	 * post	the pending publication counter of the channel is decreased.
 	 * </pre>
 	 *
 	 * @param channelName	the channel name used by this operation.
@@ -1841,8 +1898,8 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channelName != null && !channelName.isEmpty()}
+	 * post	a drained channel marked for destruction is removed.
 	 * </pre>
 	 *
 	 * @param channelName	the channel name used by this operation.
@@ -1863,8 +1920,8 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	queued publications and deliveries for the channel are removed.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -1881,8 +1938,8 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channelName != null && !channelName.isEmpty()}
+	 * post	{@code !channelExist(channelName)}.
 	 * </pre>
 	 *
 	 * @param channelName	the channel name used by this operation.
@@ -1908,8 +1965,8 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	{@code return == client}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -1930,8 +1987,8 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channelName != null && !channelName.isEmpty()}
+	 * post	{@code return == channel}
 	 * </pre>
 	 *
 	 * @param channelName	the channel name used by this operation.
@@ -1952,8 +2009,9 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null}
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	the client is authorised on the channel.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -1972,8 +2030,9 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null}
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	the channel accepts publications and the client is authorised.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -1995,8 +2054,9 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null}
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	the client is the creator of the channel.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -2016,8 +2076,8 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	{@code return == ownedChannels}
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -2039,8 +2099,8 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	the client subscription is absent from every local channel.
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -2057,8 +2117,9 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * pre	{@code rc != null}
+	 * post	the remote client registration is reflected locally.
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -2080,8 +2141,8 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code receptionPortURI != null && !receptionPortURI.isEmpty()}
+	 * post	the remote client registration is removed locally.
 	 * </pre>
 	 *
 	 * @param receptionPortURI	the reception port uri used by this operation.
@@ -2097,8 +2158,10 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code creatorReceptionURI != null && !creatorReceptionURI.isEmpty()}
+	 * pre	{@code channelName != null && !channelName.isEmpty()}
+	 * pre	{@code authorisedUsers != null && !authorisedUsers.isEmpty()}
+	 * post	{@code return} iff a remote channel has been created locally.
 	 * </pre>
 	 *
 	 * @param creatorReceptionURI	the creator reception uri used by this operation.
@@ -2126,8 +2189,9 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channelName != null && !channelName.isEmpty()}
+	 * pre	{@code authorisedUsers != null && !authorisedUsers.isEmpty()}
+	 * post	{@code return == channel}
 	 * </pre>
 	 *
 	 * @param channelName	the channel name used by this operation.
@@ -2146,8 +2210,8 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channelName != null && !channelName.isEmpty()}
+	 * post	{@code return == channel}
 	 * </pre>
 	 *
 	 * @param channelName	the channel name used by this operation.
@@ -2165,8 +2229,10 @@ public class Broker extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code publisherReceptionPortURI != null && !publisherReceptionPortURI.isEmpty()}
+	 * pre	{@code channelName != null && !channelName.isEmpty()}
+	 * pre	{@code message != null}
+	 * post	the publication request is inserted in the broker queue when the channel is open.
 	 * </pre>
 	 *
 	 * @param publisherReceptionPortURI	the publisher reception port uri used by this operation.
@@ -2194,7 +2260,7 @@ public class Broker extends AbstractComponent {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code true}	// component ports are disconnected.
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -2216,7 +2282,7 @@ public class Broker extends AbstractComponent {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code true}	// component resources are released.
 	 * </pre>
 	 *
 	 * @throws fr.sorbonne_u.components.exceptions.ComponentShutdownException	if the operation cannot be completed.

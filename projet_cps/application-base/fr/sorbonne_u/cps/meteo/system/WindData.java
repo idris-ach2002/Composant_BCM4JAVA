@@ -6,24 +6,24 @@ import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
 /** Immutable wind vector observed at a station position. */
 public class WindData implements WindDataI {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * Attribute storing the position associated with this instance.
+	 * The position associated with this instance.
 	 */
 	private final PositionI position;
 	/**
-	 * Attribute storing the x associated with this instance.
+	 * The x associated with this instance.
 	 */
 	private final double x;
 	/**
-	 * Attribute storing the y associated with this instance.
+	 * The y associated with this instance.
 	 */
 	private final double y;
 	/**
-	 * Attribute storing the force associated with this instance.
+	 * The force associated with this instance.
 	 */
 	private final double force;
 
@@ -33,8 +33,12 @@ public class WindData implements WindDataI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code position != null}
+	 * pre	{@code !Double.isNaN(x)}
+	 * pre	{@code !Double.isNaN(y)}
+	 * post	{@code this.position == position}
+	 * post	{@code this.x == x}
+	 * post	{@code this.y == y}
 	 * </pre>
 	 *
 	 * @param position	the position used by this operation.
@@ -60,8 +64,10 @@ public class WindData implements WindDataI {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code position != null}
+	 * pre	{@code !Double.isNaN(speed) && speed >= 0.0}
+	 * pre	{@code !Double.isNaN(directionDeg)}
+	 * post	{@code return == new WindData(position, speed * Math.cos(theta), speed * Math.sin(theta))}
 	 * </pre>
 	 *
 	 * @param position	the position used by this operation.
@@ -84,7 +90,7 @@ public class WindData implements WindDataI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == position}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -101,7 +107,7 @@ public class WindData implements WindDataI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == x}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -118,7 +124,7 @@ public class WindData implements WindDataI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == y}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -135,7 +141,7 @@ public class WindData implements WindDataI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == force}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -152,7 +158,7 @@ public class WindData implements WindDataI {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == "WindData(position=" + position + ", x=" + x + ", y=" + y + ", force=" + force + ")"}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.

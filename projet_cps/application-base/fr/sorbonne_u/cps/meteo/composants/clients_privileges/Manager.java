@@ -22,51 +22,51 @@ import fr.sorbonne_u.utils.aclocks.ClocksServer;
  */
 public class Manager extends AbstractComponent {
 	/**
-	 * Attribute storing the nb threads associated with this instance.
+	 * The nb threads associated with this instance.
 	 */
 	public static final int NB_THREADS = 1;
 	/**
-	 * Attribute storing the nb schedulable threads associated with this instance.
+	 * The nb schedulable threads associated with this instance.
 	 */
 	public static final int NB_SCHEDULABLE_THREADS = 1;
 
 	/**
-	 * Attribute storing the counter associated with this instance.
+	 * The counter associated with this instance.
 	 */
 	private static final AtomicInteger COUNTER = new AtomicInteger(0);
 	/**
-	 * Attribute storing the id associated with this instance.
+	 * The id associated with this instance.
 	 */
 	protected final int id = COUNTER.incrementAndGet();
 
 	/**
-	 * Attribute storing the test scenario associated with this instance.
+	 * The test scenario associated with this instance.
 	 */
 	protected final TestScenario testScenario;
 
 	/**
-	 * Attribute storing the reg plugin uri associated with this instance.
+	 * The reg plugin uri associated with this instance.
 	 */
 	protected static final String REG_PLUGIN_URI = "std-manager-registration-plugin";
 	/**
-	 * Attribute storing the rec plugin uri associated with this instance.
+	 * The rec plugin uri associated with this instance.
 	 */
 	protected static final String REC_PLUGIN_URI = "std-manager-receiving-plugin";
 	/**
-	 * Attribute storing the priv plugin uri associated with this instance.
+	 * The priv plugin uri associated with this instance.
 	 */
 	protected static final String PRIV_PLUGIN_URI = "std-manager-privileged-plugin";
 
 	/**
-	 * Attribute storing the reg plugin associated with this instance.
+	 * The reg plugin associated with this instance.
 	 */
 	protected RegistrationPlugin regPlugin;
 	/**
-	 * Attribute storing the receiving plugin associated with this instance.
+	 * The receiving plugin associated with this instance.
 	 */
 	protected ReceivingPlugin receivingPlugin;
 	/**
-	 * Attribute storing the priv plugin associated with this instance.
+	 * The priv plugin associated with this instance.
 	 */
 	protected PrivilegedClientPlugin privPlugin;
 
@@ -76,8 +76,8 @@ public class Manager extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code reflectionInboundPortURI != null && !reflectionInboundPortURI.isEmpty()}
+	 * post	{@code this.testScenario == testScenario}
 	 * </pre>
 	 *
 	 * @param reflectionInboundPortURI	the reflection inbound port uri used by this operation.
@@ -102,7 +102,7 @@ public class Manager extends AbstractComponent {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the component execution phase has been started.
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -146,7 +146,7 @@ public class Manager extends AbstractComponent {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the component is registered in the publication/subscription system.
 	 * </pre>
 	 *
 	 */
@@ -166,7 +166,7 @@ public class Manager extends AbstractComponent {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the required plug-ins and ports are installed on the component.
 	 * </pre>
 	 *
 	 */
@@ -189,8 +189,8 @@ public class Manager extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code prefix != null}
+	 * post	the requested channel creation has been submitted.
 	 * </pre>
 	 *
 	 * @param prefix	the prefix used by this operation.
@@ -223,8 +223,8 @@ public class Manager extends AbstractComponent {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	the requested channel destruction has been submitted.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -249,7 +249,7 @@ public class Manager extends AbstractComponent {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code true}	// component ports are disconnected.
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -269,7 +269,7 @@ public class Manager extends AbstractComponent {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code true}	// component resources are released.
 	 * </pre>
 	 *
 	 * @throws ComponentShutdownException	if the operation cannot be completed.

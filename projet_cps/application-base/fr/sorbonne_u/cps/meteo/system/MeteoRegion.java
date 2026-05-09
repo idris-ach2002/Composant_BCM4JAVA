@@ -25,8 +25,8 @@ public enum MeteoRegion implements Serializable {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code value != null && !value.isEmpty()}
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @param value	the value used by this operation.
@@ -46,7 +46,7 @@ public enum MeteoRegion implements Serializable {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.

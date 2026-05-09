@@ -18,13 +18,10 @@ import fr.sorbonne_u.cps.pubsub.system.broker.PrivilegedClientConnector;
 import fr.sorbonne_u.cps.pubsub.system.ports.PrivilegedClientOutboundPort;
 
 /**
- * The class <code>PrivilegedClientPlugin</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
+ * The class <code>PrivilegedClientPlugin</code> implements one component of the CPS publish/subscribe application.
  *
  * <p><strong>Description</strong></p>
  *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
  *
  * <p><strong>Implementation Invariants</strong></p>
  *
@@ -40,28 +37,28 @@ import fr.sorbonne_u.cps.pubsub.system.ports.PrivilegedClientOutboundPort;
  */
 public class PrivilegedClientPlugin extends AbstractPlugin implements PrivilegedClientI {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * Attribute storing the priv out associated with this instance.
+	 * The priv out associated with this instance.
 	 */
 	protected PrivilegedClientOutboundPort privOut;
 	/**
-	 * Attribute storing the priv out uri associated with this instance.
+	 * The priv out uri associated with this instance.
 	 */
 	protected String privOutURI;
 	/**
-	 * Attribute storing the broker privileged inbound uri associated with this instance.
+	 * The broker privileged inbound uri associated with this instance.
 	 */
 	protected String brokerPrivilegedInboundURI;
 	/**
-	 * Attribute storing the reception port uri associated with this instance.
+	 * The reception port uri associated with this instance.
 	 */
 	protected String receptionPortURI;
 	/**
-	 * Attribute storing the registration plugin associated with this instance.
+	 * The registration plugin associated with this instance.
 	 */
 	protected RegistrationPlugin registrationPlugin;
 
@@ -72,7 +69,7 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == cur == null ? t : cur}
 	 * </pre>
 	 *
 	 * @param t	the t used by this operation.
@@ -101,8 +98,8 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code clazz != null}
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @param t	the t used by this operation.
@@ -126,8 +123,8 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code uri != null && !uri.isEmpty()}
+	 * post	{@code this.brokerPrivilegedInboundURI == uri}
 	 * </pre>
 	 *
 	 * @param uri	the uri used by this operation.
@@ -142,8 +139,8 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code uri != null && !uri.isEmpty()}
+	 * post	{@code this.receptionPortURI == uri}
 	 * </pre>
 	 *
 	 * @param uri	the uri used by this operation.
@@ -159,7 +156,7 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code this.registrationPlugin == registrationPlugin}.
 	 * </pre>
 	 *
 	 * @param registrationPlugin	the registration plugin used by this operation.
@@ -175,7 +172,7 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.privOut}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -190,8 +187,8 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code owner != null}
+	 * post	the required plug-ins and ports are installed on the component.
 	 * </pre>
 	 *
 	 * @param owner	the owner used by this operation.
@@ -213,7 +210,7 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the required plug-ins and ports are installed on the component.
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -230,7 +227,7 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code true}	// component ports are disconnected.
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -253,7 +250,7 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	ports owned by the plug-in are disconnected and unpublished.
 	 * </pre>
 	 *
 	 * @throws Exception	if the operation cannot be completed.
@@ -281,7 +278,7 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code this.registrationPlugin != null}.
 	 * </pre>
 	 *
 	 * @throws UnknownClientException	if the operation cannot be completed.
@@ -299,7 +296,7 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the client is registered in the broker.
 	 * </pre>
 	 *
 	 * @throws UnknownClientException	if the operation cannot be completed.
@@ -318,7 +315,7 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -343,7 +340,7 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code this.brokerPrivilegedInboundURI == targetURI}
 	 * </pre>
 	 *
 	 * @throws UnknownClientException	if the operation cannot be completed.
@@ -374,8 +371,8 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return} iff the channel exists.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -397,7 +394,7 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == (this.privOut.channelQuotaReached(this.receptionPortURI))}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -425,8 +422,8 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code return == (this.privOut.hasCreatedChannel(this.receptionPortURI, channel))}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -459,8 +456,8 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code channelExist(channel)}.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -480,8 +477,9 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code authorisedUsers != null && !authorisedUsers.isEmpty()}
+	 * post	{@code channelExist(channel)}.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -518,8 +516,9 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code authorisedUsers != null && !authorisedUsers.isEmpty()}
+	 * post	the channel authorisation expression is updated.
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -558,8 +557,8 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code !isAcceptingPublications(channel) || !channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -592,8 +591,8 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * post	{@code !channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -626,8 +625,9 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code message != null}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.
@@ -669,8 +669,9 @@ public class PrivilegedClientPlugin extends AbstractPlugin implements Privileged
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code messages != null}
+	 * post	{@code channelExist(channel)}
 	 * </pre>
 	 *
 	 * @param channel	the channel used by this operation.

@@ -18,8 +18,8 @@ public enum EolienneFilterProfile implements Serializable {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code index >= 0}
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @param index	the index used by this operation.

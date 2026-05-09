@@ -5,12 +5,12 @@ import java.io.Serializable;
 /** Immutable identifier for a weather office. */
 public final class OfficeIdentifier implements Serializable, Comparable<OfficeIdentifier> {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * Attribute storing the value associated with this instance.
+	 * The value associated with this instance.
 	 */
 	private final String value;
 
@@ -20,8 +20,8 @@ public final class OfficeIdentifier implements Serializable, Comparable<OfficeId
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code value != null && !value.isEmpty()}
+	 * post	{@code getClass() == OfficeIdentifier.class}
 	 * </pre>
 	 *
 	 * @param value	the value used by this operation.
@@ -39,8 +39,8 @@ public final class OfficeIdentifier implements Serializable, Comparable<OfficeId
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code value != null && !value.isEmpty()}
+	 * post	{@code return == new OfficeIdentifier(value)}
 	 * </pre>
 	 *
 	 * @param value	the value used by this operation.
@@ -57,7 +57,7 @@ public final class OfficeIdentifier implements Serializable, Comparable<OfficeId
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.value}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -72,8 +72,8 @@ public final class OfficeIdentifier implements Serializable, Comparable<OfficeId
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code other != null}
+	 * post	{@code return == this.value.compareTo(other.value)}
 	 * </pre>
 	 *
 	 * @param other	the other used by this operation.
@@ -94,7 +94,7 @@ public final class OfficeIdentifier implements Serializable, Comparable<OfficeId
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.value.hashCode()}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -111,7 +111,7 @@ public final class OfficeIdentifier implements Serializable, Comparable<OfficeId
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == (obj instanceof OfficeIdentifier && this.value.equals(((OfficeIdentifier) obj).value))}
 	 * </pre>
 	 *
 	 * @param obj	the obj used by this operation.
@@ -130,7 +130,7 @@ public final class OfficeIdentifier implements Serializable, Comparable<OfficeId
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.value}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.

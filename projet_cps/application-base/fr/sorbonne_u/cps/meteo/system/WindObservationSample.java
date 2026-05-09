@@ -12,20 +12,20 @@ import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
  */
 public final class WindObservationSample implements Serializable {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * Attribute storing the speed associated with this instance.
+	 * The speed associated with this instance.
 	 */
 	private final double speed;
 	/**
-	 * Attribute storing the direction deg associated with this instance.
+	 * The direction deg associated with this instance.
 	 */
 	private final double directionDeg;
 	/**
-	 * Attribute storing the gust associated with this instance.
+	 * The gust associated with this instance.
 	 */
 	private final double gust;
 
@@ -35,8 +35,12 @@ public final class WindObservationSample implements Serializable {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code !Double.isNaN(speed) && speed >= 0.0}
+	 * pre	{@code !Double.isNaN(directionDeg)}
+	 * pre	{@code !Double.isNaN(gust) && gust >= 0.0}
+	 * post	{@code this.speed == speed}
+	 * post	{@code this.directionDeg == directionDeg}
+	 * post	{@code this.gust == gust}
 	 * </pre>
 	 *
 	 * @param speed	the speed used by this operation.
@@ -64,8 +68,10 @@ public final class WindObservationSample implements Serializable {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code !Double.isNaN(speed) && speed >= 0.0}
+	 * pre	{@code !Double.isNaN(directionDeg)}
+	 * pre	{@code !Double.isNaN(gust) && gust >= 0.0}
+	 * post	{@code return == new WindObservationSample(speed, directionDeg, gust)}
 	 * </pre>
 	 *
 	 * @param speed	the speed used by this operation.
@@ -84,7 +90,7 @@ public final class WindObservationSample implements Serializable {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.speed}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -100,7 +106,7 @@ public final class WindObservationSample implements Serializable {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.directionDeg}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -116,7 +122,7 @@ public final class WindObservationSample implements Serializable {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.gust}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -131,8 +137,8 @@ public final class WindObservationSample implements Serializable {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code observationPosition != null}
+	 * post	{@code return == WindData.fromPolar(observationPosition, this.speed, this.directionDeg)}
 	 * </pre>
 	 *
 	 * @param observationPosition	the observation position used by this operation.
@@ -149,7 +155,7 @@ public final class WindObservationSample implements Serializable {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == "WindObservationSample(speed=" + speed + ", directionDeg=" + directionDeg + ", gust=" + gust + ")"}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.

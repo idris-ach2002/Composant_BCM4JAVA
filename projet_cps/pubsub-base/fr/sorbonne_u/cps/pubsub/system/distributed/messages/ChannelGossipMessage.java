@@ -6,13 +6,10 @@ import fr.sorbonne_u.cps.gossip.interfaces.GossipMessageI;
 import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBroker;
 
 /**
- * The class <code>ChannelGossipMessage</code> documents the role played by this type
- * in the CPS component-based publish/subscribe application.
+ * The class <code>ChannelGossipMessage</code> implements one component of the CPS publish/subscribe application.
  *
  * <p><strong>Description</strong></p>
  *
- * <p>This type is part of the documented project sources and follows the
- * contract-oriented documentation style used by the provided interfaces.</p>
  *
  * <p><strong>Implementation Invariants</strong></p>
  *
@@ -28,7 +25,7 @@ import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBroker;
  */
 public class ChannelGossipMessage extends AbstractDistributedGossipMessage {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
@@ -38,8 +35,6 @@ public class ChannelGossipMessage extends AbstractDistributedGossipMessage {
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -56,19 +51,19 @@ public class ChannelGossipMessage extends AbstractDistributedGossipMessage {
 	public static enum Kind { CREATE, MODIFY_AUTHORISED_USERS, DESTROY, DESTROY_NOW }
 
 	/**
-	 * Attribute storing the kind associated with this instance.
+	 * The kind associated with this instance.
 	 */
 	public final Kind kind;
 	/**
-	 * Attribute storing the creator reception uri associated with this instance.
+	 * The creator reception uri associated with this instance.
 	 */
 	public final String creatorReceptionURI;
 	/**
-	 * Attribute storing the channel associated with this instance.
+	 * The channel associated with this instance.
 	 */
 	public final String channel;
 	/**
-	 * Attribute storing the authorised users associated with this instance.
+	 * The authorised users associated with this instance.
 	 */
 	public final String authorisedUsers;
 
@@ -78,8 +73,14 @@ public class ChannelGossipMessage extends AbstractDistributedGossipMessage {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code emitterURI != null && !emitterURI.isEmpty()}
+	 * pre	{@code creatorReceptionURI != null && !creatorReceptionURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code authorisedUsers != null && !authorisedUsers.isEmpty()}
+	 * post	{@code this.kind == kind}
+	 * post	{@code this.creatorReceptionURI == creatorReceptionURI}
+	 * post	{@code this.channel == channel}
+	 * post	{@code this.authorisedUsers == authorisedUsers}
 	 * </pre>
 	 *
 	 * @param emitterURI	the emitter uri used by this operation.
@@ -102,8 +103,16 @@ public class ChannelGossipMessage extends AbstractDistributedGossipMessage {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code gossipMessageURI != null && !gossipMessageURI.isEmpty()}
+	 * pre	{@code timestamp != null}
+	 * pre	{@code emitterURI != null && !emitterURI.isEmpty()}
+	 * pre	{@code creatorReceptionURI != null && !creatorReceptionURI.isEmpty()}
+	 * pre	{@code channel != null && !channel.isEmpty()}
+	 * pre	{@code authorisedUsers != null && !authorisedUsers.isEmpty()}
+	 * post	{@code this.kind == kind}
+	 * post	{@code this.creatorReceptionURI == creatorReceptionURI}
+	 * post	{@code this.channel == channel}
+	 * post	{@code this.authorisedUsers == authorisedUsers}
 	 * </pre>
 	 *
 	 * @param gossipMessageURI	the gossip message uri used by this operation.
@@ -130,7 +139,7 @@ public class ChannelGossipMessage extends AbstractDistributedGossipMessage {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	the message has been dispatched to the visitor broker.
 	 * </pre>
 	 *
 	 * @param visitor	the visitor used by this operation.
@@ -146,8 +155,8 @@ public class ChannelGossipMessage extends AbstractDistributedGossipMessage {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code newGossipEmitterURI != null && !newGossipEmitterURI.isEmpty()}
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @param newGossipEmitterURI	the new gossip emitter uri used by this operation.

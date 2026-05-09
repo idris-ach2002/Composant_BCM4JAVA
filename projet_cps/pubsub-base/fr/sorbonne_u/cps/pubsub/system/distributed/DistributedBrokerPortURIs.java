@@ -12,7 +12,7 @@ public final class DistributedBrokerPortURIs {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code getClass() == DistributedBrokerPortURIs.class}
 	 * </pre>
 	 *
 	 */
@@ -24,8 +24,8 @@ public final class DistributedBrokerPortURIs {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code brokerId != null && !brokerId.isEmpty()}
+	 * post	{@code return == "broker-registration-" + brokerId}
 	 * </pre>
 	 *
 	 * @param brokerId	the broker id used by this operation.
@@ -41,8 +41,8 @@ public final class DistributedBrokerPortURIs {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code brokerId != null && !brokerId.isEmpty()}
+	 * post	{@code return == "broker-publishing-" + brokerId}
 	 * </pre>
 	 *
 	 * @param brokerId	the broker id used by this operation.
@@ -58,8 +58,8 @@ public final class DistributedBrokerPortURIs {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code brokerId != null && !brokerId.isEmpty()}
+	 * post	{@code return == "broker-privileged-" + brokerId}
 	 * </pre>
 	 *
 	 * @param brokerId	the broker id used by this operation.
@@ -75,8 +75,8 @@ public final class DistributedBrokerPortURIs {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code brokerId != null && !brokerId.isEmpty()}
+	 * post	{@code return == "broker-gossip-in-" + brokerId}
 	 * </pre>
 	 *
 	 * @param brokerId	the broker id used by this operation.
@@ -92,8 +92,9 @@ public final class DistributedBrokerPortURIs {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code fromBrokerId != null && !fromBrokerId.isEmpty()}
+	 * pre	{@code toBrokerId != null && !toBrokerId.isEmpty()}
+	 * post	{@code return == "broker-gossip-out-" + fromBrokerId + "-to-" + toBrokerId}
 	 * </pre>
 	 *
 	 * @param fromBrokerId	the from broker id used by this operation.
@@ -111,7 +112,7 @@ public final class DistributedBrokerPortURIs {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -131,7 +132,7 @@ public final class DistributedBrokerPortURIs {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -151,7 +152,7 @@ public final class DistributedBrokerPortURIs {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.

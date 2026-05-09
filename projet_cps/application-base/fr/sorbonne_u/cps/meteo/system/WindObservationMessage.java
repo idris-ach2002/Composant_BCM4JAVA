@@ -9,24 +9,24 @@ import fr.sorbonne_u.cps.pubsub.system.Message;
 /** Message dedicated to a wind observation emitted by a meteo station. */
 public class WindObservationMessage extends Message {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * Attribute storing the station id associated with this instance.
+	 * The station id associated with this instance.
 	 */
 	private final StationIdentifier stationId;
 	/**
-	 * Attribute storing the region associated with this instance.
+	 * The region associated with this instance.
 	 */
 	private final MeteoRegion region;
 	/**
-	 * Attribute storing the direction deg associated with this instance.
+	 * The direction deg associated with this instance.
 	 */
 	private final double directionDeg;
 	/**
-	 * Attribute storing the gust associated with this instance.
+	 * The gust associated with this instance.
 	 */
 	private final double gust;
 
@@ -36,8 +36,12 @@ public class WindObservationMessage extends Message {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code stationId != null}
+	 * pre	{@code region != null}
+	 * pre	{@code stationPosition != null}
+	 * pre	{@code sample != null}
+	 * pre	{@code timestamp != null}
+	 * post	{@code getClass() == WindObservationMessage.class}
 	 * </pre>
 	 *
 	 * @param stationId	the station id used by this operation.
@@ -61,8 +65,16 @@ public class WindObservationMessage extends Message {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code stationId != null}
+	 * pre	{@code region != null}
+	 * pre	{@code data != null}
+	 * pre	{@code !Double.isNaN(directionDeg)}
+	 * pre	{@code !Double.isNaN(gust) && gust >= 0.0}
+	 * pre	{@code timestamp != null}
+	 * post	{@code this.stationId == stationId}
+	 * post	{@code this.region == region}
+	 * post	{@code this.directionDeg == directionDeg}
+	 * post	{@code this.gust == gust}
 	 * </pre>
 	 *
 	 * @param stationId	the station id used by this operation.
@@ -95,7 +107,7 @@ public class WindObservationMessage extends Message {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.stationId}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -111,7 +123,7 @@ public class WindObservationMessage extends Message {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.region}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -127,7 +139,7 @@ public class WindObservationMessage extends Message {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.directionDeg}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -143,7 +155,7 @@ public class WindObservationMessage extends Message {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == this.gust}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -159,7 +171,7 @@ public class WindObservationMessage extends Message {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == (WindDataI) super.getPayload()}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.

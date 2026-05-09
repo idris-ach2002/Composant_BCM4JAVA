@@ -17,7 +17,7 @@ public final class MeteoFilters {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code getClass() == MeteoFilters.class}
 	 * </pre>
 	 *
 	 */
@@ -30,8 +30,8 @@ public final class MeteoFilters {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code region != null}
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @param region	the region used by this operation.
@@ -59,8 +59,9 @@ public final class MeteoFilters {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code region != null}
+	 * pre	{@code !Double.isNaN(minSpeed) && minSpeed >= 0.0}
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @param region	the region used by this operation.
@@ -85,8 +86,11 @@ public final class MeteoFilters {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code region != null}
+	 * pre	{@code !Double.isNaN(minSpeed) && minSpeed >= 0.0}
+	 * pre	{@code !Double.isNaN(minDirectionDeg)}
+	 * pre	{@code !Double.isNaN(maxDirectionDeg)}
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @param region	the region used by this operation.
@@ -123,8 +127,9 @@ public final class MeteoFilters {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code region != null}
+	 * pre	{@code !Double.isNaN(minGust) && minGust >= 0.0}
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @param region	the region used by this operation.
@@ -149,8 +154,10 @@ public final class MeteoFilters {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code region != null}
+	 * pre	{@code !Double.isNaN(minSpeed) && minSpeed >= 0.0}
+	 * pre	{@code !Double.isNaN(minGust) && minGust >= 0.0}
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @param region	the region used by this operation.
@@ -173,7 +180,7 @@ public final class MeteoFilters {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return != null}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -190,8 +197,8 @@ public final class MeteoFilters {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code region != null}
+	 * post	{@code return == new MessageFilter.PropertyFilter( MeteoMessageProperties.REGION, new MessageFilter.EqualsValueFilter(region))}
 	 * </pre>
 	 *
 	 * @param region	the region used by this operation.
@@ -204,13 +211,10 @@ public final class MeteoFilters {
 	}
 
 	/**
-	 * The class <code>WindExtremeMultiFilter</code> documents the role played by this type
-	 * in the CPS component-based publish/subscribe application.
+	 * The class <code>WindExtremeMultiFilter</code> implements one component of the CPS publish/subscribe application.
 	 *
 	 * <p><strong>Description</strong></p>
 	 *
-	 * <p>This type is part of the documented project sources and follows the
-	 * contract-oriented documentation style used by the provided interfaces.</p>
 	 *
 	 * <p><strong>Implementation Invariants</strong></p>
 	 *
@@ -226,15 +230,15 @@ public final class MeteoFilters {
 	 */
 	public static class WindExtremeMultiFilter implements MultiValuesFilterI {
 		/**
-		 * Attribute storing the serial version uid associated with this instance.
+		 * The serial version uid associated with this instance.
 		 */
 		private static final long serialVersionUID = 1L;
 		/**
-		 * Attribute storing the min speed associated with this instance.
+		 * The min speed associated with this instance.
 		 */
 		private final double minSpeed;
 		/**
-		 * Attribute storing the min gust associated with this instance.
+		 * The min gust associated with this instance.
 		 */
 		private final double minGust;
 
@@ -244,8 +248,10 @@ public final class MeteoFilters {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code !Double.isNaN(minSpeed) && minSpeed >= 0.0}
+	 * pre	{@code !Double.isNaN(minGust) && minGust >= 0.0}
+	 * post	{@code this.minSpeed == minSpeed}
+	 * post	{@code this.minGust == minGust}
 		 * </pre>
 		 *
 		 * @param minSpeed	the min speed used by this operation.
@@ -262,8 +268,8 @@ public final class MeteoFilters {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code true}	// no precondition.
+	 * post	{@code return == new String[] { MeteoMessageProperties.WIND_SPEED, MeteoMessageProperties.GUST }}
 		 * </pre>
 		 *
 		 * @return	the result produced by this operation.
@@ -279,8 +285,8 @@ public final class MeteoFilters {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-		 * pre	{@code true}	// no precondition.
-		 * post	{@code true}	// no postcondition.
+	 * pre	{@code values != null}
+	 * post	{@code return} iff the tested value satisfies this filter.
 		 * </pre>
 		 *
 		 * @param values	the values used by this operation.

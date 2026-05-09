@@ -11,12 +11,12 @@ import fr.sorbonne_u.cps.meteo.interfaces.RegionI;
 /** Convex polygonal region. */
 public class Region implements RegionI, Serializable {
 	/**
-	 * Attribute storing the serial version uid associated with this instance.
+	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * Attribute storing the vertices associated with this instance.
+	 * The vertices associated with this instance.
 	 */
 	private final List<PositionI> vertices;
 
@@ -27,7 +27,7 @@ public class Region implements RegionI, Serializable {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code this.vertices != null}
 	 * </pre>
 	 *
 	 */
@@ -41,8 +41,8 @@ public class Region implements RegionI, Serializable {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code initialPositions != null}
+	 * post	{@code this.vertices != null}
 	 * </pre>
 	 *
 	 * @param initialPositions	the initial positions used by this operation.
@@ -60,8 +60,11 @@ public class Region implements RegionI, Serializable {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code !Double.isNaN(xmin) && xmin >= 0.0}
+	 * pre	{@code !Double.isNaN(ymin) && ymin >= 0.0}
+	 * pre	{@code !Double.isNaN(xmax)}
+	 * pre	{@code !Double.isNaN(ymax)}
+	 * post	{@code return == new Region(points)}
 	 * </pre>
 	 *
 	 * @param xmin	the xmin used by this operation.
@@ -85,8 +88,8 @@ public class Region implements RegionI, Serializable {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code p != null}
+	 * post	{@code getPositions().contains(p)}.
 	 * </pre>
 	 *
 	 * @param p	the p used by this operation.
@@ -107,7 +110,7 @@ public class Region implements RegionI, Serializable {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == Collections.unmodifiableList(new ArrayList<PositionI>(this.vertices))}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
@@ -122,8 +125,8 @@ public class Region implements RegionI, Serializable {
 	 * <p><strong>Contract</strong></p>
 	 *
 	 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * pre	{@code p != null}
+	 * post	{@code return} iff the position belongs to the region.
 	 * </pre>
 	 *
 	 * @param p	the p used by this operation.
@@ -160,7 +163,7 @@ public class Region implements RegionI, Serializable {
 	 *
 	 * <pre>
 	 * pre	{@code true}	// no precondition.
-	 * post	{@code true}	// no postcondition.
+	 * post	{@code return == "Region" + this.vertices}
 	 * </pre>
 	 *
 	 * @return	the result produced by this operation.
