@@ -120,7 +120,7 @@ public class RegistrationGossipMessage extends AbstractDistributedGossipMessage 
 		this.clientReceptionURI = clientReceptionURI;
 		this.registrationClass = registrationClass;
 	}
-	
+
 	/**
 	 * Implementation of the inherited <code>accept</code> operation.
 	 *

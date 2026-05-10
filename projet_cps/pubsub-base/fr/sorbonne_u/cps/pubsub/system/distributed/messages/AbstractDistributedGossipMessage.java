@@ -132,7 +132,7 @@ public abstract class AbstractDistributedGossipMessage implements GossipMessageI
 	public String emitterURI() {
 		return this.emitterURI;
 	}
-	
+
 	/**
 	 * Execute the <code>accept</code> operation.
 	 *

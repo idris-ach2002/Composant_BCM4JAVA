@@ -101,7 +101,7 @@ public class PublicationGossipMessage extends AbstractDistributedGossipMessage {
 		this.channel = channel;
 		this.message = message;
 	}
-	
+
 	/**
 	 * Implementation of the inherited <code>accept</code> operation.
 	 *

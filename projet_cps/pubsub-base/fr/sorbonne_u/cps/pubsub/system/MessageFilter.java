@@ -103,8 +103,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code this.expected == expected}
+		 * pre	{@code true}	// no precondition.
+		 * post	{@code this.expected == expected}
 		 * </pre>
 		 *
 		 * @param expected	the expected used by this operation.
@@ -119,8 +119,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code return == (expected == null ? value == null : expected.equals(value))}
+		 * pre	{@code true}	// no precondition.
+		 * post	{@code return == (expected == null ? value == null : expected.equals(value))}
 		 * </pre>
 		 *
 		 * @param value	the value used by this operation.
@@ -195,9 +195,9 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code this.reference == reference}
-	 * post	{@code this.op == op}
+		 * pre	{@code true}	// no precondition.
+		 * post	{@code this.reference == reference}
+		 * post	{@code this.op == op}
 		 * </pre>
 		 *
 		 * @param reference	the reference used by this operation.
@@ -214,8 +214,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code return} iff the tested value satisfies this filter.
+		 * pre	{@code true}	// no precondition.
+		 * post	{@code return} iff the tested value satisfies this filter.
 		 * </pre>
 		 *
 		 * @param value	the value used by this operation.
@@ -282,10 +282,10 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code name != null && !name.isEmpty()}
-	 * pre	{@code valueFilter != null}
-	 * post	{@code this.name == name}
-	 * post	{@code this.valueFilter == valueFilter}
+		 * pre	{@code name != null && !name.isEmpty()}
+		 * pre	{@code valueFilter != null}
+		 * post	{@code this.name == name}
+		 * post	{@code this.valueFilter == valueFilter}
 		 * </pre>
 		 *
 		 * @param name	the name used by this operation.
@@ -302,8 +302,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code return == name}
+		 * pre	{@code true}	// no precondition.
+		 * post	{@code return == name}
 		 * </pre>
 		 *
 		 * @return	the result produced by this operation.
@@ -319,8 +319,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code return == valueFilter}
+		 * pre	{@code true}	// no precondition.
+		 * post	{@code return == valueFilter}
 		 * </pre>
 		 *
 		 * @return	the result produced by this operation.
@@ -336,8 +336,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code property != null}
-	 * post	{@code return == (property.getName().equals(name) && valueFilter.match(property.getValue()))}
+		 * pre	{@code property != null}
+		 * post	{@code return == (property.getName().equals(name) && valueFilter.match(property.getValue()))}
 		 * </pre>
 		 *
 		 * @param property	the property used by this operation.
@@ -379,8 +379,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code return == (true)}
+		 * pre	{@code true}	// no precondition.
+		 * post	{@code return == (true)}
 		 * </pre>
 		 *
 		 * @param value	the value used by this operation.
@@ -426,8 +426,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code names != null}
-	 * post	{@code this.names == names}
+		 * pre	{@code names != null}
+		 * post	{@code this.names == names}
 		 * </pre>
 		 *
 		 * @param names	the names used by this operation.
@@ -442,8 +442,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code return == names}
+		 * pre	{@code true}	// no precondition.
+		 * post	{@code return == names}
 		 * </pre>
 		 *
 		 * @return	the result produced by this operation.
@@ -459,8 +459,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code values != null}
-	 * post	{@code return} iff the tested value satisfies this filter.
+		 * pre	{@code values != null}
+		 * post	{@code return} iff the tested value satisfies this filter.
 		 * </pre>
 		 *
 		 * @param values	the values used by this operation.
@@ -504,8 +504,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code multiValuesFilter != null}
-	 * post	{@code this.multiValuesFilter == multiValuesFilter}
+		 * pre	{@code multiValuesFilter != null}
+		 * post	{@code this.multiValuesFilter == multiValuesFilter}
 		 * </pre>
 		 *
 		 * @param multiValuesFilter	the multi values filter used by this operation.
@@ -520,8 +520,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code return == multiValuesFilter}
+		 * pre	{@code true}	// no precondition.
+		 * post	{@code return == multiValuesFilter}
 		 * </pre>
 		 *
 		 * @return	the result produced by this operation.
@@ -537,9 +537,9 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code properties != null}
-	 * pre	{@code java.util.stream.Stream.of(properties).allMatch(e -> e != null)}
-	 * post	{@code return} iff the tested value satisfies this filter.
+		 * pre	{@code properties != null}
+		 * pre	{@code java.util.stream.Stream.of(properties).allMatch(e -> e != null)}
+		 * post	{@code return} iff the tested value satisfies this filter.
 		 * </pre>
 		 *
 		 * @param properties	the properties used by this operation.
@@ -598,8 +598,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code limit != null}
-	 * post	{@code this.limit == limit}
+		 * pre	{@code limit != null}
+		 * post	{@code this.limit == limit}
 		 * </pre>
 		 *
 		 * @param limit	the limit used by this operation.
@@ -614,8 +614,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code timestamp != null}
-	 * post	{@code return == (!timestamp.isBefore(limit))}
+		 * pre	{@code timestamp != null}
+		 * post	{@code return == (!timestamp.isBefore(limit))}
 		 * </pre>
 		 *
 		 * @param timestamp	the timestamp used by this operation.
@@ -661,8 +661,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code limit != null}
-	 * post	{@code this.limit == limit}
+		 * pre	{@code limit != null}
+		 * post	{@code this.limit == limit}
 		 * </pre>
 		 *
 		 * @param limit	the limit used by this operation.
@@ -677,8 +677,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code timestamp != null}
-	 * post	{@code return == (!timestamp.isAfter(limit))}
+		 * pre	{@code timestamp != null}
+		 * post	{@code return == (!timestamp.isAfter(limit))}
 		 * </pre>
 		 *
 		 * @param timestamp	the timestamp used by this operation.
@@ -728,10 +728,10 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code start != null}
-	 * pre	{@code end != null}
-	 * post	{@code this.start == start}
-	 * post	{@code this.end == end}
+		 * pre	{@code start != null}
+		 * pre	{@code end != null}
+		 * post	{@code this.start == start}
+		 * post	{@code this.end == end}
 		 * </pre>
 		 *
 		 * @param start	the start used by this operation.
@@ -748,8 +748,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code timestamp != null}
-	 * post	{@code return == (!timestamp.isBefore(start) && !timestamp.isAfter(end))}
+		 * pre	{@code timestamp != null}
+		 * post	{@code return == (!timestamp.isBefore(start) && !timestamp.isAfter(end))}
 		 * </pre>
 		 *
 		 * @param timestamp	the timestamp used by this operation.
@@ -791,8 +791,8 @@ public class MessageFilter implements MessageFilterI {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code timestamp != null}
-	 * post	{@code return == (true)}
+		 * pre	{@code timestamp != null}
+		 * post	{@code return == (true)}
 		 * </pre>
 		 *
 		 * @param timestamp	the timestamp used by this operation.

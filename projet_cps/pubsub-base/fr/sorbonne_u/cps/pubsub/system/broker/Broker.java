@@ -248,13 +248,13 @@ public class Broker extends AbstractComponent {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * pre	{@code message != null}
-	 * pre	{@code recipient != null}
-	 * post	{@code this.channel == channel}
-	 * post	{@code this.message == message}
-	 * post	{@code this.recipient == recipient}
-	 * post	{@code this.completionMarker == completionMarker}
+		 * pre	{@code channel != null && !channel.isEmpty()}
+		 * pre	{@code message != null}
+		 * pre	{@code recipient != null}
+		 * post	{@code this.channel == channel}
+		 * post	{@code this.message == message}
+		 * post	{@code this.recipient == recipient}
+		 * post	{@code this.completionMarker == completionMarker}
 		 * </pre>
 		 *
 		 * @param channel	the channel used by this operation.
@@ -276,10 +276,10 @@ public class Broker extends AbstractComponent {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * pre	{@code message != null}
-	 * pre	{@code recipient != null}
-	 * post	{@code return == new DeliveryEnvelope(channel, message, recipient, false)}
+		 * pre	{@code channel != null && !channel.isEmpty()}
+		 * pre	{@code message != null}
+		 * pre	{@code recipient != null}
+		 * post	{@code return == new DeliveryEnvelope(channel, message, recipient, false)}
 		 * </pre>
 		 *
 		 * @param channel	the channel used by this operation.
@@ -297,8 +297,8 @@ public class Broker extends AbstractComponent {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * post	{@code return == new DeliveryEnvelope(channel, null, null, true)}
+		 * pre	{@code channel != null && !channel.isEmpty()}
+		 * post	{@code return == new DeliveryEnvelope(channel, null, null, true)}
 		 * </pre>
 		 *
 		 * @param channel	the channel used by this operation.
@@ -528,8 +528,8 @@ public class Broker extends AbstractComponent {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code return == this.name}
+		 * pre	{@code true}	// no precondition.
+		 * post	{@code return == this.name}
 		 * </pre>
 		 *
 		 * @return	the result produced by this operation.
@@ -548,8 +548,8 @@ public class Broker extends AbstractComponent {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code return == this.authorisedUsersRegularExpression}
+		 * pre	{@code true}	// no precondition.
+		 * post	{@code return == this.authorisedUsersRegularExpression}
 		 * </pre>
 		 *
 		 * @return	the result produced by this operation.

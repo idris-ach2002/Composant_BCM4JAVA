@@ -131,7 +131,7 @@ public class ChannelGossipMessage extends AbstractDistributedGossipMessage {
 		this.channel = channel;
 		this.authorisedUsers = authorisedUsers;
 	}
-	
+
 	/**
 	 * Implementation of the inherited <code>accept</code> operation.
 	 *

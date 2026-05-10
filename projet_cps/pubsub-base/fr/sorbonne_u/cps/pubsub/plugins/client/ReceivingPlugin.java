@@ -120,10 +120,10 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code channel != null && !channel.isEmpty()}
-	 * pre	{@code message != null}
-	 * post	{@code this.channel == channel}
-	 * post	{@code this.message == message}
+		 * pre	{@code channel != null && !channel.isEmpty()}
+		 * pre	{@code message != null}
+		 * post	{@code this.channel == channel}
+		 * post	{@code this.message == message}
 		 * </pre>
 		 *
 		 * @param channel	the channel used by this operation.
@@ -377,7 +377,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	public String getReceptionPortURI() {
 		return this.receptionPortURI;
 	}
-	
+
 	/**
 	 * Execute the <code>setExecutorIndex</code> operation.
 	 *

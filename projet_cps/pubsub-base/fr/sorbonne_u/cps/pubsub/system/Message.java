@@ -47,8 +47,8 @@ public class Message implements MessageI{
 		this.properties = new Hashtable<>();
 		this.timeStamp = timeStamp;
 	}
-	
-	
+
+
 	/**
 	 * Create an instance of <code>Message</code>.
 	 *
@@ -71,13 +71,13 @@ public class Message implements MessageI{
 		this.properties = properties;
 		this.timeStamp = timeStamp;
 	}
-	
+
 
 	/**
 	 * The serial version uid associated with this instance.
 	 */
 	private static final long serialVersionUID = 1L;
-	
+
 	/**
 	 * The payload associated with this instance.
 	 */
@@ -90,8 +90,8 @@ public class Message implements MessageI{
 	 * The string associated with this instance.
 	 */
 	protected Hashtable<String, Serializable> properties;
-	
-	
+
+
 	/**
 	 * The class <code>Property</code> implements one component of the CPS publish/subscribe application.
 	 *
@@ -110,16 +110,16 @@ public class Message implements MessageI{
 	 * invariant	{@code true}	// no invariant.
 	 * </pre>
 	 */
-	public class Property implements PropertyI {	
+	public class Property implements PropertyI {
 		/**
 		 * Create an instance of <code>Property</code>.
 		 *
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code name != null && !name.isEmpty()}
-	 * post	{@code this.name == name}
-	 * post	{@code this.value == value}
+		 * pre	{@code name != null && !name.isEmpty()}
+		 * post	{@code this.name == name}
+		 * post	{@code this.value == value}
 		 * </pre>
 		 *
 		 * @param name	the name used by this operation.
@@ -142,7 +142,7 @@ public class Message implements MessageI{
 		 * The value associated with this instance.
 		 */
 		private Serializable value;
-		
+
 
 		/**
 		 * Implementation of the inherited <code>getName</code> operation.
@@ -150,8 +150,8 @@ public class Message implements MessageI{
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code return == name}
+		 * pre	{@code true}	// no precondition.
+		 * post	{@code return == name}
 		 * </pre>
 		 *
 		 * @return	the result produced by this operation.
@@ -167,8 +167,8 @@ public class Message implements MessageI{
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code return == value}
+		 * pre	{@code true}	// no precondition.
+		 * post	{@code return == value}
 		 * </pre>
 		 *
 		 * @return	the result produced by this operation.
@@ -177,7 +177,7 @@ public class Message implements MessageI{
 		public Serializable getValue() {
 			return value;
 		}
-		
+
 	}
 
 	/**
@@ -280,7 +280,7 @@ public class Message implements MessageI{
 		}
 		return p;
 	}
-	
+
 	/**
 	 * Return the to hash table properties value computed by this operation.
 	 *

@@ -248,10 +248,10 @@ public final class MeteoFilters {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code !Double.isNaN(minSpeed) && minSpeed >= 0.0}
-	 * pre	{@code !Double.isNaN(minGust) && minGust >= 0.0}
-	 * post	{@code this.minSpeed == minSpeed}
-	 * post	{@code this.minGust == minGust}
+		 * pre	{@code !Double.isNaN(minSpeed) && minSpeed >= 0.0}
+		 * pre	{@code !Double.isNaN(minGust) && minGust >= 0.0}
+		 * post	{@code this.minSpeed == minSpeed}
+		 * post	{@code this.minGust == minGust}
 		 * </pre>
 		 *
 		 * @param minSpeed	the min speed used by this operation.
@@ -268,8 +268,8 @@ public final class MeteoFilters {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code true}	// no precondition.
-	 * post	{@code return == new String[] { MeteoMessageProperties.WIND_SPEED, MeteoMessageProperties.GUST }}
+		 * pre	{@code true}	// no precondition.
+		 * post	{@code return == new String[] { MeteoMessageProperties.WIND_SPEED, MeteoMessageProperties.GUST }}
 		 * </pre>
 		 *
 		 * @return	the result produced by this operation.
@@ -285,8 +285,8 @@ public final class MeteoFilters {
 		 * <p><strong>Contract</strong></p>
 		 *
 		 * <pre>
-	 * pre	{@code values != null}
-	 * post	{@code return} iff the tested value satisfies this filter.
+		 * pre	{@code values != null}
+		 * post	{@code return} iff the tested value satisfies this filter.
 		 * </pre>
 		 *
 		 * @param values	the values used by this operation.
