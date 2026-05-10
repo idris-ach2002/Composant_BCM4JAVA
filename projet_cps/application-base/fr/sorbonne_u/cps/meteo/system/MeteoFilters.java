@@ -230,15 +230,15 @@ public final class MeteoFilters {
 	 */
 	public static class WindExtremeMultiFilter implements MultiValuesFilterI {
 		/**
-		 * The serial version uid associated with this instance.
+		 * Serialization identifier used to preserve binary compatibility.
 		 */
 		private static final long serialVersionUID = 1L;
 		/**
-		 * The min speed associated with this instance.
+		 * Minimum sustained wind speed required by this filter.
 		 */
 		private final double minSpeed;
 		/**
-		 * The min gust associated with this instance.
+		 * Minimum gust speed required by this filter.
 		 */
 		private final double minGust;
 

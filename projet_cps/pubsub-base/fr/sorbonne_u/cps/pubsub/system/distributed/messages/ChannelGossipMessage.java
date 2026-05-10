@@ -25,7 +25,7 @@ import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBroker;
  */
 public class ChannelGossipMessage extends AbstractDistributedGossipMessage {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 
@@ -51,19 +51,19 @@ public class ChannelGossipMessage extends AbstractDistributedGossipMessage {
 	public static enum Kind { CREATE, MODIFY_AUTHORISED_USERS, DESTROY, DESTROY_NOW }
 
 	/**
-	 * The kind associated with this instance.
+	 * Channel operation propagated to neighbouring brokers.
 	 */
 	public final Kind kind;
 	/**
-	 * The creator reception uri associated with this instance.
+	 * Reception URI of the client that created the propagated channel.
 	 */
 	public final String creatorReceptionURI;
 	/**
-	 * The channel associated with this instance.
+	 * Channel whose lifecycle change is propagated.
 	 */
 	public final String channel;
 	/**
-	 * The authorised users associated with this instance.
+	 * Authorization regular expression propagated with the channel state.
 	 */
 	public final String authorisedUsers;
 

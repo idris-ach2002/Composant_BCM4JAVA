@@ -5,12 +5,12 @@ import java.io.Serializable;
 /** Immutable identifier for a weather office. */
 public final class OfficeIdentifier implements Serializable, Comparable<OfficeIdentifier> {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * The value associated with this instance.
+	 * Canonical textual identifier stored in messages and traces.
 	 */
 	private final String value;
 

@@ -32,15 +32,15 @@ import fr.sorbonne_u.cps.pubsub.interfaces.PublishingCI;
  */
 public class BrokerPublishingInboundPort extends AbstractInboundPort implements PublishingCI {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 	/**
-	 * The executor index associated with this instance.
+	 * Owner executor used to enqueue publication requests asynchronously.
 	 */
 	protected final int executorIndex;
 	/**
-	 * The notification port associated with this instance.
+	 * Notification port used to report abnormal publication-task termination.
 	 */
 	protected final AbnormalTerminationNotificationOutboundPort notificationPort;
 

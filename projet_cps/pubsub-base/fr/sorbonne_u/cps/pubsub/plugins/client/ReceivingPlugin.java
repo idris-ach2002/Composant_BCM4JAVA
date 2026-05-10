@@ -42,11 +42,11 @@ import fr.sorbonne_u.cps.pubsub.plugins.interfaces.ClientSubscriptionI;
  */
 public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptionI {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 	/**
-	 * The executor index associated with this instance.
+	 * Owner executor used to run reception callbacks asynchronously.
 	 */
 	protected int executorIndex = 0;
 
@@ -106,11 +106,11 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 */
 	public static final class MessageEntry {
 		/**
-		 * The channel associated with this instance.
+		 * Channel on which the broker delivered the message.
 		 */
 		public final String channel;
 		/**
-		 * The message associated with this instance.
+		 * Message delivered by the broker to the receiving client.
 		 */
 		public final MessageI message;
 
@@ -155,7 +155,7 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 */
 	protected static final class MessageReservation {
 		/**
-		 * The future associated with this instance.
+		 * Future completed by the next message delivered for a reserved channel.
 		 */
 		final CompletableFuture<MessageI> future = new CompletableFuture<MessageI>();
 	}
@@ -180,37 +180,37 @@ public class ReceivingPlugin extends AbstractPlugin implements ClientSubscriptio
 	 */
 	protected static final class ChannelMailbox {
 		/**
-		 * The reservations associated with this instance.
+		 * FIFO queue of pending asynchronous receive requests for one channel.
 		 */
 		final ArrayDeque<MessageReservation> reservations = new ArrayDeque<MessageReservation>();
 	}
 
 	/**
-	 * The receiving inbound uri associated with this instance.
+	 * URI of the inbound port exposed to the broker for deliveries.
 	 */
 	protected String receivingInboundURI;
 	/**
-	 * The receiving inbound port associated with this instance.
+	 * Inbound port that receives broker deliveries for this client.
 	 */
 	protected AbstractInboundPort receivingInboundPort;
 
 	/**
-	 * The reception port uri associated with this instance.
+	 * Public reception URI advertised during client registration.
 	 */
 	protected String receptionPortURI;
 	/**
-	 * The registration plugin associated with this instance.
+	 * Registration plug-in used to subscribe and unsubscribe this client.
 	 */
 	protected RegistrationPlugin registrationPlugin;
 
 	/**
-	 * The string associated with this instance.
+	 * Per-channel queues matching delivered messages with waiting futures.
 	 */
 	protected final ConcurrentHashMap<String, ChannelMailbox> mailboxes =
 			new ConcurrentHashMap<String, ChannelMailbox>();
 
 	/**
-	 * The message handler associated with this instance.
+	 * Callback invoked for delivered messages without a waiting future.
 	 */
 	protected volatile MessageHandlerI messageHandler;
 

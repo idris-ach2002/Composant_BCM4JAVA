@@ -34,102 +34,102 @@ import fr.sorbonne_u.utils.aclocks.ClocksServer;
  */
 public class Eolienne extends AbstractComponent {
 	/**
-	 * The nb threads associated with this instance.
+	 * Number of component service threads reserved for this component.
 	 */
 	public static final int NB_THREADS = 2;
 	/**
-	 * The nb schedulable threads associated with this instance.
+	 * Number of schedulable component threads reserved for timed tasks.
 	 */
 	public static final int NB_SCHEDULABLE_THREADS = 2;
 
 	/**
-	 * The counter associated with this instance.
+	 * Shared counter used to build deterministic default identifiers.
 	 */
 	private static final AtomicInteger COUNTER = new AtomicInteger(0);
 
 	/**
-	 * The reg plugin uri associated with this instance.
+	 * URI used to install the component registration plug-in.
 	 */
 	protected static final String REG_PLUGIN_URI = "eolienne-registration-plugin";
 	/**
-	 * The rec plugin uri associated with this instance.
+	 * URI used to install the component receiving plug-in.
 	 */
 	protected static final String REC_PLUGIN_URI = "eolienne-receiving-plugin";
 
 	/**
-	 * The test scenario associated with this instance.
+	 * Timed scenario driving the deterministic actions of this component.
 	 */
 	protected final TestScenario testScenario;
 	/**
-	 * The eol id associated with this instance.
+	 * Business identifier of the wind turbine in the meteo scenario.
 	 */
 	protected final String eolId;
 	/**
-	 * The region associated with this instance.
+	 * Meteo region in which this component produces or consumes messages.
 	 */
 	protected final MeteoRegion region;
 	/**
-	 * The wind channel associated with this instance.
+	 * Channel used to publish or receive wind observations for the region.
 	 */
 	protected final String windChannel;
 	/**
-	 * The alert channel associated with this instance.
+	 * Channel used to publish or receive weather alerts.
 	 */
 	protected final String alertChannel;
 	/**
-	 * The eolienne position associated with this instance.
+	 * Map position used to decide whether an alert affects the wind turbine.
 	 */
 	protected final PositionI eoliennePosition;
 	/**
-	 * The filter profile associated with this instance.
+	 * Subscription profile defining which meteo messages this turbine accepts.
 	 */
 	protected final EolienneFilterProfile filterProfile;
 
 	/**
-	 * The reg plugin associated with this instance.
+	 * Registration plug-in used to declare the client and its subscriptions to the broker.
 	 */
 	protected RegistrationPlugin regPlugin;
 	/**
-	 * The receiving plugin associated with this instance.
+	 * Receiving plug-in exposing the client reception port and dispatching delivered messages.
 	 */
 	protected ReceivingPlugin receivingPlugin;
 
 	/**
-	 * The buffer associated with this instance.
+	 * Batch of wind data samples waiting to be aggregated.
 	 */
 	protected final ArrayList<WindDataI> buffer = new ArrayList<WindDataI>();
 	/**
-	 * The state lock associated with this instance.
+	 * Monitor protecting wind aggregation state and protection mode.
 	 */
 	protected final Object stateLock = new Object();
 	/**
-	 * The futures lock associated with this instance.
+	 * Monitor protecting pending asynchronous wind receive requests.
 	 */
 	protected final Object futuresLock = new Object();
 
 	/**
-	 * The avg x associated with this instance.
+	 * Current horizontal component of the aggregated wind vector.
 	 */
 	protected double avgX = 0.0;
 	/**
-	 * The avg y associated with this instance.
+	 * Current vertical component of the aggregated wind vector.
 	 */
 	protected double avgY = 0.0;
 	/**
-	 * The avg force associated with this instance.
+	 * Current averaged wind force computed from received samples.
 	 */
 	protected double avgForce = 0.0;
 	/**
-	 * The orientation deg associated with this instance.
+	 * Current wind orientation computed from the aggregated vector.
 	 */
 	protected double orientationDeg = 0.0;
 	/**
-	 * The shutdown mode associated with this instance.
+	 * Protection-mode flag activated when a relevant meteo alert is received.
 	 */
 	protected volatile boolean shutdownMode = false;
 
 	/**
-	 * The armed wind futures associated with this instance.
+	 * Pending asynchronous wind receptions armed for the turbine scenario.
 	 */
 	protected final ArrayList<Future<MessageI>> armedWindFutures = new ArrayList<Future<MessageI>>();
 

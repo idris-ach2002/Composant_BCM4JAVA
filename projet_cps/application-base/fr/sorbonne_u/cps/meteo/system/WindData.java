@@ -6,24 +6,24 @@ import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
 /** Immutable wind vector observed at a station position. */
 public class WindData implements WindDataI {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * The position associated with this instance.
+	 * Map position at which the wind vector was observed.
 	 */
 	private final PositionI position;
 	/**
-	 * The x associated with this instance.
+	 * Horizontal coordinate or vector component represented by this value.
 	 */
 	private final double x;
 	/**
-	 * The y associated with this instance.
+	 * Vertical coordinate or vector component represented by this value.
 	 */
 	private final double y;
 	/**
-	 * The force associated with this instance.
+	 * Wind force associated with the vector components.
 	 */
 	private final double force;
 

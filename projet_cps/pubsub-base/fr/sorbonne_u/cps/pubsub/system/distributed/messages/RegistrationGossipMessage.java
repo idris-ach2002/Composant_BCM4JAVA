@@ -26,7 +26,7 @@ import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBroker;
  */
 public class RegistrationGossipMessage extends AbstractDistributedGossipMessage {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 
@@ -52,15 +52,15 @@ public class RegistrationGossipMessage extends AbstractDistributedGossipMessage 
 	public static enum Kind { REGISTER, MODIFY_SERVICE_CLASS, UNREGISTER }
 
 	/**
-	 * The kind associated with this instance.
+	 * Registration operation propagated to neighbouring brokers.
 	 */
 	public final Kind kind;
 	/**
-	 * The client reception uri associated with this instance.
+	 * Reception URI of the client whose state is propagated.
 	 */
 	public final String clientReceptionURI;
 	/**
-	 * The registration class associated with this instance.
+	 * Client class propagated so remote brokers apply the same privileges.
 	 */
 	public final RegistrationClass registrationClass;
 

@@ -63,56 +63,56 @@ import fr.sorbonne_u.cps.pubsub.system.distributed.messages.RegistrationGossipMe
 @RequiredInterfaces(required = { ReceivingCI.class, GossipSenderCI.class, AbnormalTerminationNotificationCI.class })
 public class DistributedBroker extends Broker implements GossipImplementationI {
 	/**
-	 * The seen retention associated with this instance.
+	 * Retention delay after which remembered gossip identifiers may expire.
 	 */
 	protected static final Duration SEEN_RETENTION = Duration.ofMinutes(10);
 	/**
-	 * The buffer limit associated with this instance.
+	 * Maximum number of gossip messages batched before a forced flush.
 	 */
 	protected static final int BUFFER_LIMIT = 10;
 	/**
-	 * The flush period ms associated with this instance.
+	 * Period in milliseconds between scheduled gossip buffer flushes.
 	 */
 	protected static final long FLUSH_PERIOD_MS = 100L;
 	/**
-	 * The failure log cooldown ms associated with this instance.
+	 * Minimum delay between repeated logs for the same flush failure.
 	 */
 	protected static final long FAILURE_LOG_COOLDOWN_MS = 5000L;
 
 	/**
-	 * The neighbour broker ids associated with this instance.
+	 * Logical identifiers of brokers directly connected to this broker.
 	 */
 	protected final String[] neighbourBrokerIds;
 	/**
-	 * The string associated with this instance.
+	 * Outbound gossip ports indexed by neighbour broker identifier.
 	 */
 	protected final Map<String, GossipSenderOutboundPort> gossipOutboundPorts;
 	/**
-	 * The local client uris associated with this instance.
+	 * Reception URIs of clients physically registered on this broker.
 	 */
 	protected final Set<String> localClientURIs;
 	/**
-	 * The string associated with this instance.
+	 * Deduplication table mapping gossip message URIs to first-seen instants.
 	 */
 	protected final ConcurrentHashMap<String, Instant> seenGossipMessages;
 	/**
-	 * The gossip executor index associated with this instance.
+	 * Component executor used to process incoming gossip messages.
 	 */
 	protected final int gossipExecutorIndex;
 	/**
-	 * The gossip inbound port associated with this instance.
+	 * Inbound port receiving gossip messages from neighbouring brokers.
 	 */
 	protected final GossipReceiverInboundPort gossipInboundPort;
 	/**
-	 * The string associated with this instance.
+	 * Pending gossip messages grouped by target neighbour before batching.
 	 */
 	protected final ConcurrentHashMap<String, ConcurrentLinkedQueue<GossipMessageI>> outboxBuffers;
 	/**
-	 * The flush executor index associated with this instance.
+	 * Schedulable executor used to flush gossip buffers periodically.
 	 */
 	protected final int flushExecutorIndex;
 	/**
-	 * The string associated with this instance.
+	 * Last failure-log timestamp per neighbour for trace throttling.
 	 */
 	protected final ConcurrentHashMap<String, Long> lastFlushFailureLogs;
 

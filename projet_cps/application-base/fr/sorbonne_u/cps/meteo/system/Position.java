@@ -10,16 +10,16 @@ import fr.sorbonne_u.cps.meteo.interfaces.PositionI;
  */
 public class Position implements PositionI {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * The x associated with this instance.
+	 * Horizontal coordinate or vector component represented by this value.
 	 */
 	private final double x;
 	/**
-	 * The y associated with this instance.
+	 * Vertical coordinate or vector component represented by this value.
 	 */
 	private final double y;
 

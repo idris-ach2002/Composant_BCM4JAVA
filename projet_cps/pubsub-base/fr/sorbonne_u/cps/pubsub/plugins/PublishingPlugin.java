@@ -34,32 +34,32 @@ import fr.sorbonne_u.cps.pubsub.system.ports.ClientOutboundPort;
  */
 public class PublishingPlugin extends AbstractPlugin implements ClientPublicationI {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * The pub out associated with this instance.
+	 * Outbound port used to publish messages on broker channels.
 	 */
 	protected ClientOutboundPort pubOut;
 	/**
-	 * The pub out uri associated with this instance.
+	 * URI assigned to the publishing outbound port.
 	 */
 	protected String pubOutURI;
 	/**
-	 * The broker publishing inbound uri associated with this instance.
+	 * Broker publishing inbound URI targeted by publication requests.
 	 */
 	protected String brokerPublishingInboundURI;
 	/**
-	 * The reception port uri associated with this instance.
+	 * Client reception URI attached to outgoing publications.
 	 */
 	protected String receptionPortURI;
 	/**
-	 * The abnormal termination notification inbound port uri associated with this instance.
+	 * Notification URI sent with publications for asynchronous failure reports.
 	 */
 	protected String abnormalTerminationNotificationInboundPortURI;
 	/**
-	 * The registration plugin associated with this instance.
+	 * Registration plug-in providing publication rights and broker URIs.
 	 */
 	protected RegistrationPlugin registrationPlugin;
 

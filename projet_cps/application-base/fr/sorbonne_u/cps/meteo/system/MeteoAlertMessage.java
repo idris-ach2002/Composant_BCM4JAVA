@@ -10,16 +10,16 @@ import fr.sorbonne_u.cps.pubsub.system.Message;
 /** Message dedicated to an alert emitted by a weather office. */
 public class MeteoAlertMessage extends Message {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * The office id associated with this instance.
+	 * Identifier of the office that issued the alert message.
 	 */
 	private final OfficeIdentifier officeId;
 	/**
-	 * The region associated with this instance.
+	 * Meteo region used as routing metadata.
 	 */
 	private final MeteoRegion region;
 

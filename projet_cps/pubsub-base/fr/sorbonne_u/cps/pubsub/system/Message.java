@@ -74,20 +74,20 @@ public class Message implements MessageI{
 
 
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * The payload associated with this instance.
+	 * Application payload carried by this publish/subscribe message.
 	 */
 	protected Serializable payload;
 	/**
-	 * The time stamp associated with this instance.
+	 * Creation instant used by time filters and diagnostics.
 	 */
 	protected Instant timeStamp;
 	/**
-	 * The string associated with this instance.
+	 * Named metadata table used by property-based filters.
 	 */
 	protected Hashtable<String, Serializable> properties;
 
@@ -131,15 +131,15 @@ public class Message implements MessageI{
 		}
 
 		/**
-		 * The serial version uid associated with this instance.
+		 * Serialization identifier used to preserve binary compatibility.
 		 */
 		private static final long serialVersionUID = 1L;
 		/**
-		 * The name associated with this instance.
+		 * Metadata property name exposed by this property object.
 		 */
 		private String name;
 		/**
-		 * The value associated with this instance.
+		 * Serializable metadata value exposed by this property object.
 		 */
 		private Serializable value;
 

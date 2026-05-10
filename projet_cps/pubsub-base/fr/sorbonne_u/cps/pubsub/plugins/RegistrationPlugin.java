@@ -38,36 +38,36 @@ import fr.sorbonne_u.cps.pubsub.system.ports.RegistrationOutboundPort;
  */
 public class RegistrationPlugin extends AbstractPlugin implements ClientRegistrationI {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * The reg out associated with this instance.
+	 * Outbound port used to invoke broker registration services.
 	 */
 	protected RegistrationOutboundPort regOut;
 	/**
-	 * The reg out uri associated with this instance.
+	 * URI assigned to the registration outbound port.
 	 */
 	protected String regOutURI;
 	/**
-	 * The reception port uri associated with this instance.
+	 * Client reception URI registered at the broker.
 	 */
 	protected String receptionPortURI;
 	/**
-	 * The current class associated with this instance.
+	 * Registration class granted to the client by the broker.
 	 */
 	protected RegistrationClass currentClass;
 	/**
-	 * The is registered associated with this instance.
+	 * Flag recording whether the client is currently registered.
 	 */
 	protected boolean isRegistered;
 	/**
-	 * The broker publishing inbound uri associated with this instance.
+	 * Publishing inbound URI returned by the broker after registration.
 	 */
 	protected String brokerPublishingInboundURI;
 	/**
-	 * The broker registration inbound uri associated with this instance.
+	 * Broker registration inbound URI used for registration calls.
 	 */
 	protected String brokerRegistrationInboundURI;
 

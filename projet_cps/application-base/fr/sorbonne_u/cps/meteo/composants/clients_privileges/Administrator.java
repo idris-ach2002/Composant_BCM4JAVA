@@ -22,51 +22,51 @@ import fr.sorbonne_u.utils.aclocks.ClocksServer;
  */
 public class Administrator extends AbstractComponent {
 	/**
-	 * The nb threads associated with this instance.
+	 * Number of component service threads reserved for this component.
 	 */
 	public static final int NB_THREADS = 1;
 	/**
-	 * The nb schedulable threads associated with this instance.
+	 * Number of schedulable component threads reserved for timed tasks.
 	 */
 	public static final int NB_SCHEDULABLE_THREADS = 1;
 
 	/**
-	 * The counter associated with this instance.
+	 * Shared counter used to build deterministic default identifiers.
 	 */
 	private static final AtomicInteger COUNTER = new AtomicInteger(0);
 	/**
-	 * The id associated with this instance.
+	 * Numeric identifier used to distinguish this client in traces.
 	 */
 	protected final int id = COUNTER.incrementAndGet();
 
 	/**
-	 * The test scenario associated with this instance.
+	 * Timed scenario driving the deterministic actions of this component.
 	 */
 	protected final TestScenario testScenario;
 
 	/**
-	 * The reg plugin uri associated with this instance.
+	 * URI used to install the component registration plug-in.
 	 */
 	protected static final String REG_PLUGIN_URI = "admin-registration-plugin";
 	/**
-	 * The rec plugin uri associated with this instance.
+	 * URI used to install the component receiving plug-in.
 	 */
 	protected static final String REC_PLUGIN_URI = "admin-receiving-plugin";
 	/**
-	 * The priv plugin uri associated with this instance.
+	 * URI used to install the component privileged-client plug-in.
 	 */
 	protected static final String PRIV_PLUGIN_URI = "admin-privileged-plugin";
 
 	/**
-	 * The reg plugin associated with this instance.
+	 * Registration plug-in used to declare the client and its subscriptions to the broker.
 	 */
 	protected RegistrationPlugin regPlugin;
 	/**
-	 * The receiving plugin associated with this instance.
+	 * Receiving plug-in exposing the client reception port and dispatching delivered messages.
 	 */
 	protected ReceivingPlugin receivingPlugin;
 	/**
-	 * The priv plugin associated with this instance.
+	 * Privileged plug-in used to create, configure and destroy broker channels.
 	 */
 	protected PrivilegedClientPlugin privPlugin;
 

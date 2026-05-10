@@ -26,20 +26,20 @@ import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBroker;
  */
 public abstract class AbstractDistributedGossipMessage implements GossipMessageI {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * The gossip message uri associated with this instance.
+	 * Unique identifier used to detect already propagated gossip messages.
 	 */
 	protected final String gossipMessageURI;
 	/**
-	 * The timestamp associated with this instance.
+	 * Emission instant used for gossip ordering and retention.
 	 */
 	protected final Instant timestamp;
 	/**
-	 * The emitter uri associated with this instance.
+	 * Broker URI of the node that originally emitted the gossip message.
 	 */
 	protected final String emitterURI;
 

@@ -26,20 +26,20 @@ import fr.sorbonne_u.cps.pubsub.system.distributed.DistributedBroker;
  */
 public class PublicationGossipMessage extends AbstractDistributedGossipMessage {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * The publisher reception port uri associated with this instance.
+	 * Reception URI of the publisher whose message is propagated.
 	 */
 	public final String publisherReceptionPortURI;
 	/**
-	 * The channel associated with this instance.
+	 * Channel on which the publication is propagated.
 	 */
 	public final String channel;
 	/**
-	 * The message associated with this instance.
+	 * Application message forwarded through the gossip protocol.
 	 */
 	public final MessageI message;
 

@@ -11,12 +11,12 @@ import fr.sorbonne_u.cps.meteo.interfaces.RegionI;
 /** Convex polygonal region. */
 public class Region implements RegionI, Serializable {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * The vertices associated with this instance.
+	 * Polygon vertices delimiting the geographical region.
 	 */
 	private final List<PositionI> vertices;
 

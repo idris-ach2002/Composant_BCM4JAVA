@@ -55,61 +55,61 @@ import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI.RegistrationClass;
 @RequiredInterfaces(required = { ReceivingCI.class, AbnormalTerminationNotificationCI.class })
 public class Broker extends AbstractComponent {
 	/**
-	 * The nb default channels associated with this instance.
+	 * Default number of channels created by a broker at deployment.
 	 */
 	public static final int NB_DEFAULT_CHANNELS = 5;
 	/**
-	 * The broker reg uri associated with this instance.
+	 * Default URI of the broker registration inbound port.
 	 */
 	public static final String BROKER_REG_URI = "broker_registration_inbound_port_uri";
 	/**
-	 * The broker pub uri associated with this instance.
+	 * Default URI of the broker publishing inbound port.
 	 */
 	public static final String BROKER_PUB_URI = "broker_publishing_inbound_port_uri";
 	/**
-	 * The broker priv uri associated with this instance.
+	 * Default URI of the broker privileged inbound port.
 	 */
 	public static final String BROKER_PRIV_URI = "broker_privileged_inbound_port_uri";
 
 	/**
-	 * The pool accept uri associated with this instance.
+	 * URI assigned to the broker pool accepting publication requests.
 	 */
 	public static final String POOL_ACCEPT_URI = "accepting_pool";
 	/**
-	 * The pool publish uri associated with this instance.
+	 * URI assigned to the broker pool processing publications.
 	 */
 	public static final String POOL_PUBLISH_URI = "publishing_pool";
 	/**
-	 * The pool filter uri associated with this instance.
+	 * URI assigned to the broker pool evaluating subscription filters.
 	 */
 	public static final String POOL_FILTER_URI = "filters_pool";
 	/**
-	 * The pool receive uri associated with this instance.
+	 * URI assigned to the broker pool delivering messages to clients.
 	 */
 	public static final String POOL_RECEIVE_URI = "receiving_pool";
 
 	/**
-	 * The default standard quota associated with this instance.
+	 * Default channel creation quota for standard clients.
 	 */
 	protected static final int DEFAULT_STANDARD_QUOTA = 5;
 	/**
-	 * The default premium quota associated with this instance.
+	 * Default channel creation quota for premium clients.
 	 */
 	protected static final int DEFAULT_PREMIUM_QUOTA = 10;
 	/**
-	 * The default accept threads associated with this instance.
+	 * Default number of workers accepting incoming publications.
 	 */
 	protected static final int DEFAULT_ACCEPT_THREADS = 2;
 	/**
-	 * The default publish threads associated with this instance.
+	 * Default number of workers processing accepted publications.
 	 */
 	protected static final int DEFAULT_PUBLISH_THREADS = 2;
 	/**
-	 * The default filter threads associated with this instance.
+	 * Default number of workers evaluating subscriptions.
 	 */
 	protected static final int DEFAULT_FILTER_THREADS = 4;
 	/**
-	 * The default receive threads associated with this instance.
+	 * Default number of workers delivering messages to clients.
 	 */
 	protected static final int DEFAULT_RECEIVE_THREADS = 6;
 
@@ -181,19 +181,19 @@ public class Broker extends AbstractComponent {
 	 */
 	protected static final class PublishEnvelope {
 		/**
-		 * The publisher reception port uri associated with this instance.
+		 * Reception URI of the client that submitted the publication.
 		 */
 		final String publisherReceptionPortURI;
 		/**
-		 * The channel associated with this instance.
+		 * Channel targeted by the broker envelope.
 		 */
 		final String channel;
 		/**
-		 * The message associated with this instance.
+		 * Message carried by the broker envelope.
 		 */
 		final MessageI message;
 		/**
-		 * The abnormal notification inbound port uri associated with this instance.
+		 * Publisher notification URI used for asynchronous error reports.
 		 */
 		final String abnormalNotificationInboundPortURI;
 
@@ -226,19 +226,19 @@ public class Broker extends AbstractComponent {
 	 */
 	protected static final class DeliveryEnvelope {
 		/**
-		 * The channel associated with this instance.
+		 * Channel targeted by the broker envelope.
 		 */
 		final String channel;
 		/**
-		 * The message associated with this instance.
+		 * Message carried by the broker envelope.
 		 */
 		final MessageI message;
 		/**
-		 * The recipient associated with this instance.
+		 * Outbound port connected to the subscribed receiving client.
 		 */
 		final BrokerOutBoundPort recipient;
 		/**
-		 * The completion marker associated with this instance.
+		 * Marker telling delivery workers that a drained channel is complete.
 		 */
 		final boolean completionMarker;
 
@@ -329,19 +329,19 @@ public class Broker extends AbstractComponent {
 	 */
 	protected static final class ClientInfo {
 		/**
-		 * The receiving inbound uri associated with this instance.
+		 * Client reception URI used as the broker-side client key.
 		 */
 		private final String receivingInboundURI;
 		/**
-		 * The registration class associated with this instance.
+		 * Client privilege class used to enforce broker quotas.
 		 */
 		private volatile RegistrationClass registrationClass;
 		/**
-		 * The outbound port associated with this instance.
+		 * Broker outbound port connected to the client receiving port.
 		 */
 		private final BrokerOutBoundPort outboundPort;
 		/**
-		 * The created channel count associated with this instance.
+		 * Number of active channels created by this client.
 		 */
 		private final AtomicInteger createdChannelCount;
 
@@ -432,11 +432,11 @@ public class Broker extends AbstractComponent {
 	 */
 	protected static final class SubscriptionInfo {
 		/**
-		 * The client associated with this instance.
+		 * Registered client receiving messages for this subscription.
 		 */
 		private final ClientInfo client;
 		/**
-		 * The filter associated with this instance.
+		 * Subscription filter deciding which messages are delivered.
 		 */
 		private volatile MessageFilterI filter;
 
@@ -480,35 +480,35 @@ public class Broker extends AbstractComponent {
 	 */
 	protected static final class Channel {
 		/**
-		 * The name associated with this instance.
+		 * Channel name used by clients in publish and subscription operations.
 		 */
 		private final String name;
 		/**
-		 * The creator reception port uri associated with this instance.
+		 * Reception URI of the client that created the channel.
 		 */
 		private final String creatorReceptionPortURI;
 		/**
-		 * The string associated with this instance.
+		 * Subscriptions indexed by client reception URI for this channel.
 		 */
 		private final ConcurrentHashMap<String, SubscriptionInfo> subscriptions;
 		/**
-		 * The pending messages associated with this instance.
+		 * Number of accepted publications not yet fully delivered.
 		 */
 		private final AtomicInteger pendingMessages;
 		/**
-		 * The authorised users regular expression associated with this instance.
+		 * Regular expression defining which clients may use the channel.
 		 */
 		private volatile String authorisedUsersRegularExpression;
 		/**
-		 * The authorised users pattern associated with this instance.
+		 * Compiled authorization pattern applied to client reception URIs.
 		 */
 		private volatile Pattern authorisedUsersPattern;
 		/**
-		 * The accepting publications associated with this instance.
+		 * Gate indicating whether the channel still accepts new publications.
 		 */
 		private volatile boolean acceptingPublications;
 		/**
-		 * The destroy when empty associated with this instance.
+		 * Flag requesting channel removal after pending deliveries finish.
 		 */
 		private volatile boolean destroyWhenEmpty;
 
@@ -684,112 +684,112 @@ public class Broker extends AbstractComponent {
 	}
 
 	/**
-	 * The broker id associated with this instance.
+	 * Logical broker identifier used in traces and distributed extensions.
 	 */
 	protected final String brokerId;
 	/**
-	 * The registration inbound uri associated with this instance.
+	 * URI of the inbound port offering registration services.
 	 */
 	protected final String registrationInboundURI;
 	/**
-	 * The publishing inbound uri associated with this instance.
+	 * URI of the inbound port accepting publications.
 	 */
 	protected final String publishingInboundURI;
 	/**
-	 * The privileged inbound uri associated with this instance.
+	 * URI of the inbound port offering privileged services.
 	 */
 	protected final String privilegedInboundURI;
 
 	/**
-	 * The standard channel quota associated with this instance.
+	 * Maximum number of channels a standard client may create.
 	 */
 	protected final int standardChannelQuota;
 	/**
-	 * The premium channel quota associated with this instance.
+	 * Maximum number of channels a premium client may create.
 	 */
 	protected final int premiumChannelQuota;
 	/**
-	 * The accept worker count associated with this instance.
+	 * Number of workers that accept incoming publication requests.
 	 */
 	protected final int acceptWorkerCount;
 	/**
-	 * The publish worker count associated with this instance.
+	 * Number of workers that move publications through the broker pipeline.
 	 */
 	protected final int publishWorkerCount;
 	/**
-	 * The filter worker count associated with this instance.
+	 * Number of workers that evaluate subscription filters.
 	 */
 	protected final int filterWorkerCount;
 	/**
-	 * The receive worker count associated with this instance.
+	 * Number of workers that deliver accepted messages to clients.
 	 */
 	protected final int receiveWorkerCount;
 
 	/**
-	 * The string associated with this instance.
+	 * Registered clients indexed by reception port URI.
 	 */
 	protected final ConcurrentHashMap<String, ClientInfo> registeredClients;
 	/**
-	 * The string associated with this instance.
+	 * Broker channels indexed by channel name.
 	 */
 	protected final ConcurrentHashMap<String, Channel> channels;
 
 	/**
-	 * The reception queue associated with this instance.
+	 * Pipeline queue containing publications accepted from clients.
 	 */
 	protected final BlockingQueue<PublishEnvelope> receptionQueue;
 	/**
-	 * The filtering queue associated with this instance.
+	 * Pipeline queue containing publications waiting for filter evaluation.
 	 */
 	protected final BlockingQueue<PublishEnvelope> filteringQueue;
 	/**
-	 * The delivery queue associated with this instance.
+	 * Pipeline queue containing per-subscriber deliveries.
 	 */
 	protected final BlockingQueue<DeliveryEnvelope> deliveryQueue;
 
 	/**
-	 * The accept executor index associated with this instance.
+	 * Component executor index assigned to publication acceptance.
 	 */
 	protected final int acceptExecutorIndex;
 	/**
-	 * The publish executor index associated with this instance.
+	 * Component executor index assigned to publication processing.
 	 */
 	protected final int publishExecutorIndex;
 	/**
-	 * The filter executor index associated with this instance.
+	 * Component executor index assigned to filter evaluation.
 	 */
 	protected final int filterExecutorIndex;
 	/**
-	 * The receive executor index associated with this instance.
+	 * Component executor index assigned to client delivery.
 	 */
 	protected final int receiveExecutorIndex;
 	/**
-	 * The filter parallel executor associated with this instance.
+	 * Fork-join executor used to evaluate filters in parallel.
 	 */
 	protected final ForkJoinPool filterParallelExecutor;
 	/**
-	 * The running associated with this instance.
+	 * Lifecycle flag controlling broker worker loops.
 	 */
 	protected volatile boolean running;
 	/**
-	 * The accepting inbound publications associated with this instance.
+	 * Global gate indicating whether the broker accepts new publications.
 	 */
 	protected volatile boolean acceptingInboundPublications;
 
 	/**
-	 * The registration in associated with this instance.
+	 * Inbound port exposing broker registration operations.
 	 */
 	protected final BrokerInBoundPort registrationIn;
 	/**
-	 * The publishing in associated with this instance.
+	 * Inbound port exposing broker publication operations.
 	 */
 	protected final BrokerPublishingInboundPort publishingIn;
 	/**
-	 * The privileged in associated with this instance.
+	 * Inbound port exposing privileged broker operations.
 	 */
 	protected final BrokerPrivilegedInboundPort privilegedIn;
 	/**
-	 * The notification port associated with this instance.
+	 * Outbound port used to report abnormal asynchronous terminations.
 	 */
 	protected final AbnormalTerminationNotificationOutboundPort notificationPort;
 

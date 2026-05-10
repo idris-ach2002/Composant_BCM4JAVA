@@ -17,43 +17,43 @@ import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
  */
 public final class MeteoMessageProperties {
 	/**
-	 * The kind associated with this instance.
+	 * Property key storing the application message kind.
 	 */
 	public static final String KIND = "kind";
 	/**
-	 * The station id associated with this instance.
+	 * Property key storing the producing station identifier.
 	 */
 	public static final String STATION_ID = "stationId";
 	/**
-	 * The office id associated with this instance.
+	 * Property key storing the issuing office identifier.
 	 */
 	public static final String OFFICE_ID = "officeId";
 	/**
-	 * The region associated with this instance.
+	 * Property key storing the meteo region.
 	 */
 	public static final String REGION = "region";
 	/**
-	 * The wind speed associated with this instance.
+	 * Property key storing the sustained wind speed.
 	 */
 	public static final String WIND_SPEED = "windSpeed";
 	/**
-	 * The direction deg associated with this instance.
+	 * Property key storing the wind direction in degrees.
 	 */
 	public static final String DIRECTION_DEG = "directionDeg";
 	/**
-	 * The gust associated with this instance.
+	 * Property key storing the gust speed.
 	 */
 	public static final String GUST = "gust";
 	/**
-	 * The level associated with this instance.
+	 * Property key storing the alert severity level.
 	 */
 	public static final String LEVEL = "level";
 	/**
-	 * The alert type associated with this instance.
+	 * Property key storing the alert phenomenon type.
 	 */
 	public static final String ALERT_TYPE = "alertType";
 	/**
-	 * The observed at associated with this instance.
+	 * Property key storing the observation timestamp.
 	 */
 	public static final String OBSERVED_AT = "observedAt";
 

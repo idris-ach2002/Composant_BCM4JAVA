@@ -12,20 +12,20 @@ import fr.sorbonne_u.cps.meteo.interfaces.WindDataI;
  */
 public final class WindObservationSample implements Serializable {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * The speed associated with this instance.
+	 * Sustained wind speed measured by the station.
 	 */
 	private final double speed;
 	/**
-	 * The direction deg associated with this instance.
+	 * Wind direction expressed in degrees.
 	 */
 	private final double directionDeg;
 	/**
-	 * The gust associated with this instance.
+	 * Gust speed measured during the observation.
 	 */
 	private final double gust;
 

@@ -49,67 +49,67 @@ import fr.sorbonne_u.utils.aclocks.ClocksServer;
 @OfferedInterfaces(offered = { AbnormalTerminationNotificationCI.class })
 public class MeteoStation extends AbstractComponent implements AbnormalTerminationNotificationImplI {
 	/**
-	 * The nb threads associated with this instance.
+	 * Number of component service threads reserved for this component.
 	 */
 	public static final int NB_THREADS = 2;
 	/**
-	 * The nb schedulable threads associated with this instance.
+	 * Number of schedulable component threads reserved for timed tasks.
 	 */
 	public static final int NB_SCHEDULABLE_THREADS = 2;
 
 	/**
-	 * The counter associated with this instance.
+	 * Shared counter used to build deterministic default identifiers.
 	 */
 	private static final AtomicInteger COUNTER = new AtomicInteger(0);
 
 	/**
-	 * The reg plugin uri associated with this instance.
+	 * URI used to install the component registration plug-in.
 	 */
 	protected static final String REG_PLUGIN_URI = "meteo-station-registration-plugin";
 	/**
-	 * The rec plugin uri associated with this instance.
+	 * URI used to install the component receiving plug-in.
 	 */
 	protected static final String REC_PLUGIN_URI = "meteo-station-receiving-plugin";
 	/**
-	 * The pub plugin uri associated with this instance.
+	 * URI used to install the component publishing plug-in.
 	 */
 	protected static final String PUB_PLUGIN_URI = "meteo-station-publication-plugin";
 
 	/**
-	 * The station position associated with this instance.
+	 * Map position at which the station produces wind observations.
 	 */
 	protected final PositionI stationPosition;
 	/**
-	 * The test scenario associated with this instance.
+	 * Timed scenario driving the deterministic actions of this component.
 	 */
 	protected final TestScenario testScenario;
 	/**
-	 * The station id associated with this instance.
+	 * Business identifier of the meteo station publishing observations.
 	 */
 	protected final StationIdentifier stationId;
 	/**
-	 * The region associated with this instance.
+	 * Meteo region in which this component produces or consumes messages.
 	 */
 	protected final MeteoRegion region;
 	/**
-	 * The wind channel associated with this instance.
+	 * Channel used to publish or receive wind observations for the region.
 	 */
 	protected final String windChannel;
 
 	/**
-	 * The reg plugin associated with this instance.
+	 * Registration plug-in used to declare the client and its subscriptions to the broker.
 	 */
 	protected RegistrationPlugin regPlugin;
 	/**
-	 * The receiving plugin associated with this instance.
+	 * Receiving plug-in exposing the client reception port and dispatching delivered messages.
 	 */
 	protected ReceivingPlugin receivingPlugin;
 	/**
-	 * The pub plugin associated with this instance.
+	 * Publishing plug-in used to send application messages through broker channels.
 	 */
 	protected PublishingPlugin pubPlugin;
 	/**
-	 * The notification inbound port associated with this instance.
+	 * Inbound port receiving abnormal task termination notifications.
 	 */
 	protected final AbnormalTerminationNotificationInboundPort notificationInboundPort;
 

@@ -13,16 +13,16 @@ import fr.sorbonne_u.cps.pubsub.interfaces.ReceivingCI;
  */
 public class ClientInboundPortForPlugin extends AbstractInboundPort implements ReceivingCI {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * The receiving plugin associated with this instance.
+	 * Receiving plug-in to which incoming messages are delegated.
 	 */
 	protected final ReceivingPlugin receivingPlugin;
 	/**
-	 * The executor index associated with this instance.
+	 * Owner executor used to run reception callbacks asynchronously.
 	 */
 	protected final int executorIndex;
 

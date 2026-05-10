@@ -9,24 +9,24 @@ import fr.sorbonne_u.cps.pubsub.system.Message;
 /** Message dedicated to a wind observation emitted by a meteo station. */
 public class WindObservationMessage extends Message {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * The station id associated with this instance.
+	 * Identifier of the station that produced the observation.
 	 */
 	private final StationIdentifier stationId;
 	/**
-	 * The region associated with this instance.
+	 * Meteo region used as routing metadata.
 	 */
 	private final MeteoRegion region;
 	/**
-	 * The direction deg associated with this instance.
+	 * Wind direction expressed in degrees.
 	 */
 	private final double directionDeg;
 	/**
-	 * The gust associated with this instance.
+	 * Gust speed measured during the observation.
 	 */
 	private final double gust;
 

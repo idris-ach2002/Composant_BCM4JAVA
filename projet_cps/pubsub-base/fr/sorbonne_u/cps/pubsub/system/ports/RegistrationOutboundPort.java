@@ -32,7 +32,7 @@ import fr.sorbonne_u.cps.pubsub.interfaces.RegistrationCI;
  */
 public class RegistrationOutboundPort extends AbstractOutboundPort implements RegistrationCI {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 

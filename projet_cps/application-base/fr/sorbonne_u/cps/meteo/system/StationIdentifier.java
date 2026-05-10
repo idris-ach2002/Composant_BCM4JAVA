@@ -5,12 +5,12 @@ import java.io.Serializable;
 /** Immutable identifier for a meteo station. */
 public final class StationIdentifier implements Serializable, Comparable<StationIdentifier> {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * The value associated with this instance.
+	 * Canonical textual identifier stored in messages and traces.
 	 */
 	private final String value;
 

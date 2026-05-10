@@ -28,20 +28,20 @@ import fr.sorbonne_u.cps.pubsub.interfaces.MessageI;
 public class MessageFilter implements MessageFilterI {
 
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * The property filters associated with this instance.
+	 * Predicates applied independently to individual message properties.
 	 */
 	protected PropertyFilterI[] propertyFilters;
 	/**
-	 * The properties filters associated with this instance.
+	 * Predicates applied to groups of message property values.
 	 */
 	protected PropertiesFilterI[] propertiesFilters;
 	/**
-	 * The time filter associated with this instance.
+	 * Optional predicate applied to the message timestamp.
 	 */
 	protected TimeFilterI timeFilter;
 
@@ -89,11 +89,11 @@ public class MessageFilter implements MessageFilterI {
 	 */
 	public static class EqualsValueFilter implements ValueFilterI {
 		/**
-		 * The serial version uid associated with this instance.
+		 * Serialization identifier used to preserve binary compatibility.
 		 */
 		private static final long serialVersionUID = 1L;
 		/**
-		 * The expected associated with this instance.
+		 * Reference value required by the equality predicate.
 		 */
 		protected final Serializable expected;
 
@@ -153,7 +153,7 @@ public class MessageFilter implements MessageFilterI {
 	public static class ComparableValueFilter<T extends Serializable & Comparable<T>> implements ValueFilterI {
 
 		/**
-		 * The serial version uid associated with this instance.
+		 * Serialization identifier used to preserve binary compatibility.
 		 */
 		private static final long serialVersionUID = 1L;
 
@@ -181,11 +181,11 @@ public class MessageFilter implements MessageFilterI {
 		}
 
 		/**
-		 * The reference associated with this instance.
+		 * Reference value used by the comparison predicate.
 		 */
 		protected final T reference;
 		/**
-		 * The op associated with this instance.
+		 * Comparison operator applied against the reference value.
 		 */
 		protected final Operator op;
 
@@ -263,16 +263,16 @@ public class MessageFilter implements MessageFilterI {
 	 */
 	public static class PropertyFilter implements PropertyFilterI {
 		/**
-		 * The serial version uid associated with this instance.
+		 * Serialization identifier used to preserve binary compatibility.
 		 */
 		private static final long serialVersionUID = 1L;
 
 		/**
-		 * The name associated with this instance.
+		 * Message property name selected before applying the value filter.
 		 */
 		protected final String name;
 		/**
-		 * The value filter associated with this instance.
+		 * Predicate applied to the selected property value.
 		 */
 		protected final ValueFilterI valueFilter;
 
@@ -369,7 +369,7 @@ public class MessageFilter implements MessageFilterI {
 	 */
 	public static class AnyValueFilter implements ValueFilterI {
 		/**
-		 * The serial version uid associated with this instance.
+		 * Serialization identifier used to preserve binary compatibility.
 		 */
 		private static final long serialVersionUID = 1L;
 
@@ -412,11 +412,11 @@ public class MessageFilter implements MessageFilterI {
 	 */
 	public abstract class MultiValuesFilter implements MultiValuesFilterI {
 		/**
-		 * The serial version uid associated with this instance.
+		 * Serialization identifier used to preserve binary compatibility.
 		 */
 		private static final long serialVersionUID = 1L;
 		/**
-		 * The names associated with this instance.
+		 * Property names selected before applying a multi-value filter.
 		 */
 		protected final String[] names;
 
@@ -490,11 +490,11 @@ public class MessageFilter implements MessageFilterI {
 	 */
 	public static class PropertiesFilter implements PropertiesFilterI {
 		/**
-		 * The serial version uid associated with this instance.
+		 * Serialization identifier used to preserve binary compatibility.
 		 */
 		private static final long serialVersionUID = 1L;
 		/**
-		 * The multi values filter associated with this instance.
+		 * Predicate applied to the selected group of property values.
 		 */
 		protected final MultiValuesFilterI multiValuesFilter;
 
@@ -584,11 +584,11 @@ public class MessageFilter implements MessageFilterI {
 	 */
 	public static class AfterTimeFilter implements TimeFilterI {
 		/**
-		 * The serial version uid associated with this instance.
+		 * Serialization identifier used to preserve binary compatibility.
 		 */
 		private static final long serialVersionUID = 1L;
 		/**
-		 * The limit associated with this instance.
+		 * Temporal boundary used by this timestamp predicate.
 		 */
 		protected final Instant limit;
 
@@ -647,11 +647,11 @@ public class MessageFilter implements MessageFilterI {
 	 */
 	public static class BeforeTimeFilter implements TimeFilterI {
 		/**
-		 * The serial version uid associated with this instance.
+		 * Serialization identifier used to preserve binary compatibility.
 		 */
 		private static final long serialVersionUID = 1L;
 		/**
-		 * The limit associated with this instance.
+		 * Temporal boundary used by this timestamp predicate.
 		 */
 		protected final Instant limit;
 
@@ -710,15 +710,15 @@ public class MessageFilter implements MessageFilterI {
 	 */
 	public static class IntervalTimeFilter implements TimeFilterI {
 		/**
-		 * The serial version uid associated with this instance.
+		 * Serialization identifier used to preserve binary compatibility.
 		 */
 		private static final long serialVersionUID = 1L;
 		/**
-		 * The start associated with this instance.
+		 * Lower timestamp bound accepted by the interval predicate.
 		 */
 		protected final Instant start;
 		/**
-		 * The end associated with this instance.
+		 * Upper timestamp bound accepted by the interval predicate.
 		 */
 		protected final Instant end;
 
@@ -781,7 +781,7 @@ public class MessageFilter implements MessageFilterI {
 	 */
 	public static class AnyTimeFilter implements TimeFilterI {
 		/**
-		 * The serial version uid associated with this instance.
+		 * Serialization identifier used to preserve binary compatibility.
 		 */
 		private static final long serialVersionUID = 1L;
 

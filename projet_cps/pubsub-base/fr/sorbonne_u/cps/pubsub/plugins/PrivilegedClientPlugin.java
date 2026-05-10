@@ -37,28 +37,28 @@ import fr.sorbonne_u.cps.pubsub.system.ports.PrivilegedClientOutboundPort;
  */
 public class PrivilegedClientPlugin extends AbstractPlugin implements PrivilegedClientI {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * The priv out associated with this instance.
+	 * Outbound port used to invoke privileged broker operations.
 	 */
 	protected PrivilegedClientOutboundPort privOut;
 	/**
-	 * The priv out uri associated with this instance.
+	 * URI assigned to the privileged outbound port.
 	 */
 	protected String privOutURI;
 	/**
-	 * The broker privileged inbound uri associated with this instance.
+	 * Broker inbound URI targeted by privileged requests.
 	 */
 	protected String brokerPrivilegedInboundURI;
 	/**
-	 * The reception port uri associated with this instance.
+	 * Client reception URI used by the broker to identify this client.
 	 */
 	protected String receptionPortURI;
 	/**
-	 * The registration plugin associated with this instance.
+	 * Registration plug-in providing the client identity and broker URIs.
 	 */
 	protected RegistrationPlugin registrationPlugin;
 

@@ -30,27 +30,27 @@ import fr.sorbonne_u.utils.aclocks.ClocksServer;
 public class CVMTimed extends AbstractCVM {
 
 	/**
-	 * The clock uri associated with this instance.
+	 * Clock URI shared by all components in the timed meteo scenario.
 	 */
 	public static final String CLOCK_URI = "meteo-test-clock";
 	/**
-	 * The start instant associated with this instance.
+	 * Simulated instant at which the meteo scenario starts.
 	 */
 	public static final String START_INSTANT = "2026-02-24T09:00:00.00Z";
 	/**
-	 * The end instant associated with this instance.
+	 * Simulated instant at which the meteo scenario stops.
 	 */
 	public static final String END_INSTANT   = "2026-02-24T09:04:20.00Z";
 
 	public static final long DELAY_TO_START = 7000L;
 	public static final long END_SLEEP_DURATION = 8000L;
 	/**
-	 * The acceleration factor associated with this instance.
+	 * Acceleration factor applied by the clock to simulated time.
 	 */
 	public static final double ACCELERATION_FACTOR = 10.0;
 
 	/**
-	 * The execution duration associated with this instance.
+	 * Real-time duration computed from the simulated window and acceleration factor.
 	 */
 	public static final long EXECUTION_DURATION =
 			(long) (DELAY_TO_START + 1000L +
@@ -58,67 +58,67 @@ public class CVMTimed extends AbstractCVM {
 					/ ACCELERATION_FACTOR));
 
 	/**
-	 * The admin uri associated with this instance.
+	 * Reception URI assigned to the administrator privileged client.
 	 */
 	public static final String ADMIN_URI = "admin-premium";
 	/**
-	 * The manager uri associated with this instance.
+	 * Reception URI assigned to the standard manager client.
 	 */
 	public static final String MANAGER_URI = "manager-standard";
 
 	/**
-	 * The ms north uri associated with this instance.
+	 * Reflection URI assigned to the north meteo station component.
 	 */
 	public static final String MS_NORTH_URI = "meteo-station-north";
 	/**
-	 * The ms south uri associated with this instance.
+	 * Reflection URI assigned to the south meteo station component.
 	 */
 	public static final String MS_SOUTH_URI = "meteo-station-south";
 	/**
-	 * The ms coast uri associated with this instance.
+	 * Reflection URI assigned to the coast meteo station component.
 	 */
 	public static final String MS_COAST_URI = "meteo-station-coast";
 
 	/**
-	 * The mo north uri associated with this instance.
+	 * Reflection URI assigned to the north meteo office component.
 	 */
 	public static final String MO_NORTH_URI = "meteo-office-north";
 	/**
-	 * The mo coast uri associated with this instance.
+	 * Reflection URI assigned to the coast meteo office component.
 	 */
 	public static final String MO_COAST_URI = "meteo-office-coast";
 
 	/**
-	 * The eol north uri associated with this instance.
+	 * Reflection URI assigned to the north wind turbine component.
 	 */
 	public static final String EOL_NORTH_URI = "eolienne-north";
 	/**
-	 * The eol south uri associated with this instance.
+	 * Reflection URI assigned to the south wind turbine component.
 	 */
 	public static final String EOL_SOUTH_URI = "eolienne-south";
 	/**
-	 * The eol coast uri associated with this instance.
+	 * Reflection URI assigned to the coast wind turbine component.
 	 */
 	public static final String EOL_COAST_URI = "eolienne-coast";
 	/**
-	 * The eol backup uri associated with this instance.
+	 * Reflection URI assigned to the backup wind turbine component.
 	 */
 	public static final String EOL_BACKUP_URI = "eolienne-backup";
 
 	/**
-	 * The wind north associated with this instance.
+	 * Channel name used for wind observations in the north region.
 	 */
 	public static final String WIND_NORTH = "wind-north";
 	/**
-	 * The wind south associated with this instance.
+	 * Channel name used for wind observations in the south region.
 	 */
 	public static final String WIND_SOUTH = "wind-south";
 	/**
-	 * The wind coast associated with this instance.
+	 * Channel name used for wind observations in the coast region.
 	 */
 	public static final String WIND_COAST = "wind-coast";
 	/**
-	 * The alerts associated with this instance.
+	 * Channel name used for weather alerts emitted by meteo offices.
 	 */
 	public static final String ALERTS = "alerts";
 

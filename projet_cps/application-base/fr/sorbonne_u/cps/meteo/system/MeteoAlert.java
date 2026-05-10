@@ -9,28 +9,28 @@ import fr.sorbonne_u.cps.meteo.interfaces.RegionI;
 /** Immutable weather alert payload. */
 public class MeteoAlert implements MeteoAlertI {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * The alert type associated with this instance.
+	 * Meteorological phenomenon described by the alert.
 	 */
 	private final AlertTypeI alertType;
 	/**
-	 * The level associated with this instance.
+	 * Severity level used by consumers to select their reaction.
 	 */
 	private final LevelI level;
 	/**
-	 * The regions associated with this instance.
+	 * Geographical regions affected by the alert.
 	 */
 	private final RegionI[] regions;
 	/**
-	 * The start time associated with this instance.
+	 * Instant from which the alert is active.
 	 */
 	private final Instant startTime;
 	/**
-	 * The duration associated with this instance.
+	 * Validity period of the alert after its start instant.
 	 */
 	private final Duration duration;
 

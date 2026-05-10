@@ -23,45 +23,45 @@ import fr.sorbonne_u.utils.aclocks.ClocksServer;
  */
 public class DistributedCVM extends AbstractDistributedCVM {
 	/**
-	 * The north jvm uri associated with this instance.
+	 * JVM URI hosting the north part of the distributed scenario.
 	 */
 	public static final String NORTH_JVM_URI = "northjvm";
 	/**
-	 * The south jvm uri associated with this instance.
+	 * JVM URI hosting the south part of the distributed scenario.
 	 */
 	public static final String SOUTH_JVM_URI = "southjvm";
 	/**
-	 * The coast jvm uri associated with this instance.
+	 * JVM URI hosting the coast part of the distributed scenario.
 	 */
 	public static final String COAST_JVM_URI = "coastjvm";
 
 	/**
-	 * The clock uri associated with this instance.
+	 * Clock URI shared by all components in the timed meteo scenario.
 	 */
 	public static final String CLOCK_URI = CVMTimed.CLOCK_URI;
 	/**
-	 * The start instant associated with this instance.
+	 * Simulated instant at which the meteo scenario starts.
 	 */
 	public static final String START_INSTANT = CVMTimed.START_INSTANT;
 	/**
-	 * The end instant associated with this instance.
+	 * Simulated instant at which the meteo scenario stops.
 	 */
 	public static final String END_INSTANT = CVMTimed.END_INSTANT;
 	/**
-	 * The delay to start associated with this instance.
+	 * Real-time delay left for deployment before starting the accelerated clock.
 	 */
 	public static final long DELAY_TO_START = CVMTimed.DELAY_TO_START;
 	/**
-	 * The end sleep duration associated with this instance.
+	 * Real-time grace period left for final asynchronous deliveries and traces.
 	 */
 	public static final long END_SLEEP_DURATION = CVMTimed.END_SLEEP_DURATION;
 	/**
-	 * The acceleration factor associated with this instance.
+	 * Acceleration factor applied by the clock to simulated time.
 	 */
 	public static final double ACCELERATION_FACTOR = CVMTimed.ACCELERATION_FACTOR;
 
 	/**
-	 * The execution duration associated with this instance.
+	 * Real-time duration computed from the simulated window and acceleration factor.
 	 */
 	public static final long EXECUTION_DURATION =
 			(long) (DELAY_TO_START + 1000L +

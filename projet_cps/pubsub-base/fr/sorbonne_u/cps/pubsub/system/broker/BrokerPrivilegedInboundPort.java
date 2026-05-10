@@ -32,15 +32,15 @@ import fr.sorbonne_u.cps.pubsub.interfaces.PrivilegedClientCI;
  */
 public class BrokerPrivilegedInboundPort extends AbstractInboundPort implements PrivilegedClientCI {
 	/**
-	 * The serial version uid associated with this instance.
+	 * Serialization identifier used to preserve binary compatibility.
 	 */
 	private static final long serialVersionUID = 1L;
 	/**
-	 * The publish executor index associated with this instance.
+	 * Owner executor used to process privileged broker requests.
 	 */
 	protected final int publishExecutorIndex;
 	/**
-	 * The notification port associated with this instance.
+	 * Notification port used to report abnormal privileged-task termination.
 	 */
 	protected final AbnormalTerminationNotificationOutboundPort notificationPort;
 
